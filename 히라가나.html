@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>히라가나 · 가타카나 퀴즈 게임</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Segoe UI', sans-serif;
+      background-color: #faf8f5;
+      color: #1e293b;
+      -webkit-text-size-adjust: 100%;
+    }
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: max(20px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+    }
+    .container {
+      width: 100%;
+      max-width: 576px;
+    }
+    .kana-font {
+      font-family: 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', 'Yu Gothic', 'Meiryo', 'Noto Sans JP', sans-serif;
+    }
+    button, input {
+      font-family: inherit;
+    }
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .hidden {
+      display: none !important;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .header-title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #0f172a;
+    }
+    .header-sub {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: #64748b;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .header-btn {
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+      background: #ffffff;
+      font-size: 13px;
+      font-weight: 500;
+      color: #334155;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .header-btn:active {
+      background: #f8fafc;
+    }
+    .sound-label {
+      display: none;
+    }
+    @media (min-width: 480px) {
+      .sound-label {
+        display: inline;
+      }
+    }
+
+    /* Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding: 6px;
+      background: rgba(226, 232, 240, 0.75);
+      border-radius: 16px;
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      padding: 10px 8px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #475569;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+    .tab-btn.active {
+      background: #ffffff;
+      color: #4338ca;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+    .tab-kana {
+      font-weight: 400;
+      font-size: 12px;
+      opacity: 0.75;
+    }
+
+    /* Options bar */
+    .options-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 16px;
+      padding: 0 4px;
+    }
+    .scope-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .scope-btn {
+      padding: 6px 12px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 500;
+      border: 1px solid #e2e8f0;
+      background: #ffffff;
+      color: #475569;
+      transition: all 0.15s ease;
+    }
+    .scope-btn.active {
+      border-color: #4f46e5;
+      background: #4f46e5;
+      color: #ffffff;
+      font-weight: 600;
+    }
+    .auto-next-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: #475569;
+      cursor: pointer;
+      user-select: none;
+    }
+    .auto-next-label input {
+      width: 16px;
+      height: 16px;
+      accent-color: #4f46e5;
+      cursor: pointer;
+    }
+
+    /* Scoreboard */
+    .scoreboard {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .stat-card {
+      background: #ffffff;
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      border-radius: 16px;
+      padding: 12px 8px;
+      text-align: center;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .stat-label {
+      font-size: 12px;
+      color: #64748b;
+      margin-bottom: 2px;
+    }
+    .stat-value {
+      font-size: 18px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .stat-value.indigo {
+      color: #4f46e5;
+    }
+    .stat-value.amber {
+      color: #d97706;
+    }
+    .stat-sub {
+      font-size: 12px;
+      font-weight: 400;
+      color: #94a3b8;
+    }
+
+    /* Quiz Card */
+    .quiz-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+      margin-bottom: 20px;
+    }
+    @media (min-width: 480px) {
+      .quiz-card {
+        padding: 32px;
+      }
+    }
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .badge-hiragana {
+      background: #eef2ff;
+      color: #4338ca;
+    }
+    .badge-katakana {
+      background: #ecfdf5;
+      color: #047857;
+    }
+    .badge-mistake {
+      background: #fff1f2;
+      color: #be123c;
+    }
+    .card-tools {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .tool-btn {
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 500;
+      color: #475569;
+      background: #f1f5f9;
+    }
+    .tool-btn:active {
+      background: #e2e8f0;
+    }
+
+    /* Character Display */
+    .char-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 0;
+    }
+    .kana-char {
+      font-size: 96px;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.05;
+      user-select: none;
+    }
+    @media (min-width: 480px) {
+      .kana-char {
+        font-size: 120px;
+      }
+    }
+    .hint-text {
+      margin-top: 12px;
+      font-size: 12px;
+      font-weight: 500;
+      color: #4f46e5;
+      height: 16px;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+    .hint-text.visible {
+      opacity: 1;
+    }
+
+    /* Form */
+    .answer-form {
+      margin-top: 8px;
+    }
+    .input-row {
+      display: flex;
+      gap: 8px;
+    }
+    .answer-input {
+      flex: 1;
+      min-width: 0;
+      padding: 14px 16px;
+      border-radius: 16px;
+      border: 2px solid #e2e8f0;
+      font-size: 16px;
+      font-weight: 500;
+      color: #0f172a;
+      background: #ffffff;
+      -webkit-appearance: none;
+      appearance: none;
+      outline: none;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .answer-input:focus {
+      border-color: #6366f1;
+    }
+    .answer-input.correct {
+      border-color: #10b981;
+      background: rgba(236, 253, 245, 0.5);
+      color: #064e3b;
+    }
+    .answer-input.wrong {
+      border-color: #f43f5e;
+      background: rgba(255, 241, 242, 0.5);
+      color: #881337;
+    }
+    .submit-btn {
+      padding: 14px 20px;
+      border-radius: 16px;
+      background: #4f46e5;
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 600;
+      flex-shrink: 0;
+      box-shadow: 0 1px 2px rgba(79, 70, 229, 0.25);
+    }
+    .submit-btn:active {
+      transform: scale(0.98);
+    }
+    .submit-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Feedback */
+    .feedback-box {
+      margin-top: 16px;
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .feedback-box.correct {
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #064e3b;
+    }
+    .feedback-box.wrong {
+      background: #fff1f2;
+      border: 1px solid #fecdd3;
+      color: #881337;
+    }
+    .feedback-title {
+      font-weight: 700;
+      font-size: 15px;
+    }
+    .feedback-detail {
+      font-size: 13px;
+      margin-top: 2px;
+    }
+    .next-btn {
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+    .next-btn.correct {
+      background: #059669;
+    }
+    .next-btn.wrong {
+      background: #e11d48;
+    }
+
+    /* Mistakes Section */
+    .mistakes-section {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      margin-bottom: 20px;
+    }
+    .mistakes-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .mistakes-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+      color: #1e293b;
+    }
+    .mistakes-count {
+      color: #e11d48;
+      margin-left: 4px;
+    }
+    .mistakes-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-practice-mistakes {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: #fff1f2;
+      color: #be123c;
+    }
+    .btn-clear-mistakes {
+      font-size: 12px;
+      font-weight: 500;
+      color: #64748b;
+      padding: 4px 8px;
+    }
+    .mistakes-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .mistake-chip {
+      padding: 6px 12px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .mistake-chip-char {
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .mistake-chip-ko {
+      font-size: 12px;
+      color: #64748b;
+    }
+
+    /* Reset */
+    .reset-wrap {
+      text-align: center;
+    }
+    .reset-btn {
+      font-size: 12px;
+      color: #94a3b8;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-card {
+      background: #ffffff;
+      border-radius: 24px;
+      max-width: 512px;
+      width: 100%;
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.15);
+      overflow: hidden;
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .modal-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .modal-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 9999px;
+      background: #f1f5f9;
+      color: #475569;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-body {
+      padding: 16px;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      text-align: center;
+    }
+    .chart-cell {
+      padding: 8px 4px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px solid #f1f5f9;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .chart-cell-char {
+      font-size: 20px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .chart-cell-ko {
+      font-size: 12px;
+      color: #64748b;
+      margin-top: 2px;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+    .animate-shake {
+      animation: shake 0.35s ease-in-out;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.92); opacity: 0.4; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.2s ease-out;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <div>
+        <h1 class="header-title">가나 맞추기 퀴즈</h1>
+        <p class="header-sub">일본어 글자를 보고 한글 발음을 입력해 보세요</p>
+      </div>
+      <div class="header-actions">
+        <button id="btn-sound" type="button" title="효과음 켜기/끄기" class="header-btn">
+          <span id="sound-icon">🔊</span>
+          <span class="sound-label" id="sound-label">효과음</span>
+        </button>
+        <button id="btn-chart" type="button" class="header-btn">
+          50음도 표
+        </button>
+      </div>
+    </header>
+
+    <!-- Mode Tabs (히라가나 / 가타카나 / 혼합) -->
+    <nav aria-label="문자 종류 선택" class="tabs">
+      <button type="button" data-tab="hiragana" class="tab-btn active">
+        히라가나 <span class="kana-font tab-kana">あ</span>
+      </button>
+      <button type="button" data-tab="katakana" class="tab-btn">
+        가타카나 <span class="kana-font tab-kana">ア</span>
+      </button>
+      <button type="button" data-tab="mixed" class="tab-btn">
+        전체 혼합 <span class="kana-font tab-kana">あア</span>
+      </button>
+    </nav>
+
+    <!-- Options & Stats Bar -->
+    <div class="options-bar">
+      <div class="scope-group">
+        <button type="button" data-scope="basic" class="scope-btn active">
+          기본 46자 (청음)
+        </button>
+        <button type="button" data-scope="all" class="scope-btn">
+          + 탁음·반탁음
+        </button>
+      </div>
+      <label class="auto-next-label">
+        <input id="toggle-auto-next" type="checkbox" checked />
+        정답 시 자동 넘김
+      </label>
+    </div>
+
+    <!-- Scoreboard -->
+    <section class="scoreboard">
+      <div class="stat-card">
+        <div class="stat-label">정답 / 시도</div>
+        <div class="stat-value">
+          <span id="stat-correct">0</span> <span class="stat-sub">/ <span id="stat-total">0</span></span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">정답률</div>
+        <div class="stat-value indigo" id="stat-accuracy">0%</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">연속 정답</div>
+        <div class="stat-value amber">
+          <span id="stat-streak">0</span><span class="stat-sub"> (최고 <span id="stat-best">0</span>)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Quiz Card -->
+    <main id="quiz-card" class="quiz-card">
+      <div class="card-top">
+        <span id="badge-type" class="badge badge-hiragana">히라가나</span>
+        <div class="card-tools">
+          <button id="btn-speak" type="button" title="일본어 발음 듣기" class="tool-btn">
+            발음 듣기
+          </button>
+          <button id="btn-hint" type="button" class="tool-btn">
+            힌트
+          </button>
+        </div>
+      </div>
+
+      <!-- Character Display -->
+      <div class="char-stage">
+        <div id="kana-char" class="kana-font kana-char animate-pop">あ</div>
+        <div id="hint-text" class="hint-text">힌트: あ행</div>
+      </div>
+
+      <!-- Answer Form -->
+      <form id="answer-form" class="answer-form">
+        <div class="input-row">
+          <input id="answer-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+            placeholder="한글 발음 입력 (예: 아, 카, 시)"
+            class="answer-input" />
+          <button id="btn-submit" type="submit" class="submit-btn">확인</button>
+        </div>
+      </form>
+
+      <!-- Feedback Banner -->
+      <div id="feedback-box" class="feedback-box hidden">
+        <div>
+          <div id="feedback-title" class="feedback-title"></div>
+          <div id="feedback-detail" class="feedback-detail"></div>
+        </div>
+        <button id="btn-next" type="button" class="next-btn">다음 문제 →</button>
+      </div>
+    </main>
+
+    <!-- Wrong Answers Review Section -->
+    <section id="mistakes-section" class="mistakes-section hidden">
+      <div class="mistakes-header">
+        <h2 class="mistakes-title">오답 노트 <span id="mistakes-count" class="mistakes-count"></span></h2>
+        <div class="mistakes-actions">
+          <button id="btn-practice-mistakes" type="button" class="btn-practice-mistakes">
+            오답만 복습
+          </button>
+          <button id="btn-clear-mistakes" type="button" class="btn-clear-mistakes">
+            비우기
+          </button>
+        </div>
+      </div>
+      <div id="mistakes-list" class="mistakes-list"></div>
+    </section>
+
+    <!-- Reset Button -->
+    <div class="reset-wrap">
+      <button id="btn-reset" type="button" class="reset-btn">점수 및 기록 초기화</button>
+    </div>
+  </div>
+
+  <!-- 50음도 표 Modal -->
+  <div id="chart-modal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title">50음도 참고표 (<span id="chart-mode-label">히라가나</span>)</h2>
+        <button id="btn-close-chart" type="button" class="modal-close">✕</button>
+      </div>
+      <div id="chart-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const BASIC_KANA = [
+        { h: 'あ', k: 'ア', ko: ['아'], row: 'あ행' },
+        { h: 'い', k: 'イ', ko: ['이'], row: 'あ행' },
+        { h: 'う', k: 'ウ', ko: ['우'], row: 'あ행' },
+        { h: 'え', k: 'エ', ko: ['에'], row: 'あ행' },
+        { h: 'お', k: 'オ', ko: ['오'], row: 'あ행' },
+        { h: 'か', k: 'カ', ko: ['카'], row: 'か행' },
+        { h: 'き', k: 'キ', ko: ['키'], row: 'か행' },
+        { h: 'く', k: 'ク', ko: ['쿠'], row: 'か행' },
+        { h: 'け', k: 'ケ', ko: ['케'], row: 'か행' },
+        { h: 'こ', k: 'コ', ko: ['코'], row: 'か행' },
+        { h: 'さ', k: 'サ', ko: ['사'], row: 'さ행' },
+        { h: 'し', k: 'シ', ko: ['시'], row: 'さ행' },
+        { h: 'す', k: 'ス', ko: ['스'], row: 'さ행' },
+        { h: 'せ', k: 'セ', ko: ['세'], row: 'さ행' },
+        { h: 'そ', k: 'ソ', ko: ['소'], row: 'さ행' },
+        { h: 'た', k: 'タ', ko: ['타'], row: 'た행' },
+        { h: 'ち', k: 'チ', ko: ['치'], row: 'た행' },
+        { h: 'つ', k: 'ツ', ko: ['츠', '쓰'], row: 'た행' },
+        { h: 'て', k: 'テ', ko: ['테'], row: 'た행' },
+        { h: 'と', k: 'ト', ko: ['토'], row: 'た행' },
+        { h: 'な', k: 'ナ', ko: ['나'], row: 'な행' },
+        { h: 'に', k: 'ニ', ko: ['니'], row: 'な행' },
+        { h: 'ぬ', k: 'ヌ', ko: ['누'], row: 'な행' },
+        { h: 'ね', k: 'ネ', ko: ['네'], row: 'な행' },
+        { h: 'の', k: 'ノ', ko: ['노'], row: 'な행' },
+        { h: 'は', k: 'ハ', ko: ['하'], row: 'は행' },
+        { h: 'ひ', k: 'ヒ', ko: ['히'], row: 'は행' },
+        { h: 'ふ', k: 'フ', ko: ['후', '푸'], row: 'は행' },
+        { h: 'へ', k: 'ヘ', ko: ['헤'], row: 'は행' },
+        { h: 'ほ', k: 'ホ', ko: ['호'], row: 'は행' },
+        { h: 'ま', k: 'マ', ko: ['마'], row: 'ま행' },
+        { h: 'み', k: 'ミ', ko: ['미'], row: 'ま행' },
+        { h: 'む', k: 'ム', ko: ['무'], row: 'ま행' },
+        { h: 'め', k: 'メ', ko: ['메'], row: 'ま행' },
+        { h: 'も', k: 'モ', ko: ['모'], row: 'ま행' },
+        { h: 'や', k: 'ヤ', ko: ['야'], row: 'や행' },
+        { h: 'ゆ', k: 'ユ', ko: ['유'], row: 'や행' },
+        { h: 'よ', k: 'ヨ', ko: ['요'], row: 'や행' },
+        { h: 'ら', k: 'ラ', ko: ['라'], row: 'ら행' },
+        { h: 'り', k: 'リ', ko: ['리'], row: 'ら행' },
+        { h: 'る', k: 'ル', ko: ['루'], row: 'ら행' },
+        { h: 'れ', k: 'レ', ko: ['레'], row: 'ら행' },
+        { h: 'ろ', k: 'ロ', ko: ['로'], row: 'ら행' },
+        { h: 'わ', k: 'ワ', ko: ['와'], row: 'わ행' },
+        { h: 'を', k: 'ヲ', ko: ['오', '워'], row: 'わ행' },
+        { h: 'ん', k: 'ン', ko: ['응', 'ㄴ'], row: '발음(ん)' }
+      ];
+
+      const DAKUTEN_KANA = [
+        { h: 'が', k: 'ガ', ko: ['가'], row: 'が행(탁음)' },
+        { h: 'ぎ', k: 'ギ', ko: ['기'], row: 'が행(탁음)' },
+        { h: 'ぐ', k: 'グ', ko: ['구'], row: 'が행(탁음)' },
+        { h: 'げ', k: 'ゲ', ko: ['게'], row: 'が행(탁음)' },
+        { h: 'ご', k: 'ゴ', ko: ['고'], row: 'が행(탁음)' },
+        { h: 'ざ', k: 'ザ', ko: ['자'], row: 'ざ행(탁음)' },
+        { h: 'じ', k: 'ジ', ko: ['지'], row: 'ざ행(탁음)' },
+        { h: 'ず', k: 'ズ', ko: ['즈'], row: 'ざ행(탁음)' },
+        { h: 'ぜ', k: 'ゼ', ko: ['제'], row: 'ざ행(탁음)' },
+        { h: 'ぞ', k: 'ゾ', ko: ['조'], row: 'ざ행(탁음)' },
+        { h: 'だ', k: 'ダ', ko: ['다'], row: 'だ행(탁음)' },
+        { h: 'ぢ', k: 'ヂ', ko: ['지'], row: 'だ행(탁음)' },
+        { h: 'づ', k: 'ヅ', ko: ['즈'], row: 'だ행(탁음)' },
+        { h: 'で', k: 'デ', ko: ['데'], row: 'だ행(탁음)' },
+        { h: 'ど', k: 'ド', ko: ['도'], row: 'だ행(탁음)' },
+        { h: 'ば', k: 'バ', ko: ['바'], row: 'ば행(탁음)' },
+        { h: 'び', k: 'ビ', ko: ['비'], row: 'ば행(탁음)' },
+        { h: 'ぶ', k: 'ブ', ko: ['부'], row: 'ば행(탁음)' },
+        { h: 'べ', k: 'ベ', ko: ['베'], row: 'ば행(탁음)' },
+        { h: 'ぼ', k: 'ボ', ko: ['보'], row: 'ば행(탁음)' },
+        { h: 'ぱ', k: 'パ', ko: ['파'], row: 'ぱ행(반탁음)' },
+        { h: 'ぴ', k: 'ピ', ko: ['피'], row: 'ぱ행(반탁음)' },
+        { h: 'ぷ', k: 'プ', ko: ['푸'], row: 'ぱ행(반탁음)' },
+        { h: 'ぺ', k: 'ペ', ko: ['페'], row: 'ぱ행(반탁음)' },
+        { h: 'ぽ', k: 'ポ', ko: ['포'], row: 'ぱ행(반탁음)' }
+      ];
+
+      const state = {
+        tab: 'hiragana',
+        scope: 'basic',
+        practiceMistakesOnly: false,
+        soundEnabled: true,
+        autoNext: true,
+        correct: 0,
+        total: 0,
+        streak: 0,
+        bestStreak: 0,
+        currentItem: null,
+        currentScript: 'hiragana',
+        answered: false,
+        mistakes: [],
+        autoNextTimer: null
+      };
+
+      const el = {
+        tabBtns: document.querySelectorAll('.tab-btn'),
+        scopeBtns: document.querySelectorAll('.scope-btn'),
+        toggleAutoNext: document.getElementById('toggle-auto-next'),
+        btnSound: document.getElementById('btn-sound'),
+        soundIcon: document.getElementById('sound-icon'),
+        btnChart: document.getElementById('btn-chart'),
+        btnCloseChart: document.getElementById('btn-close-chart'),
+        chartModal: document.getElementById('chart-modal'),
+        chartBody: document.getElementById('chart-body'),
+        chartModeLabel: document.getElementById('chart-mode-label'),
+        statCorrect: document.getElementById('stat-correct'),
+        statTotal: document.getElementById('stat-total'),
+        statAccuracy: document.getElementById('stat-accuracy'),
+        statStreak: document.getElementById('stat-streak'),
+        statBest: document.getElementById('stat-best'),
+        quizCard: document.getElementById('quiz-card'),
+        badgeType: document.getElementById('badge-type'),
+        btnSpeak: document.getElementById('btn-speak'),
+        btnHint: document.getElementById('btn-hint'),
+        kanaChar: document.getElementById('kana-char'),
+        hintText: document.getElementById('hint-text'),
+        answerForm: document.getElementById('answer-form'),
+        answerInput: document.getElementById('answer-input'),
+        btnSubmit: document.getElementById('btn-submit'),
+        feedbackBox: document.getElementById('feedback-box'),
+        feedbackTitle: document.getElementById('feedback-title'),
+        feedbackDetail: document.getElementById('feedback-detail'),
+        btnNext: document.getElementById('btn-next'),
+        mistakesSection: document.getElementById('mistakes-section'),
+        mistakesCount: document.getElementById('mistakes-count'),
+        mistakesList: document.getElementById('mistakes-list'),
+        btnPracticeMistakes: document.getElementById('btn-practice-mistakes'),
+        btnClearMistakes: document.getElementById('btn-clear-mistakes'),
+        btnReset: document.getElementById('btn-reset')
+      };
+
+      let audioCtx = null;
+      function playTone(isCorrect) {
+        if (!state.soundEnabled) return;
+        try {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContext) return;
+          if (!audioCtx) audioCtx = new AudioContext();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+
+          const now = audioCtx.currentTime;
+          if (isCorrect) {
+            [523.25, 659.25].forEach((freq, idx) => {
+              const osc = audioCtx.createOscillator();
+              const gain = audioCtx.createGain();
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+              gain.gain.setValueAtTime(0.12, now + idx * 0.08);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.22);
+              osc.connect(gain);
+              gain.connect(audioCtx.destination);
+              osc.start(now + idx * 0.08);
+              osc.stop(now + idx * 0.08 + 0.23);
+            });
+          } else {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(220, now);
+            osc.frequency.linearRampToValueAtTime(175, now + 0.2);
+            gain.gain.setValueAtTime(0.14, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.26);
+          }
+        } catch (e) {}
+      }
+
+      function getPool() {
+        if (state.practiceMistakesOnly && state.mistakes.length > 0) {
+          return state.mistakes.map((m) => ({
+            h: m.char,
+            k: m.char,
+            ko: m.ko,
+            row: m.row,
+            forcedScript: m.script
+          }));
+        }
+        return state.scope === 'basic' ? BASIC_KANA : [...BASIC_KANA, ...DAKUTEN_KANA];
+      }
+
+      function pickNextQuestion() {
+        if (state.autoNextTimer) {
+          clearTimeout(state.autoNextTimer);
+          state.autoNextTimer = null;
+        }
+
+        const pool = getPool();
+        let next = pool[Math.floor(Math.random() * pool.length)];
+        if (pool.length > 1 && state.currentItem) {
+          const prevChar = state.currentScript === 'hiragana' ? state.currentItem.h : state.currentItem.k;
+          let guard = 0;
+          while (guard < 10) {
+            const candidateScript = next.forcedScript || (state.tab === 'mixed' ? (Math.random() < 0.5 ? 'hiragana' : 'katakana') : state.tab);
+            const candidateChar = candidateScript === 'hiragana' ? next.h : next.k;
+            if (candidateChar !== prevChar) break;
+            next = pool[Math.floor(Math.random() * pool.length)];
+            guard++;
+          }
+        }
+
+        state.currentItem = next;
+        state.currentScript = next.forcedScript || (state.tab === 'mixed' ? (Math.random() < 0.5 ? 'hiragana' : 'katakana') : state.tab);
+        state.answered = false;
+
+        renderQuestion();
+      }
+
+      function renderQuestion() {
+        const item = state.currentItem;
+        const char = state.currentScript === 'hiragana' ? item.h : item.k;
+
+        el.kanaChar.classList.remove('animate-pop');
+        void el.kanaChar.offsetWidth;
+        el.kanaChar.classList.add('animate-pop');
+        el.kanaChar.textContent = char;
+
+        if (state.practiceMistakesOnly) {
+          el.badgeType.textContent = (state.currentScript === 'hiragana' ? '히라가나' : '가타카나') + ' · 오답 복습';
+          el.badgeType.className = 'badge badge-mistake';
+        } else if (state.currentScript === 'hiragana') {
+          el.badgeType.textContent = '히라가나';
+          el.badgeType.className = 'badge badge-hiragana';
+        } else {
+          el.badgeType.textContent = '가타카나';
+          el.badgeType.className = 'badge badge-katakana';
+        }
+
+        el.hintText.textContent = '힌트: ' + item.row;
+        el.hintText.classList.remove('visible');
+
+        el.answerInput.value = '';
+        el.answerInput.disabled = false;
+        el.answerInput.className = 'answer-input';
+        el.btnSubmit.disabled = false;
+        el.feedbackBox.classList.add('hidden');
+        el.quizCard.classList.remove('animate-shake');
+
+        el.answerInput.focus();
+      }
+
+      function checkAnswer(rawInput) {
+        if (state.answered) {
+          pickNextQuestion();
+          return;
+        }
+        const userVal = rawInput.trim().replace(/\s+/g, '');
+        if (!userVal) {
+          el.answerInput.focus();
+          return;
+        }
+
+        state.answered = true;
+        state.total += 1;
+
+        const item = state.currentItem;
+        const char = state.currentScript === 'hiragana' ? item.h : item.k;
+        const accepted = item.ko;
+        const isCorrect = accepted.includes(userVal);
+
+        if (isCorrect) {
+          state.correct += 1;
+          state.streak += 1;
+          if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+
+          if (state.practiceMistakesOnly) {
+            state.mistakes = state.mistakes.filter((m) => !(m.char === char && m.script === state.currentScript));
+            if (state.mistakes.length === 0) {
+              state.practiceMistakesOnly = false;
+            }
+          }
+
+          el.answerInput.className = 'answer-input correct';
+          el.feedbackBox.className = 'feedback-box correct';
+          el.feedbackTitle.textContent = '정답입니다!';
+          el.feedbackDetail.textContent = `${char} = ${accepted.join(' / ')} (${item.row})`;
+          el.btnNext.className = 'next-btn correct';
+          playTone(true);
+
+          if (state.autoNext) {
+            state.autoNextTimer = setTimeout(() => {
+              pickNextQuestion();
+            }, 850);
+          }
+        } else {
+          state.streak = 0;
+
+          if (!state.mistakes.some((m) => m.char === char && m.script === state.currentScript)) {
+            state.mistakes.push({
+              char,
+              ko: accepted,
+              row: item.row,
+              script: state.currentScript
+            });
+          }
+
+          el.quizCard.classList.remove('animate-shake');
+          void el.quizCard.offsetWidth;
+          el.quizCard.classList.add('animate-shake');
+
+          el.answerInput.className = 'answer-input wrong';
+          el.feedbackBox.className = 'feedback-box wrong';
+          el.feedbackTitle.textContent = '오답입니다';
+          el.feedbackDetail.textContent = `입력: "${userVal}" → 정답: ${accepted.join(' / ')} (${item.row})`;
+          el.btnNext.className = 'next-btn wrong';
+          playTone(false);
+        }
+
+        el.answerInput.disabled = true;
+        el.btnSubmit.disabled = true;
+        el.feedbackBox.classList.remove('hidden');
+        el.btnNext.focus();
+
+        updateStatsUI();
+        renderMistakes();
+      }
+
+      function updateStatsUI() {
+        el.statCorrect.textContent = state.correct;
+        el.statTotal.textContent = state.total;
+        const acc = state.total === 0 ? 0 : Math.round((state.correct / state.total) * 100);
+        el.statAccuracy.textContent = acc + '%';
+        el.statStreak.textContent = state.streak;
+        el.statBest.textContent = state.bestStreak;
+      }
+
+      function renderTabs() {
+        el.tabBtns.forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.tab === state.tab);
+        });
+      }
+
+      function renderScope() {
+        el.scopeBtns.forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.scope === state.scope);
+        });
+      }
+
+      function renderMistakes() {
+        if (state.mistakes.length === 0) {
+          el.mistakesSection.classList.add('hidden');
+          return;
+        }
+        el.mistakesSection.classList.remove('hidden');
+        el.mistakesCount.textContent = `(${state.mistakes.length})`;
+        el.btnPracticeMistakes.textContent = state.practiceMistakesOnly ? '전체 문제로 돌아가기' : '오답만 복습';
+        el.mistakesList.innerHTML = '';
+
+        state.mistakes.forEach((m) => {
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'mistake-chip';
+          chip.innerHTML = `<span class="kana-font mistake-chip-char">${m.char}</span><span class="mistake-chip-ko">${m.ko[0]}</span>`;
+          chip.title = `${m.row} — 클릭하면 이 글자 바로 연습`;
+          chip.addEventListener('click', () => {
+            if (state.autoNextTimer) clearTimeout(state.autoNextTimer);
+            state.currentItem = { h: m.char, k: m.char, ko: m.ko, row: m.row };
+            state.currentScript = m.script;
+            state.answered = false;
+            renderQuestion();
+          });
+          el.mistakesList.appendChild(chip);
+        });
+      }
+
+      function renderChart() {
+        const useKatakana = state.tab === 'katakana';
+        el.chartModeLabel.textContent = useKatakana ? '가타카나' : '히라가나';
+        el.chartBody.innerHTML = '';
+
+        const pool = state.scope === 'basic' ? BASIC_KANA : [...BASIC_KANA, ...DAKUTEN_KANA];
+        pool.forEach((item) => {
+          const card = document.createElement('div');
+          card.className = 'chart-cell';
+          const ch = useKatakana ? item.k : item.h;
+          card.innerHTML = `<span class="kana-font chart-cell-char">${ch}</span><span class="chart-cell-ko">${item.ko[0]}</span>`;
+          el.chartBody.appendChild(card);
+        });
+      }
+
+      el.tabBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.tab = btn.dataset.tab;
+          state.practiceMistakesOnly = false;
+          renderTabs();
+          renderMistakes();
+          pickNextQuestion();
+        });
+      });
+
+      el.scopeBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.scope = btn.dataset.scope;
+          state.practiceMistakesOnly = false;
+          renderScope();
+          renderMistakes();
+          pickNextQuestion();
+        });
+      });
+
+      el.toggleAutoNext.addEventListener('change', (e) => {
+        state.autoNext = e.target.checked;
+      });
+
+      el.btnSound.addEventListener('click', () => {
+        state.soundEnabled = !state.soundEnabled;
+        el.soundIcon.textContent = state.soundEnabled ? '🔊' : '🔇';
+      });
+
+      el.btnHint.addEventListener('click', () => {
+        el.hintText.classList.add('visible');
+        el.answerInput.focus();
+      });
+
+      el.btnSpeak.addEventListener('click', () => {
+        try {
+          if ('speechSynthesis' in window && state.currentItem) {
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(state.currentItem.h);
+            utter.lang = 'ja-JP';
+            utter.rate = 0.85;
+            window.speechSynthesis.speak(utter);
+          }
+        } catch (e) {}
+        el.answerInput.focus();
+      });
+
+      el.answerForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        checkAnswer(el.answerInput.value);
+      });
+
+      el.answerInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && e.isComposing) {
+          return;
+        }
+      });
+
+      el.btnNext.addEventListener('click', () => {
+        pickNextQuestion();
+      });
+
+      el.btnPracticeMistakes.addEventListener('click', () => {
+        if (state.mistakes.length === 0) return;
+        state.practiceMistakesOnly = !state.practiceMistakesOnly;
+        renderMistakes();
+        pickNextQuestion();
+      });
+
+      el.btnClearMistakes.addEventListener('click', () => {
+        state.mistakes = [];
+        state.practiceMistakesOnly = false;
+        renderMistakes();
+      });
+
+      el.btnReset.addEventListener('click', () => {
+        state.correct = 0;
+        state.total = 0;
+        state.streak = 0;
+        state.bestStreak = 0;
+        state.mistakes = [];
+        state.practiceMistakesOnly = false;
+        updateStatsUI();
+        renderMistakes();
+        pickNextQuestion();
+      });
+
+      el.btnChart.addEventListener('click', () => {
+        renderChart();
+        el.chartModal.classList.remove('hidden');
+      });
+
+      el.btnCloseChart.addEventListener('click', () => {
+        el.chartModal.classList.add('hidden');
+        el.answerInput.focus();
+      });
+
+      el.chartModal.addEventListener('click', (e) => {
+        if (e.target === el.chartModal) {
+          el.chartModal.classList.add('hidden');
+          el.answerInput.focus();
+        }
+      });
+
+      renderTabs();
+      renderScope();
+      updateStatsUI();
+      pickNextQuestion();
+    })();
+  </script>
+</body>
+</html>
