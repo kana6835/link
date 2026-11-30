@@ -1127,17 +1127,60 @@
         el.answerInput.focus();
       });
 
-      el.btnSpeak.addEventListener('click', () => {
+      let cachedJaVoice = null;
+      function loadJaVoice() {
         try {
-          if ('speechSynthesis' in window && state.currentItem) {
-            window.speechSynthesis.cancel();
-            const utter = new SpeechSynthesisUtterance(state.currentItem.h);
+          if (!('speechSynthesis' in window)) return;
+          const voices = window.speechSynthesis.getVoices() || [];
+          cachedJaVoice =
+            voices.find((v) => v.lang === 'ja-JP' || v.lang === 'ja_JP') ||
+            voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('ja')) ||
+            null;
+        } catch (e) {}
+      }
+      loadJaVoice();
+      if ('speechSynthesis' in window && 'onvoiceschanged' in window.speechSynthesis) {
+        window.speechSynthesis.onvoiceschanged = loadJaVoice;
+      }
+
+      function showSpeakStatus(msg) {
+        el.hintText.textContent = msg;
+        el.hintText.classList.add('visible');
+      }
+
+      el.btnSpeak.addEventListener('click', () => {
+        if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
+          showSpeakStatus('이 브라우저에서는 음성 재생이 지원되지 않아요');
+          return;
+        }
+        if (!state.currentItem) return;
+
+        try {
+          const synth = window.speechSynthesis;
+          loadJaVoice();
+
+          const speakNow = () => {
+            const text = state.currentScript === 'katakana' ? state.currentItem.k : state.currentItem.h;
+            const utter = new SpeechSynthesisUtterance(text);
             utter.lang = 'ja-JP';
             utter.rate = 0.85;
-            window.speechSynthesis.speak(utter);
+            if (cachedJaVoice) utter.voice = cachedJaVoice;
+            utter.onerror = () => {
+              showSpeakStatus('음성 재생 실패 (기기 TTS 설정에서 일본어 음성을 확인해 주세요)');
+            };
+            if (synth.paused) synth.resume();
+            synth.speak(utter);
+          };
+
+          if (synth.speaking || synth.pending) {
+            synth.cancel();
+            setTimeout(speakNow, 80);
+          } else {
+            speakNow();
           }
-        } catch (e) {}
-        el.answerInput.focus();
+        } catch (e) {
+          showSpeakStatus('음성 재생을 시작할 수 없어요');
+        }
       });
 
       el.answerForm.addEventListener('submit', (e) => {
