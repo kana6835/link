@@ -156,6 +156,12 @@
       color: #ffffff;
       font-weight: 600;
     }
+    .toggles-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
     .auto-next-label {
       display: inline-flex;
       align-items: center;
@@ -628,10 +634,16 @@
           + 탁음·반탁음
         </button>
       </div>
-      <label class="auto-next-label">
-        <input id="toggle-auto-next" type="checkbox" checked />
-        정답 시 자동 넘김
-      </label>
+      <div class="toggles-group">
+        <label class="auto-next-label">
+          <input id="toggle-pair" type="checkbox" checked />
+          짝꿍 문자 보기
+        </label>
+        <label class="auto-next-label">
+          <input id="toggle-auto-next" type="checkbox" checked />
+          정답 시 자동 넘김
+        </label>
+      </div>
     </div>
 
     <!-- Scoreboard -->
@@ -813,6 +825,7 @@
         practiceMistakesOnly: false,
         soundEnabled: true,
         autoNext: true,
+        showPair: true,
         correct: 0,
         total: 0,
         streak: 0,
@@ -827,6 +840,7 @@
       const el = {
         tabBtns: document.querySelectorAll('.tab-btn'),
         scopeBtns: document.querySelectorAll('.scope-btn'),
+        togglePair: document.getElementById('toggle-pair'),
         toggleAutoNext: document.getElementById('toggle-auto-next'),
         btnSound: document.getElementById('btn-sound'),
         soundIcon: document.getElementById('sound-icon'),
@@ -953,6 +967,7 @@
         const pairLabel = state.currentScript === 'hiragana' ? '가타카나' : '히라가나';
         const pairChar = state.currentScript === 'hiragana' ? item.k : item.h;
         el.kanaPair.innerHTML = `<span>${pairLabel}</span><span class="kana-font kana-pair-char">${pairChar}</span>`;
+        el.kanaPair.classList.toggle('hidden', !state.showPair);
 
         if (state.practiceMistakesOnly) {
           el.badgeType.textContent = (state.currentScript === 'hiragana' ? '히라가나' : '가타카나') + ' · 오답 복습';
@@ -1135,6 +1150,11 @@
           renderMistakes();
           pickNextQuestion();
         });
+      });
+
+      el.togglePair.addEventListener('change', (e) => {
+        state.showPair = e.target.checked;
+        el.kanaPair.classList.toggle('hidden', !state.showPair);
       });
 
       el.toggleAutoNext.addEventListener('change', (e) => {
