@@ -286,8 +286,26 @@
         font-size: 120px;
       }
     }
+    .kana-pair {
+      margin-top: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 9999px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      font-size: 14px;
+      color: #64748b;
+    }
+    .kana-pair-char {
+      font-size: 20px;
+      font-weight: 700;
+      color: #334155;
+      line-height: 1.1;
+    }
     .hint-text {
-      margin-top: 12px;
+      margin-top: 10px;
       font-size: 12px;
       font-weight: 500;
       color: #4f46e5;
@@ -653,6 +671,7 @@
       <!-- Character Display -->
       <div class="char-stage">
         <div id="kana-char" class="kana-font kana-char animate-pop">あ</div>
+        <div id="kana-pair" class="kana-pair"><span>가타카나</span><span class="kana-font kana-pair-char">ア</span></div>
         <div id="hint-text" class="hint-text">힌트: あ행</div>
       </div>
 
@@ -826,6 +845,7 @@
         btnSpeak: document.getElementById('btn-speak'),
         btnHint: document.getElementById('btn-hint'),
         kanaChar: document.getElementById('kana-char'),
+        kanaPair: document.getElementById('kana-pair'),
         hintText: document.getElementById('hint-text'),
         answerForm: document.getElementById('answer-form'),
         answerInput: document.getElementById('answer-input'),
@@ -929,6 +949,10 @@
         void el.kanaChar.offsetWidth;
         el.kanaChar.classList.add('animate-pop');
         el.kanaChar.textContent = char;
+
+        const pairLabel = state.currentScript === 'hiragana' ? '가타카나' : '히라가나';
+        const pairChar = state.currentScript === 'hiragana' ? item.k : item.h;
+        el.kanaPair.innerHTML = `<span>${pairLabel}</span><span class="kana-font kana-pair-char">${pairChar}</span>`;
 
         if (state.practiceMistakesOnly) {
           el.badgeType.textContent = (state.currentScript === 'hiragana' ? '히라가나' : '가타카나') + ' · 오답 복습';
