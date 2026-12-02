@@ -525,14 +525,41 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 10px;
       padding: 16px 20px;
       border-bottom: 1px solid #f1f5f9;
+    }
+    .modal-header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
     }
     .modal-title {
       margin: 0;
       font-size: 16px;
       font-weight: 700;
       color: #0f172a;
+    }
+    .chart-switch {
+      display: inline-flex;
+      padding: 3px;
+      background: #f1f5f9;
+      border-radius: 10px;
+      gap: 2px;
+    }
+    .chart-switch-btn {
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #64748b;
+      transition: all 0.15s ease;
+    }
+    .chart-switch-btn.active {
+      background: #ffffff;
+      color: #4338ca;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
     }
     .modal-close {
       width: 32px;
@@ -733,7 +760,13 @@
   <div id="chart-modal" class="modal-overlay hidden">
     <div class="modal-card">
       <div class="modal-header">
-        <h2 class="modal-title">50음도 참고표 (<span id="chart-mode-label">히라가나</span>)</h2>
+        <div class="modal-header-left">
+          <h2 class="modal-title">50음도 참고표</h2>
+          <div class="chart-switch" role="tablist" aria-label="50음도 문자 전환">
+            <button type="button" data-chart-script="hiragana" class="chart-switch-btn active">히라가나</button>
+            <button type="button" data-chart-script="katakana" class="chart-switch-btn">가타카나</button>
+          </div>
+        </div>
         <button id="btn-close-chart" type="button" class="modal-close">✕</button>
       </div>
       <div id="chart-body" class="modal-body"></div>
@@ -826,6 +859,7 @@
         soundEnabled: true,
         autoNext: true,
         showPair: true,
+        chartScript: 'hiragana',
         correct: 0,
         total: 0,
         streak: 0,
@@ -848,7 +882,7 @@
         btnCloseChart: document.getElementById('btn-close-chart'),
         chartModal: document.getElementById('chart-modal'),
         chartBody: document.getElementById('chart-body'),
-        chartModeLabel: document.getElementById('chart-mode-label'),
+        chartSwitchBtns: document.querySelectorAll('.chart-switch-btn'),
         statCorrect: document.getElementById('stat-correct'),
         statTotal: document.getElementById('stat-total'),
         statAccuracy: document.getElementById('stat-accuracy'),
@@ -1118,8 +1152,10 @@
       }
 
       function renderChart() {
-        const useKatakana = state.tab === 'katakana';
-        el.chartModeLabel.textContent = useKatakana ? '가타카나' : '히라가나';
+        const useKatakana = state.chartScript === 'katakana';
+        el.chartSwitchBtns.forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.chartScript === state.chartScript);
+        });
         el.chartBody.innerHTML = '';
 
         const pool = state.scope === 'basic' ? BASIC_KANA : [...BASIC_KANA, ...DAKUTEN_KANA];
@@ -1268,8 +1304,16 @@
       });
 
       el.btnChart.addEventListener('click', () => {
+        state.chartScript = state.tab === 'katakana' ? 'katakana' : 'hiragana';
         renderChart();
         el.chartModal.classList.remove('hidden');
+      });
+
+      el.chartSwitchBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.chartScript = btn.dataset.chartScript;
+          renderChart();
+        });
       });
 
       el.btnCloseChart.addEventListener('click', () => {
