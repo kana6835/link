@@ -98,7 +98,7 @@
     /* Tabs */
     .tabs {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 6px;
       padding: 6px;
       background: rgba(226, 232, 240, 0.75);
@@ -106,9 +106,9 @@
       margin-bottom: 16px;
     }
     .tab-btn {
-      padding: 10px 8px;
+      padding: 10px 4px;
       border-radius: 12px;
-      font-size: 14px;
+      font-size: 12px;
       font-weight: 600;
       color: #475569;
       text-align: center;
@@ -251,6 +251,10 @@
       background: #ecfdf5;
       color: #047857;
     }
+    .badge-kanji {
+      background: #fef3c7;
+      color: #b45309;
+    }
     .badge-mistake {
       background: #fff1f2;
       color: #be123c;
@@ -284,12 +288,20 @@
       font-size: 96px;
       font-weight: 700;
       color: #0f172a;
-      line-height: 1.05;
+      line-height: 1.1;
       user-select: none;
+      text-align: center;
+      word-break: keep-all;
+    }
+    .kana-char.kanji-word {
+      font-size: 64px;
     }
     @media (min-width: 480px) {
       .kana-char {
         font-size: 120px;
+      }
+      .kana-char.kanji-word {
+        font-size: 80px;
       }
     }
     .kana-pair {
@@ -599,6 +611,38 @@
       color: #64748b;
       margin-top: 2px;
     }
+    .modal-body.kanji-list {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    @media (min-width: 480px) {
+      .modal-body.kanji-list {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+    .kanji-cell {
+      padding: 10px 8px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px solid #f1f5f9;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    .kanji-cell-word {
+      font-size: 20px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .kanji-cell-yomi {
+      font-size: 12px;
+      color: #4338ca;
+      font-weight: 500;
+    }
+    .kanji-cell-mean {
+      font-size: 11px;
+      color: #64748b;
+    }
 
     @keyframes shake {
       0%, 100% { transform: translateX(0); }
@@ -638,7 +682,7 @@
       </div>
     </header>
 
-    <!-- Mode Tabs (히라가나 / 가타카나 / 혼합) -->
+    <!-- Mode Tabs (히라가나 / 가타카나 / 혼합 / 한자) -->
     <nav aria-label="문자 종류 선택" class="tabs">
       <button type="button" data-tab="hiragana" class="tab-btn active">
         히라가나 <span class="kana-font tab-kana">あ</span>
@@ -649,11 +693,14 @@
       <button type="button" data-tab="mixed" class="tab-btn">
         전체 혼합 <span class="kana-font tab-kana">あア</span>
       </button>
+      <button type="button" data-tab="kanji" class="tab-btn">
+        한자 <span class="kana-font tab-kana">漢</span>
+      </button>
     </nav>
 
     <!-- Options & Stats Bar -->
     <div class="options-bar">
-      <div class="scope-group">
+      <div class="scope-group" id="kana-scope-group">
         <button type="button" data-scope="basic" class="scope-btn active">
           기본 46자 (청음)
         </button>
@@ -661,10 +708,21 @@
           + 탁음·반탁음
         </button>
       </div>
+      <div class="scope-group hidden" id="kanji-scope-group">
+        <button type="button" data-kanji-scope="N5" class="kanji-scope-btn scope-btn active">
+          N5 (100)
+        </button>
+        <button type="button" data-kanji-scope="N4" class="kanji-scope-btn scope-btn">
+          N4 (200)
+        </button>
+        <button type="button" data-kanji-scope="all" class="kanji-scope-btn scope-btn">
+          전체 (300)
+        </button>
+      </div>
       <div class="toggles-group">
         <label class="auto-next-label">
           <input id="toggle-pair" type="checkbox" checked />
-          짝꿍 문자 보기
+          <span id="toggle-pair-label">짝꿍 문자 보기</span>
         </label>
         <label class="auto-next-label">
           <input id="toggle-auto-next" type="checkbox" checked />
@@ -761,10 +819,14 @@
     <div class="modal-card">
       <div class="modal-header">
         <div class="modal-header-left">
-          <h2 class="modal-title">50음도 참고표</h2>
-          <div class="chart-switch" role="tablist" aria-label="50음도 문자 전환">
+          <h2 class="modal-title" id="chart-modal-title">50음도 참고표</h2>
+          <div class="chart-switch" id="kana-chart-switch" role="tablist" aria-label="50음도 문자 전환">
             <button type="button" data-chart-script="hiragana" class="chart-switch-btn active">히라가나</button>
             <button type="button" data-chart-script="katakana" class="chart-switch-btn">가타카나</button>
+          </div>
+          <div class="chart-switch hidden" id="kanji-chart-switch" role="tablist" aria-label="한자 급수 전환">
+            <button type="button" data-chart-level="N5" class="kanji-chart-btn chart-switch-btn active">N5 (100)</button>
+            <button type="button" data-chart-level="N4" class="kanji-chart-btn chart-switch-btn">N4 (200)</button>
           </div>
         </div>
         <button id="btn-close-chart" type="button" class="modal-close">✕</button>
@@ -852,9 +914,13 @@
         { h: 'ぽ', k: 'ポ', ko: ['포'], row: 'ぱ행(반탁음)' }
       ];
 
+      const KANJI_WORDS = [{"w": "一", "yomi": "いち", "ko": ["이치"], "mean": "하나, 1", "level": "N5"}, {"w": "二", "yomi": "に", "ko": ["니"], "mean": "둘, 2", "level": "N5"}, {"w": "三", "yomi": "さん", "ko": ["산"], "mean": "셋, 3", "level": "N5"}, {"w": "四", "yomi": "よん", "ko": ["욘", "시"], "mean": "넷, 4", "level": "N5"}, {"w": "五", "yomi": "ご", "ko": ["고"], "mean": "다섯, 5", "level": "N5"}, {"w": "六", "yomi": "ろく", "ko": ["로쿠", "로꾸"], "mean": "여섯, 6", "level": "N5"}, {"w": "七", "yomi": "なな", "ko": ["나나", "시치"], "mean": "일곱, 7", "level": "N5"}, {"w": "八", "yomi": "はち", "ko": ["하치"], "mean": "여덟, 8", "level": "N5"}, {"w": "九", "yomi": "きゅう", "ko": ["큐", "큐우", "쿠"], "mean": "아홉, 9", "level": "N5"}, {"w": "十", "yomi": "じゅう", "ko": ["쥬", "쥬우", "주"], "mean": "열, 10", "level": "N5"}, {"w": "百", "yomi": "ひゃく", "ko": ["햐쿠", "햐꾸"], "mean": "백, 100", "level": "N5"}, {"w": "千", "yomi": "せん", "ko": ["센"], "mean": "천, 1000", "level": "N5"}, {"w": "万", "yomi": "まん", "ko": ["만"], "mean": "만, 10000", "level": "N5"}, {"w": "円", "yomi": "えん", "ko": ["엔"], "mean": "엔(화폐)", "level": "N5"}, {"w": "今日", "yomi": "きょう", "ko": ["쿄", "쿄우"], "mean": "오늘", "level": "N5"}, {"w": "明日", "yomi": "あした", "ko": ["아시타", "아스"], "mean": "내일", "level": "N5"}, {"w": "毎日", "yomi": "まいにち", "ko": ["마이니치"], "mean": "매일", "level": "N5"}, {"w": "今年", "yomi": "ことし", "ko": ["코토시", "고토시"], "mean": "올해", "level": "N5"}, {"w": "来年", "yomi": "らいねん", "ko": ["라이넨"], "mean": "내년", "level": "N5"}, {"w": "時間", "yomi": "じかん", "ko": ["지칸"], "mean": "시간", "level": "N5"}, {"w": "午前", "yomi": "ごぜん", "ko": ["고젠"], "mean": "오전", "level": "N5"}, {"w": "午後", "yomi": "ごご", "ko": ["고고"], "mean": "오후", "level": "N5"}, {"w": "毎週", "yomi": "まいしゅう", "ko": ["마이슈", "마이슈우"], "mean": "매주", "level": "N5"}, {"w": "月曜日", "yomi": "げつようび", "ko": ["게츠요비", "게츠요우비"], "mean": "월요일", "level": "N5"}, {"w": "日曜日", "yomi": "にちようび", "ko": ["니치요비", "니치요우비"], "mean": "일요일", "level": "N5"}, {"w": "人", "yomi": "ひと", "ko": ["히토"], "mean": "사람", "level": "N5"}, {"w": "男", "yomi": "おとこ", "ko": ["오토코"], "mean": "남자", "level": "N5"}, {"w": "女", "yomi": "おんな", "ko": ["온나"], "mean": "여자", "level": "N5"}, {"w": "子ども", "yomi": "こども", "ko": ["코도모", "고도모"], "mean": "아이", "level": "N5"}, {"w": "父", "yomi": "ちち", "ko": ["치치"], "mean": "아버지(내 가족)", "level": "N5"}, {"w": "母", "yomi": "はは", "ko": ["하하"], "mean": "어머니(내 가족)", "level": "N5"}, {"w": "友だち", "yomi": "ともだち", "ko": ["토모다치", "도모다치"], "mean": "친구", "level": "N5"}, {"w": "先生", "yomi": "せんせい", "ko": ["센세이", "센세"], "mean": "선생님", "level": "N5"}, {"w": "学生", "yomi": "がくせい", "ko": ["가쿠세이", "가쿠세", "가꾸세이"], "mean": "학생", "level": "N5"}, {"w": "名前", "yomi": "なまえ", "ko": ["나마에"], "mean": "이름", "level": "N5"}, {"w": "目", "yomi": "め", "ko": ["메"], "mean": "눈", "level": "N5"}, {"w": "耳", "yomi": "みみ", "ko": ["미미"], "mean": "귀", "level": "N5"}, {"w": "口", "yomi": "くち", "ko": ["쿠치", "구치"], "mean": "입", "level": "N5"}, {"w": "手", "yomi": "て", "ko": ["테", "데"], "mean": "손", "level": "N5"}, {"w": "足", "yomi": "あし", "ko": ["아시"], "mean": "발, 다리", "level": "N5"}, {"w": "体", "yomi": "からだ", "ko": ["카라다", "가라다"], "mean": "몸", "level": "N5"}, {"w": "気", "yomi": "き", "ko": ["키", "기"], "mean": "기운, 마음", "level": "N5"}, {"w": "元気", "yomi": "げんき", "ko": ["겐키", "겡키"], "mean": "건강, 원기", "level": "N5"}, {"w": "家族", "yomi": "かぞく", "ko": ["카조쿠", "가조쿠"], "mean": "가족", "level": "N5"}, {"w": "私", "yomi": "わたし", "ko": ["와타시"], "mean": "나, 저", "level": "N5"}, {"w": "山", "yomi": "やま", "ko": ["야마"], "mean": "산", "level": "N5"}, {"w": "川", "yomi": "かわ", "ko": ["카와", "가와"], "mean": "강", "level": "N5"}, {"w": "木", "yomi": "き", "ko": ["키", "기"], "mean": "나무", "level": "N5"}, {"w": "花", "yomi": "はな", "ko": ["하나"], "mean": "꽃", "level": "N5"}, {"w": "水", "yomi": "みず", "ko": ["미즈"], "mean": "물", "level": "N5"}, {"w": "火", "yomi": "ひ", "ko": ["히"], "mean": "불", "level": "N5"}, {"w": "空", "yomi": "そら", "ko": ["소라"], "mean": "하늘", "level": "N5"}, {"w": "雨", "yomi": "あめ", "ko": ["아메"], "mean": "비", "level": "N5"}, {"w": "天気", "yomi": "てんき", "ko": ["텐키", "텡키"], "mean": "날씨", "level": "N5"}, {"w": "上", "yomi": "うえ", "ko": ["우에"], "mean": "위", "level": "N5"}, {"w": "下", "yomi": "した", "ko": ["시타"], "mean": "아래", "level": "N5"}, {"w": "中", "yomi": "なか", "ko": ["나카"], "mean": "안, 가운데", "level": "N5"}, {"w": "外", "yomi": "そと", "ko": ["소토"], "mean": "밖", "level": "N5"}, {"w": "右", "yomi": "みぎ", "ko": ["미기"], "mean": "오른쪽", "level": "N5"}, {"w": "左", "yomi": "ひだり", "ko": ["히다리"], "mean": "왼쪽", "level": "N5"}, {"w": "前", "yomi": "まえ", "ko": ["마에"], "mean": "앞", "level": "N5"}, {"w": "後ろ", "yomi": "うしろ", "ko": ["우시로"], "mean": "뒤", "level": "N5"}, {"w": "北", "yomi": "きた", "ko": ["키타", "기타"], "mean": "북쪽", "level": "N5"}, {"w": "南", "yomi": "みなみ", "ko": ["미나미"], "mean": "남쪽", "level": "N5"}, {"w": "東", "yomi": "ひがし", "ko": ["히가시"], "mean": "동쪽", "level": "N5"}, {"w": "西", "yomi": "にし", "ko": ["니시"], "mean": "서쪽", "level": "N5"}, {"w": "日本", "yomi": "にほん", "ko": ["니혼", "닛폰"], "mean": "일본", "level": "N5"}, {"w": "国", "yomi": "くに", "ko": ["쿠니", "구니"], "mean": "나라", "level": "N5"}, {"w": "学校", "yomi": "がっこう", "ko": ["갓코", "갓코우", "각코우"], "mean": "학교", "level": "N5"}, {"w": "駅", "yomi": "えき", "ko": ["에키"], "mean": "역", "level": "N5"}, {"w": "行く", "yomi": "いく", "ko": ["이쿠", "이꾸"], "mean": "가다", "level": "N5"}, {"w": "来る", "yomi": "くる", "ko": ["쿠루", "구루"], "mean": "오다", "level": "N5"}, {"w": "帰る", "yomi": "かえる", "ko": ["카에루", "가에루"], "mean": "돌아가다", "level": "N5"}, {"w": "見る", "yomi": "みる", "ko": ["미루"], "mean": "보다", "level": "N5"}, {"w": "聞く", "yomi": "きく", "ko": ["키쿠", "기쿠"], "mean": "듣다, 묻다", "level": "N5"}, {"w": "話す", "yomi": "はなす", "ko": ["하나스"], "mean": "말하다", "level": "N5"}, {"w": "読む", "yomi": "よむ", "ko": ["요무"], "mean": "읽다", "level": "N5"}, {"w": "書く", "yomi": "かく", "ko": ["카쿠", "가쿠"], "mean": "쓰다", "level": "N5"}, {"w": "食べる", "yomi": "たべる", "ko": ["타베루", "다베루"], "mean": "먹다", "level": "N5"}, {"w": "飲む", "yomi": "のむ", "ko": ["노무"], "mean": "마시다", "level": "N5"}, {"w": "買う", "yomi": "かう", "ko": ["카우", "가우"], "mean": "사다", "level": "N5"}, {"w": "休む", "yomi": "やすむ", "ko": ["야스무"], "mean": "쉬다", "level": "N5"}, {"w": "入る", "yomi": "はいる", "ko": ["하이루"], "mean": "들어가다", "level": "N5"}, {"w": "出る", "yomi": "でる", "ko": ["데루"], "mean": "나가다, 나오다", "level": "N5"}, {"w": "立つ", "yomi": "たつ", "ko": ["타츠", "다츠"], "mean": "서다", "level": "N5"}, {"w": "大きい", "yomi": "おおきい", "ko": ["오오키이", "오키이"], "mean": "크다", "level": "N5"}, {"w": "小さい", "yomi": "ちいさい", "ko": ["치이사이", "찌이사이"], "mean": "작다", "level": "N5"}, {"w": "新しい", "yomi": "あたらしい", "ko": ["아타라시이"], "mean": "새롭다", "level": "N5"}, {"w": "古い", "yomi": "ふるい", "ko": ["후루이", "푸루이"], "mean": "오래되다", "level": "N5"}, {"w": "高い", "yomi": "たかい", "ko": ["타카이", "다카이"], "mean": "높다, 비싸다", "level": "N5"}, {"w": "安い", "yomi": "やすい", "ko": ["야스이"], "mean": "싸다", "level": "N5"}, {"w": "多い", "yomi": "おおい", "ko": ["오오이", "오이"], "mean": "많다", "level": "N5"}, {"w": "少ない", "yomi": "すくない", "ko": ["스쿠나이", "스꾸나이"], "mean": "적다", "level": "N5"}, {"w": "白い", "yomi": "しろい", "ko": ["시로이"], "mean": "하얗다", "level": "N5"}, {"w": "黒い", "yomi": "くろい", "ko": ["쿠로이", "구로이"], "mean": "검다", "level": "N5"}, {"w": "本", "yomi": "ほん", "ko": ["혼"], "mean": "책", "level": "N5"}, {"w": "車", "yomi": "くるま", "ko": ["쿠루마", "구루마"], "mean": "자동차", "level": "N5"}, {"w": "電車", "yomi": "でんしゃ", "ko": ["덴샤"], "mean": "전철", "level": "N5"}, {"w": "会社", "yomi": "かいしゃ", "ko": ["카이샤", "가이샤"], "mean": "회사", "level": "N5"}, {"w": "電話", "yomi": "でんわ", "ko": ["덴와"], "mean": "전화", "level": "N5"}, {"w": "世界", "yomi": "せかい", "ko": ["세카이", "세까이"], "mean": "세계", "level": "N4"}, {"w": "外国", "yomi": "がいこく", "ko": ["가이코쿠", "가이고쿠"], "mean": "외국", "level": "N4"}, {"w": "東京", "yomi": "とうきょう", "ko": ["토쿄", "도쿄", "토우쿄우"], "mean": "도쿄", "level": "N4"}, {"w": "空港", "yomi": "くうこう", "ko": ["쿠코", "쿠우코우", "구코우"], "mean": "공항", "level": "N4"}, {"w": "病院", "yomi": "びょういん", "ko": ["뵤인", "뵤우인"], "mean": "병원", "level": "N4"}, {"w": "銀行", "yomi": "ぎんこう", "ko": ["긴코", "긴코우", "깅코우"], "mean": "은행", "level": "N4"}, {"w": "郵便局", "yomi": "ゆうびんきょく", "ko": ["유빈쿄쿠", "유우빈쿄쿠"], "mean": "우체국", "level": "N4"}, {"w": "図書館", "yomi": "としょかん", "ko": ["토쇼칸", "도쇼칸"], "mean": "도서관", "level": "N4"}, {"w": "映画館", "yomi": "えいがかん", "ko": ["에이가칸", "에이가간"], "mean": "영화관", "level": "N4"}, {"w": "美術館", "yomi": "びじゅつかん", "ko": ["비쥬츠칸", "비주츠칸"], "mean": "미술관", "level": "N4"}, {"w": "公園", "yomi": "こうえん", "ko": ["코엔", "코우엔", "고엔"], "mean": "공원", "level": "N4"}, {"w": "レストラン", "yomi": "れすとらん", "ko": ["레스토랑", "레스토란"], "mean": "레스토랑", "level": "N4"}, {"w": "教室", "yomi": "きょうしつ", "ko": ["쿄시츠", "쿄우시츠"], "mean": "교실", "level": "N4"}, {"w": "食堂", "yomi": "しょくどう", "ko": ["쇼쿠도", "쇼쿠도우"], "mean": "식당", "level": "N4"}, {"w": "台所", "yomi": "だいどころ", "ko": ["다이도코로"], "mean": "부엌", "level": "N4"}, {"w": "玄関", "yomi": "げんかん", "ko": ["겐칸", "겡칸"], "mean": "현관", "level": "N4"}, {"w": "部屋", "yomi": "へや", "ko": ["헤야"], "mean": "방", "level": "N4"}, {"w": "地図", "yomi": "ちず", "ko": ["치즈"], "mean": "지도", "level": "N4"}, {"w": "切符", "yomi": "きっぷ", "ko": ["킷푸", "킵푸", "깃푸"], "mean": "표, 티켓", "level": "N4"}, {"w": "自転車", "yomi": "じてんしゃ", "ko": ["지텐샤"], "mean": "자전거", "level": "N4"}, {"w": "地下鉄", "yomi": "ちかてつ", "ko": ["치카테츠", "지카테츠"], "mean": "지하철", "level": "N4"}, {"w": "飛行機", "yomi": "ひこうき", "ko": ["히코키", "히코우키"], "mean": "비행기", "level": "N4"}, {"w": "船", "yomi": "ふね", "ko": ["후네"], "mean": "배", "level": "N4"}, {"w": "道", "yomi": "みち", "ko": ["미치"], "mean": "길", "level": "N4"}, {"w": "橋", "yomi": "はし", "ko": ["하시"], "mean": "다리", "level": "N4"}, {"w": "交差点", "yomi": "こうさてん", "ko": ["코사텐", "코우사텐"], "mean": "교차로", "level": "N4"}, {"w": "信号", "yomi": "しんごう", "ko": ["신고", "신고우"], "mean": "신호등", "level": "N4"}, {"w": "住所", "yomi": "じゅうしょ", "ko": ["쥬쇼", "쥬우쇼", "주쇼"], "mean": "주소", "level": "N4"}, {"w": "場所", "yomi": "ばしょ", "ko": ["바쇼"], "mean": "장소", "level": "N4"}, {"w": "近所", "yomi": "きんじょ", "ko": ["킨조", "긴조"], "mean": "이웃, 근처", "level": "N4"}, {"w": "村", "yomi": "むら", "ko": ["무라"], "mean": "마을", "level": "N4"}, {"w": "町", "yomi": "まち", "ko": ["마치"], "mean": "마을, 거리", "level": "N4"}, {"w": "市", "yomi": "し", "ko": ["시"], "mean": "시(도시)", "level": "N4"}, {"w": "島", "yomi": "しま", "ko": ["시마"], "mean": "섬", "level": "N4"}, {"w": "海", "yomi": "うみ", "ko": ["우미"], "mean": "바다", "level": "N4"}, {"w": "森", "yomi": "もり", "ko": ["모리"], "mean": "숲", "level": "N4"}, {"w": "林", "yomi": "はやし", "ko": ["하야시"], "mean": "수풀", "level": "N4"}, {"w": "池", "yomi": "いけ", "ko": ["이케"], "mean": "연못", "level": "N4"}, {"w": "星", "yomi": "ほし", "ko": ["호시"], "mean": "별", "level": "N4"}, {"w": "風", "yomi": "かぜ", "ko": ["카제", "가제"], "mean": "바람", "level": "N4"}, {"w": "雪", "yomi": "ゆき", "ko": ["유키"], "mean": "눈(날씨)", "level": "N4"}, {"w": "雲", "yomi": "くも", "ko": ["쿠모", "구모"], "mean": "구름", "level": "N4"}, {"w": "春", "yomi": "はる", "ko": ["하루"], "mean": "봄", "level": "N4"}, {"w": "夏", "yomi": "なつ", "ko": ["나츠"], "mean": "여름", "level": "N4"}, {"w": "秋", "yomi": "あき", "ko": ["아키"], "mean": "가을", "level": "N4"}, {"w": "冬", "yomi": "ふゆ", "ko": ["후유"], "mean": "겨울", "level": "N4"}, {"w": "朝", "yomi": "あさ", "ko": ["아사"], "mean": "아침", "level": "N4"}, {"w": "昼", "yomi": "ひる", "ko": ["히루"], "mean": "낮", "level": "N4"}, {"w": "夜", "yomi": "よる", "ko": ["요루"], "mean": "밤", "level": "N4"}, {"w": "夕方", "yomi": "ゆうがた", "ko": ["유가타", "유우가타"], "mean": "저녁 무렵", "level": "N4"}, {"w": "今朝", "yomi": "けさ", "ko": ["케사", "게사"], "mean": "오늘 아침", "level": "N4"}, {"w": "今晩", "yomi": "こんばん", "ko": ["콘반", "콤반"], "mean": "오늘 밤", "level": "N4"}, {"w": "昨日", "yomi": "きのう", "ko": ["키노", "키노우", "기노우"], "mean": "어제", "level": "N4"}, {"w": "最近", "yomi": "さいきん", "ko": ["사이킨", "사이킹"], "mean": "최근", "level": "N4"}, {"w": "将来", "yomi": "しょうらい", "ko": ["쇼라이", "쇼우라이"], "mean": "장래", "level": "N4"}, {"w": "仕事", "yomi": "しごと", "ko": ["시고토"], "mean": "일, 직업", "level": "N4"}, {"w": "会社員", "yomi": "かいしゃいん", "ko": ["카이샤인", "가이샤인"], "mean": "회사원", "level": "N4"}, {"w": "店員", "yomi": "てんいん", "ko": ["텐인", "테닌"], "mean": "점원", "level": "N4"}, {"w": "医者", "yomi": "いしゃ", "ko": ["이샤"], "mean": "의사", "level": "N4"}, {"w": "看護師", "yomi": "かんごし", "ko": ["칸고시", "간고시"], "mean": "간호사", "level": "N4"}, {"w": "警察", "yomi": "けいさつ", "ko": ["케이사츠", "게이사츠"], "mean": "경찰", "level": "N4"}, {"w": "社長", "yomi": "しゃちょう", "ko": ["샤초", "샤초우"], "mean": "사장", "level": "N4"}, {"w": "会議", "yomi": "かいぎ", "ko": ["카이기", "가이기"], "mean": "회의", "level": "N4"}, {"w": "予定", "yomi": "よてい", "ko": ["요테이", "요테"], "mean": "예정", "level": "N4"}, {"w": "約束", "yomi": "やくそく", "ko": ["야쿠소쿠", "야꾸소꾸"], "mean": "약속", "level": "N4"}, {"w": "準備", "yomi": "じゅんび", "ko": ["쥰비", "준비"], "mean": "준비", "level": "N4"}, {"w": "計画", "yomi": "けいかく", "ko": ["케이카쿠", "게이카쿠"], "mean": "계획", "level": "N4"}, {"w": "経験", "yomi": "けいけん", "ko": ["케이켄", "게이켄"], "mean": "경험", "level": "N4"}, {"w": "練習", "yomi": "れんしゅう", "ko": ["렌슈", "렌슈우"], "mean": "연습", "level": "N4"}, {"w": "勉強", "yomi": "べんきょう", "ko": ["벤쿄", "벤쿄우"], "mean": "공부", "level": "N4"}, {"w": "試験", "yomi": "しけん", "ko": ["시켄"], "mean": "시험", "level": "N4"}, {"w": "問題", "yomi": "もんだい", "ko": ["몬다이"], "mean": "문제", "level": "N4"}, {"w": "答え", "yomi": "こたえ", "ko": ["코타에", "고타에"], "mean": "대답, 정답", "level": "N4"}, {"w": "質問", "yomi": "しつもん", "ko": ["시츠몬"], "mean": "질문", "level": "N4"}, {"w": "意味", "yomi": "いみ", "ko": ["이미"], "mean": "의미", "level": "N4"}, {"w": "説明", "yomi": "せつめい", "ko": ["세츠메이", "세츠메"], "mean": "설명", "level": "N4"}, {"w": "意見", "yomi": "いけん", "ko": ["이켄"], "mean": "의견", "level": "N4"}, {"w": "理由", "yomi": "りゆう", "ko": ["리유", "리유우"], "mean": "이유", "level": "N4"}, {"w": "方法", "yomi": "ほうほう", "ko": ["호호", "호우호우"], "mean": "방법", "level": "N4"}, {"w": "文化", "yomi": "ぶんか", "ko": ["분카", "붕카"], "mean": "문화", "level": "N4"}, {"w": "歴史", "yomi": "れきし", "ko": ["레키시"], "mean": "역사", "level": "N4"}, {"w": "社会", "yomi": "しゃかい", "ko": ["샤카이"], "mean": "사회", "level": "N4"}, {"w": "経済", "yomi": "けいざい", "ko": ["케이자이", "게이자이"], "mean": "경제", "level": "N4"}, {"w": "政治", "yomi": "せいじ", "ko": ["세이지"], "mean": "정치", "level": "N4"}, {"w": "産業", "yomi": "さんぎょう", "ko": ["산교", "산교우"], "mean": "산업", "level": "N4"}, {"w": "新聞", "yomi": "しんぶん", "ko": ["신분", "심분"], "mean": "신문", "level": "N4"}, {"w": "雑誌", "yomi": "ざっし", "ko": ["잣시"], "mean": "잡지", "level": "N4"}, {"w": "手紙", "yomi": "てがみ", "ko": ["테가미", "데가미"], "mean": "편지", "level": "N4"}, {"w": "写真", "yomi": "しゃしん", "ko": ["샤신"], "mean": "사진", "level": "N4"}, {"w": "音楽", "yomi": "おんがく", "ko": ["온가쿠", "옹가쿠"], "mean": "음악", "level": "N4"}, {"w": "料理", "yomi": "りょうり", "ko": ["료리", "료우리"], "mean": "요리", "level": "N4"}, {"w": "食事", "yomi": "しょくじ", "ko": ["쇼쿠지"], "mean": "식사", "level": "N4"}, {"w": "朝ご飯", "yomi": "あさごはん", "ko": ["아사고한"], "mean": "아침밥", "level": "N4"}, {"w": "お弁当", "yomi": "おべんとう", "ko": ["오벤토", "오벤토우"], "mean": "도시락", "level": "N4"}, {"w": "お茶", "yomi": "おちゃ", "ko": ["오차"], "mean": "차(음료)", "level": "N4"}, {"w": "牛乳", "yomi": "ぎゅうにゅう", "ko": ["규뉴", "규우뉴우"], "mean": "우유", "level": "N4"}, {"w": "野菜", "yomi": "やさい", "ko": ["야사이"], "mean": "야채", "level": "N4"}, {"w": "果物", "yomi": "くだもの", "ko": ["쿠다모노", "구다모노"], "mean": "과일", "level": "N4"}, {"w": "魚", "yomi": "さかな", "ko": ["사카나"], "mean": "생선", "level": "N4"}, {"w": "肉", "yomi": "にく", "ko": ["니쿠"], "mean": "고기", "level": "N4"}, {"w": "着物", "yomi": "きもの", "ko": ["키모노", "기모노"], "mean": "기모노", "level": "N4"}, {"w": "洋服", "yomi": "ようふく", "ko": ["요후쿠", "요우후쿠"], "mean": "양복, 옷", "level": "N4"}, {"w": "靴", "yomi": "くつ", "ko": ["쿠츠", "구츠"], "mean": "신발", "level": "N4"}, {"w": "帽子", "yomi": "ぼうし", "ko": ["보시", "보우시"], "mean": "모자", "level": "N4"}, {"w": "眼鏡", "yomi": "めがね", "ko": ["메가네"], "mean": "안경", "level": "N4"}, {"w": "時計", "yomi": "とけい", "ko": ["토케이", "도케이"], "mean": "시계", "level": "N4"}, {"w": "財布", "yomi": "さいふ", "ko": ["사이후"], "mean": "지갑", "level": "N4"}, {"w": "鍵", "yomi": "かぎ", "ko": ["카기", "가기"], "mean": "열쇠", "level": "N4"}, {"w": "荷物", "yomi": "にもつ", "ko": ["니모츠"], "mean": "짐", "level": "N4"}, {"w": "道具", "yomi": "どうぐ", "ko": ["도구", "도우구"], "mean": "도구", "level": "N4"}, {"w": "電気", "yomi": "でんき", "ko": ["덴키", "뎅키"], "mean": "전기", "level": "N4"}, {"w": "自動", "yomi": "じどう", "ko": ["지도", "지도우"], "mean": "자동", "level": "N4"}, {"w": "安全", "yomi": "あんぜん", "ko": ["안젠"], "mean": "안전", "level": "N4"}, {"w": "危険", "yomi": "きけん", "ko": ["키켄", "기켄"], "mean": "위험", "level": "N4"}, {"w": "注意", "yomi": "ちゅうい", "ko": ["츄이", "츄우이"], "mean": "주의", "level": "N4"}, {"w": "安心", "yomi": "あんしん", "ko": ["안신"], "mean": "안심", "level": "N4"}, {"w": "心配", "yomi": "しんぱい", "ko": ["신파이", "심파이"], "mean": "걱정", "level": "N4"}, {"w": "親切", "yomi": "しんせつ", "ko": ["신세츠"], "mean": "친절", "level": "N4"}, {"w": "丁寧", "yomi": "ていねい", "ko": ["테이네이", "데이네이"], "mean": "정중함", "level": "N4"}, {"w": "便利", "yomi": "べんり", "ko": ["벤리"], "mean": "편리", "level": "N4"}, {"w": "不便", "yomi": "ふべん", "ko": ["후벤"], "mean": "불편", "level": "N4"}, {"w": "有名", "yomi": "ゆうめい", "ko": ["유메이", "유우메이"], "mean": "유명", "level": "N4"}, {"w": "人気", "yomi": "にんき", "ko": ["닌키", "닝키"], "mean": "인기", "level": "N4"}, {"w": "特別", "yomi": "とくべつ", "ko": ["토쿠베츠", "도쿠베츠"], "mean": "특별", "level": "N4"}, {"w": "普通", "yomi": "ふつう", "ko": ["후츠", "후츠우"], "mean": "보통", "level": "N4"}, {"w": "必要", "yomi": "ひつよう", "ko": ["히츠요", "히츠요우"], "mean": "필요", "level": "N4"}, {"w": "自由", "yomi": "じゆう", "ko": ["지유", "지유우"], "mean": "자유", "level": "N4"}, {"w": "無理", "yomi": "むり", "ko": ["무리"], "mean": "무리", "level": "N4"}, {"w": "反対", "yomi": "はんたい", "ko": ["한타이"], "mean": "반대", "level": "N4"}, {"w": "賛成", "yomi": "さんせい", "ko": ["산세이", "산세"], "mean": "찬성", "level": "N4"}, {"w": "関係", "yomi": "かんけい", "ko": ["칸케이", "간케이"], "mean": "관계", "level": "N4"}, {"w": "連絡", "yomi": "れんらく", "ko": ["렌라쿠"], "mean": "연락", "level": "N4"}, {"w": "紹介", "yomi": "しょうかい", "ko": ["쇼카이", "쇼우카이"], "mean": "소개", "level": "N4"}, {"w": "案内", "yomi": "あんない", "ko": ["안나이"], "mean": "안내", "level": "N4"}, {"w": "予約", "yomi": "よやく", "ko": ["요야쿠"], "mean": "예약", "level": "N4"}, {"w": "利用", "yomi": "りよう", "ko": ["리요", "리요우"], "mean": "이용", "level": "N4"}, {"w": "卒業", "yomi": "そつぎょう", "ko": ["소츠교", "소츠교우"], "mean": "졸업", "level": "N4"}, {"w": "入学", "yomi": "にゅうがく", "ko": ["뉴가쿠", "뉴우가쿠"], "mean": "입학", "level": "N4"}, {"w": "旅行", "yomi": "りょこう", "ko": ["료코", "료코우"], "mean": "여행", "level": "N4"}, {"w": "散歩", "yomi": "さんぽ", "ko": ["산포", "삼포"], "mean": "산책", "level": "N4"}, {"w": "運動", "yomi": "うんどう", "ko": ["운도", "운도우"], "mean": "운동", "level": "N4"}, {"w": "試合", "yomi": "しあい", "ko": ["시아이"], "mean": "시합", "level": "N4"}, {"w": "趣味", "yomi": "しゅみ", "ko": ["슈미"], "mean": "취미", "level": "N4"}, {"w": "気持ち", "yomi": "きもち", "ko": ["키모치", "기모치"], "mean": "기분", "level": "N4"}, {"w": "心", "yomi": "こころ", "ko": ["코코로", "고코로"], "mean": "마음", "level": "N4"}, {"w": "考える", "yomi": "かんがえる", "ko": ["칸가에루", "강가에루"], "mean": "생각하다", "level": "N4"}, {"w": "覚える", "yomi": "おぼえる", "ko": ["오보에루"], "mean": "외우다, 기억하다", "level": "N4"}, {"w": "忘れる", "yomi": "わすれる", "ko": ["와스레루"], "mean": "잊다", "level": "N4"}, {"w": "知る", "yomi": "しる", "ko": ["시루"], "mean": "알다", "level": "N4"}, {"w": "分かる", "yomi": "わかる", "ko": ["와카루"], "mean": "알아듣다, 이해하다", "level": "N4"}, {"w": "教える", "yomi": "おしえる", "ko": ["오시에루"], "mean": "가르치다", "level": "N4"}, {"w": "習う", "yomi": "ならう", "ko": ["나라우"], "mean": "배우다", "level": "N4"}, {"w": "調べる", "yomi": "しらべる", "ko": ["시라베루"], "mean": "조사하다", "level": "N4"}, {"w": "決める", "yomi": "きめる", "ko": ["키메루", "기메루"], "mean": "결정하다", "level": "N4"}, {"w": "選ぶ", "yomi": "えらぶ", "ko": ["에라부"], "mean": "고르다", "level": "N4"}, {"w": "作る", "yomi": "つくる", "ko": ["츠쿠루", "쓰쿠루"], "mean": "만들다", "level": "N4"}, {"w": "使う", "yomi": "つかう", "ko": ["츠카우", "쓰카우"], "mean": "사용하다", "level": "N4"}, {"w": "持つ", "yomi": "もつ", "ko": ["모츠"], "mean": "가지다, 들다", "level": "N4"}, {"w": "送る", "yomi": "おくる", "ko": ["오쿠루"], "mean": "보내다", "level": "N4"}, {"w": "届く", "yomi": "とどく", "ko": ["토도쿠", "도도쿠"], "mean": "도착하다", "level": "N4"}, {"w": "開く", "yomi": "ひらく", "ko": ["히라쿠"], "mean": "열다, 열리다", "level": "N4"}, {"w": "閉める", "yomi": "しめる", "ko": ["시메루"], "mean": "닫다", "level": "N4"}, {"w": "始める", "yomi": "はじめる", "ko": ["하지메루"], "mean": "시작하다", "level": "N4"}, {"w": "終わる", "yomi": "おわる", "ko": ["오와루"], "mean": "끝나다", "level": "N4"}, {"w": "続く", "yomi": "つづく", "ko": ["츠즈쿠"], "mean": "계속되다", "level": "N4"}, {"w": "変わる", "yomi": "かわる", "ko": ["카와루", "가와루"], "mean": "바뀌다", "level": "N4"}, {"w": "動く", "yomi": "うごく", "ko": ["우고쿠"], "mean": "움직이다", "level": "N4"}, {"w": "止まる", "yomi": "とまる", "ko": ["토마루", "도마루"], "mean": "멈추다", "level": "N4"}, {"w": "走る", "yomi": "はしる", "ko": ["하시루"], "mean": "달리다", "level": "N4"}, {"w": "歩く", "yomi": "あるく", "ko": ["아루쿠"], "mean": "걷다", "level": "N4"}, {"w": "乗る", "yomi": "のる", "ko": ["노루"], "mean": "타다", "level": "N4"}, {"w": "降りる", "yomi": "おりる", "ko": ["오리루"], "mean": "내리다", "level": "N4"}, {"w": "渡る", "yomi": "わたる", "ko": ["와타루"], "mean": "건너다", "level": "N4"}, {"w": "曲がる", "yomi": "まがる", "ko": ["마가루"], "mean": "돌다, 꺾다", "level": "N4"}, {"w": "急ぐ", "yomi": "いそぐ", "ko": ["이소구"], "mean": "서두르다", "level": "N4"}, {"w": "働く", "yomi": "はたらく", "ko": ["하타라쿠"], "mean": "일하다", "level": "N4"}, {"w": "住む", "yomi": "すむ", "ko": ["스무"], "mean": "살다(거주)", "level": "N4"}, {"w": "起きる", "yomi": "おきる", "ko": ["오키루"], "mean": "일어나다", "level": "N4"}, {"w": "寝る", "yomi": "ねる", "ko": ["네루"], "mean": "자다", "level": "N4"}, {"w": "着る", "yomi": "きる", "ko": ["키루", "기루"], "mean": "입다", "level": "N4"}, {"w": "洗う", "yomi": "あらう", "ko": ["아라우"], "mean": "씻다", "level": "N4"}, {"w": "掃除", "yomi": "そうじ", "ko": ["소지", "소우지"], "mean": "청소", "level": "N4"}, {"w": "洗濯", "yomi": "せんたく", "ko": ["센타쿠"], "mean": "세탁", "level": "N4"}, {"w": "手伝う", "yomi": "てつだう", "ko": ["테츠다우", "데츠다우"], "mean": "돕다", "level": "N4"}, {"w": "集まる", "yomi": "あつまる", "ko": ["아츠마루"], "mean": "모이다", "level": "N4"}, {"w": "見つける", "yomi": "みつける", "ko": ["미츠케루"], "mean": "찾아내다", "level": "N4"}, {"w": "探す", "yomi": "さがす", "ko": ["사가스"], "mean": "찾다", "level": "N4"}, {"w": "落ちる", "yomi": "おちる", "ko": ["오치루"], "mean": "떨어지다", "level": "N4"}, {"w": "建てる", "yomi": "たてる", "ko": ["타테루", "다테루"], "mean": "세우다, 짓다", "level": "N4"}, {"w": "正しい", "yomi": "ただしい", "ko": ["타다시이", "다다시이"], "mean": "옳다, 바르다", "level": "N4"}, {"w": "難しい", "yomi": "むずかしい", "ko": ["무즈카시이"], "mean": "어렵다", "level": "N4"}, {"w": "易しい", "yomi": "やさしい", "ko": ["야사시이"], "mean": "쉽다", "level": "N4"}, {"w": "楽しい", "yomi": "たのしい", "ko": ["타노시이", "다노시이"], "mean": "즐겁다", "level": "N4"}, {"w": "嬉しい", "yomi": "うれしい", "ko": ["우레시이"], "mean": "기쁘다", "level": "N4"}, {"w": "悲しい", "yomi": "かなしい", "ko": ["카나시이", "가나시이"], "mean": "슬프다", "level": "N4"}, {"w": "忙しい", "yomi": "いそがしい", "ko": ["이소가시이"], "mean": "바쁘다", "level": "N4"}, {"w": "重い", "yomi": "おもい", "ko": ["오모이"], "mean": "무겁다", "level": "N4"}, {"w": "軽い", "yomi": "かるい", "ko": ["카루이", "가루이"], "mean": "가볍다", "level": "N4"}, {"w": "強い", "yomi": "つよい", "ko": ["츠요이", "쓰요이"], "mean": "강하다", "level": "N4"}, {"w": "弱い", "yomi": "よわい", "ko": ["요와이"], "mean": "약하다", "level": "N4"}];
+
       const state = {
         tab: 'hiragana',
         scope: 'basic',
+        kanjiScope: 'N5',
+        chartKanjiLevel: 'N5',
         practiceMistakesOnly: false,
         soundEnabled: true,
         autoNext: true,
@@ -873,16 +939,25 @@
 
       const el = {
         tabBtns: document.querySelectorAll('.tab-btn'),
-        scopeBtns: document.querySelectorAll('.scope-btn'),
+        kanaScopeGroup: document.getElementById('kana-scope-group'),
+        kanjiScopeGroup: document.getElementById('kanji-scope-group'),
+        scopeBtns: document.querySelectorAll('#kana-scope-group .scope-btn'),
+        kanjiScopeBtns: document.querySelectorAll('.kanji-scope-btn'),
         togglePair: document.getElementById('toggle-pair'),
+        togglePairLabel: document.getElementById('toggle-pair-label'),
+        btnChart: document.getElementById('btn-chart'),
         toggleAutoNext: document.getElementById('toggle-auto-next'),
         btnSound: document.getElementById('btn-sound'),
         soundIcon: document.getElementById('sound-icon'),
-        btnChart: document.getElementById('btn-chart'),
+
         btnCloseChart: document.getElementById('btn-close-chart'),
         chartModal: document.getElementById('chart-modal'),
+        chartModalTitle: document.getElementById('chart-modal-title'),
+        kanaChartSwitch: document.getElementById('kana-chart-switch'),
+        kanjiChartSwitch: document.getElementById('kanji-chart-switch'),
         chartBody: document.getElementById('chart-body'),
-        chartSwitchBtns: document.querySelectorAll('.chart-switch-btn'),
+        chartSwitchBtns: document.querySelectorAll('#kana-chart-switch .chart-switch-btn'),
+        kanjiChartBtns: document.querySelectorAll('.kanji-chart-btn'),
         statCorrect: document.getElementById('stat-correct'),
         statTotal: document.getElementById('stat-total'),
         statAccuracy: document.getElementById('stat-accuracy'),
@@ -951,15 +1026,36 @@
 
       function getPool() {
         if (state.practiceMistakesOnly && state.mistakes.length > 0) {
-          return state.mistakes.map((m) => ({
-            h: m.char,
-            k: m.char,
-            ko: m.ko,
-            row: m.row,
-            forcedScript: m.script
-          }));
+          return state.mistakes.map((m) => {
+            if (m.script === 'kanji') {
+              return {
+                w: m.char,
+                yomi: m.yomi,
+                ko: m.ko,
+                mean: m.mean,
+                level: m.level,
+                forcedScript: 'kanji'
+              };
+            }
+            return {
+              h: m.char,
+              k: m.char,
+              ko: m.ko,
+              row: m.row,
+              forcedScript: m.script
+            };
+          });
+        }
+        if (state.tab === 'kanji') {
+          if (state.kanjiScope === 'all') return KANJI_WORDS;
+          return KANJI_WORDS.filter((item) => item.level === state.kanjiScope);
         }
         return state.scope === 'basic' ? BASIC_KANA : [...BASIC_KANA, ...DAKUTEN_KANA];
+      }
+
+      function getItemDisplayChar(item, script) {
+        if (script === 'kanji') return item.w;
+        return script === 'hiragana' ? item.h : item.k;
       }
 
       function pickNextQuestion() {
@@ -971,11 +1067,11 @@
         const pool = getPool();
         let next = pool[Math.floor(Math.random() * pool.length)];
         if (pool.length > 1 && state.currentItem) {
-          const prevChar = state.currentScript === 'hiragana' ? state.currentItem.h : state.currentItem.k;
+          const prevChar = getItemDisplayChar(state.currentItem, state.currentScript);
           let guard = 0;
           while (guard < 10) {
             const candidateScript = next.forcedScript || (state.tab === 'mixed' ? (Math.random() < 0.5 ? 'hiragana' : 'katakana') : state.tab);
-            const candidateChar = candidateScript === 'hiragana' ? next.h : next.k;
+            const candidateChar = getItemDisplayChar(next, candidateScript);
             if (candidateChar !== prevChar) break;
             next = pool[Math.floor(Math.random() * pool.length)];
             guard++;
@@ -991,30 +1087,46 @@
 
       function renderQuestion() {
         const item = state.currentItem;
-        const char = state.currentScript === 'hiragana' ? item.h : item.k;
+        const isKanji = state.currentScript === 'kanji';
+        const char = getItemDisplayChar(item, state.currentScript);
 
         el.kanaChar.classList.remove('animate-pop');
         void el.kanaChar.offsetWidth;
         el.kanaChar.classList.add('animate-pop');
+        el.kanaChar.classList.toggle('kanji-word', isKanji);
         el.kanaChar.textContent = char;
 
-        const pairLabel = state.currentScript === 'hiragana' ? '가타카나' : '히라가나';
-        const pairChar = state.currentScript === 'hiragana' ? item.k : item.h;
-        el.kanaPair.innerHTML = `<span>${pairLabel}</span><span class="kana-font kana-pair-char">${pairChar}</span>`;
-        el.kanaPair.classList.toggle('hidden', !state.showPair);
-
-        if (state.practiceMistakesOnly) {
-          el.badgeType.textContent = (state.currentScript === 'hiragana' ? '히라가나' : '가타카나') + ' · 오답 복습';
-          el.badgeType.className = 'badge badge-mistake';
-        } else if (state.currentScript === 'hiragana') {
-          el.badgeType.textContent = '히라가나';
-          el.badgeType.className = 'badge badge-hiragana';
+        if (isKanji) {
+          if (state.practiceMistakesOnly) {
+            el.badgeType.textContent = `한자 ${item.level} · 오답 복습`;
+            el.badgeType.className = 'badge badge-mistake';
+          } else {
+            el.badgeType.textContent = `초급 한자 · ${item.level}`;
+            el.badgeType.className = 'badge badge-kanji';
+          }
+          el.kanaPair.innerHTML = `<span>뜻</span><span class="kana-pair-char" style="font-size:15px;">${item.mean}</span>`;
+          el.kanaPair.classList.toggle('hidden', !state.showPair);
+          el.hintText.textContent = `힌트: ${item.yomi[0]}··· (${item.yomi.length}글자 · ${item.mean})`;
+          el.answerInput.placeholder = '한글 발음 입력 (예: 니혼, 센세이)';
         } else {
-          el.badgeType.textContent = '가타카나';
-          el.badgeType.className = 'badge badge-katakana';
+          if (state.practiceMistakesOnly) {
+            el.badgeType.textContent = (state.currentScript === 'hiragana' ? '히라가나' : '가타카나') + ' · 오답 복습';
+            el.badgeType.className = 'badge badge-mistake';
+          } else if (state.currentScript === 'hiragana') {
+            el.badgeType.textContent = '히라가나';
+            el.badgeType.className = 'badge badge-hiragana';
+          } else {
+            el.badgeType.textContent = '가타카나';
+            el.badgeType.className = 'badge badge-katakana';
+          }
+          const pairLabel = state.currentScript === 'hiragana' ? '가타카나' : '히라가나';
+          const pairChar = state.currentScript === 'hiragana' ? item.k : item.h;
+          el.kanaPair.innerHTML = `<span>${pairLabel}</span><span class="kana-font kana-pair-char">${pairChar}</span>`;
+          el.kanaPair.classList.toggle('hidden', !state.showPair);
+          el.hintText.textContent = '힌트: ' + item.row;
+          el.answerInput.placeholder = '한글 발음 입력 (예: 아, 카, 시)';
         }
 
-        el.hintText.textContent = '힌트: ' + item.row;
         el.hintText.classList.remove('visible');
 
         el.answerInput.value = '';
@@ -1042,9 +1154,11 @@
         state.total += 1;
 
         const item = state.currentItem;
-        const char = state.currentScript === 'hiragana' ? item.h : item.k;
+        const isKanji = state.currentScript === 'kanji';
+        const char = getItemDisplayChar(item, state.currentScript);
         const accepted = item.ko;
         const isCorrect = accepted.includes(userVal);
+        const detailSuffix = isKanji ? `${item.yomi} · ${item.mean} (${item.level})` : item.row;
 
         if (isCorrect) {
           state.correct += 1;
@@ -1061,25 +1175,36 @@
           el.answerInput.className = 'answer-input correct';
           el.feedbackBox.className = 'feedback-box correct';
           el.feedbackTitle.textContent = '정답입니다!';
-          el.feedbackDetail.textContent = `${char} = ${accepted.join(' / ')} (${item.row})`;
+          el.feedbackDetail.textContent = `${char} = ${accepted.join(' / ')} (${detailSuffix})`;
           el.btnNext.className = 'next-btn correct';
           playTone(true);
 
           if (state.autoNext) {
             state.autoNextTimer = setTimeout(() => {
               pickNextQuestion();
-            }, 850);
+            }, 900);
           }
         } else {
           state.streak = 0;
 
           if (!state.mistakes.some((m) => m.char === char && m.script === state.currentScript)) {
-            state.mistakes.push({
-              char,
-              ko: accepted,
-              row: item.row,
-              script: state.currentScript
-            });
+            if (isKanji) {
+              state.mistakes.push({
+                char,
+                ko: accepted,
+                yomi: item.yomi,
+                mean: item.mean,
+                level: item.level,
+                script: 'kanji'
+              });
+            } else {
+              state.mistakes.push({
+                char,
+                ko: accepted,
+                row: item.row,
+                script: state.currentScript
+              });
+            }
           }
 
           el.quizCard.classList.remove('animate-shake');
@@ -1089,7 +1214,7 @@
           el.answerInput.className = 'answer-input wrong';
           el.feedbackBox.className = 'feedback-box wrong';
           el.feedbackTitle.textContent = '오답입니다';
-          el.feedbackDetail.textContent = `입력: "${userVal}" → 정답: ${accepted.join(' / ')} (${item.row})`;
+          el.feedbackDetail.textContent = `입력: "${userVal}" → 정답: ${accepted.join(' / ')} (${detailSuffix})`;
           el.btnNext.className = 'next-btn wrong';
           playTone(false);
         }
@@ -1116,11 +1241,19 @@
         el.tabBtns.forEach((btn) => {
           btn.classList.toggle('active', btn.dataset.tab === state.tab);
         });
+        const isKanjiTab = state.tab === 'kanji';
+        el.kanaScopeGroup.classList.toggle('hidden', isKanjiTab);
+        el.kanjiScopeGroup.classList.toggle('hidden', !isKanjiTab);
+        el.togglePairLabel.textContent = isKanjiTab ? '뜻 보기' : '짝꿍 문자 보기';
+        el.btnChart.textContent = isKanjiTab ? '한자 표' : '50음도 표';
       }
 
       function renderScope() {
         el.scopeBtns.forEach((btn) => {
           btn.classList.toggle('active', btn.dataset.scope === state.scope);
+        });
+        el.kanjiScopeBtns.forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.kanjiScope === state.kanjiScope);
         });
       }
 
@@ -1139,10 +1272,14 @@
           chip.type = 'button';
           chip.className = 'mistake-chip';
           chip.innerHTML = `<span class="kana-font mistake-chip-char">${m.char}</span><span class="mistake-chip-ko">${m.ko[0]}</span>`;
-          chip.title = `${m.row} — 클릭하면 이 글자 바로 연습`;
+          chip.title = (m.script === 'kanji' ? `${m.yomi} · ${m.mean}` : m.row) + ' — 클릭하면 이 문제 바로 연습';
           chip.addEventListener('click', () => {
             if (state.autoNextTimer) clearTimeout(state.autoNextTimer);
-            state.currentItem = { h: m.char, k: m.char, ko: m.ko, row: m.row };
+            if (m.script === 'kanji') {
+              state.currentItem = { w: m.char, yomi: m.yomi, ko: m.ko, mean: m.mean, level: m.level };
+            } else {
+              state.currentItem = { h: m.char, k: m.char, ko: m.ko, row: m.row };
+            }
             state.currentScript = m.script;
             state.answered = false;
             renderQuestion();
@@ -1152,11 +1289,32 @@
       }
 
       function renderChart() {
+        const isKanjiTab = state.tab === 'kanji';
+        el.kanaChartSwitch.classList.toggle('hidden', isKanjiTab);
+        el.kanjiChartSwitch.classList.toggle('hidden', !isKanjiTab);
+        el.chartBody.classList.toggle('kanji-list', isKanjiTab);
+        el.chartBody.innerHTML = '';
+
+        if (isKanjiTab) {
+          el.chartModalTitle.textContent = '초급 한자 300 목록';
+          el.kanjiChartBtns.forEach((btn) => {
+            btn.classList.toggle('active', btn.dataset.chartLevel === state.chartKanjiLevel);
+          });
+          const list = KANJI_WORDS.filter((item) => item.level === state.chartKanjiLevel);
+          list.forEach((item) => {
+            const card = document.createElement('div');
+            card.className = 'kanji-cell';
+            card.innerHTML = `<span class="kana-font kanji-cell-word">${item.w}</span><span class="kanji-cell-yomi">${item.yomi} (${item.ko[0]})</span><span class="kanji-cell-mean">${item.mean}</span>`;
+            el.chartBody.appendChild(card);
+          });
+          return;
+        }
+
+        el.chartModalTitle.textContent = '50음도 참고표';
         const useKatakana = state.chartScript === 'katakana';
         el.chartSwitchBtns.forEach((btn) => {
           btn.classList.toggle('active', btn.dataset.chartScript === state.chartScript);
         });
-        el.chartBody.innerHTML = '';
 
         const pool = state.scope === 'basic' ? BASIC_KANA : [...BASIC_KANA, ...DAKUTEN_KANA];
         pool.forEach((item) => {
@@ -1173,6 +1331,7 @@
           state.tab = btn.dataset.tab;
           state.practiceMistakesOnly = false;
           renderTabs();
+          renderScope();
           renderMistakes();
           pickNextQuestion();
         });
@@ -1181,6 +1340,16 @@
       el.scopeBtns.forEach((btn) => {
         btn.addEventListener('click', () => {
           state.scope = btn.dataset.scope;
+          state.practiceMistakesOnly = false;
+          renderScope();
+          renderMistakes();
+          pickNextQuestion();
+        });
+      });
+
+      el.kanjiScopeBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.kanjiScope = btn.dataset.kanjiScope;
           state.practiceMistakesOnly = false;
           renderScope();
           renderMistakes();
@@ -1240,7 +1409,12 @@
           loadJaVoice();
 
           const speakNow = () => {
-            const text = state.currentScript === 'katakana' ? state.currentItem.k : state.currentItem.h;
+            let text;
+            if (state.currentScript === 'kanji') {
+              text = state.currentItem.yomi;
+            } else {
+              text = state.currentScript === 'katakana' ? state.currentItem.k : state.currentItem.h;
+            }
             const utter = new SpeechSynthesisUtterance(text);
             utter.lang = 'ja-JP';
             utter.rate = 0.85;
@@ -1305,6 +1479,7 @@
 
       el.btnChart.addEventListener('click', () => {
         state.chartScript = state.tab === 'katakana' ? 'katakana' : 'hiragana';
+        state.chartKanjiLevel = state.kanjiScope === 'N4' ? 'N4' : 'N5';
         renderChart();
         el.chartModal.classList.remove('hidden');
       });
@@ -1312,6 +1487,13 @@
       el.chartSwitchBtns.forEach((btn) => {
         btn.addEventListener('click', () => {
           state.chartScript = btn.dataset.chartScript;
+          renderChart();
+        });
+      });
+
+      el.kanjiChartBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.chartKanjiLevel = btn.dataset.chartLevel;
           renderChart();
         });
       });
