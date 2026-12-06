@@ -1563,9 +1563,15 @@
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
       let activeRec = null;
 
+      function kataToHira(str) {
+        return str.replace(/[\u30a1-\u30f6]/g, (ch) =>
+          String.fromCharCode(ch.charCodeAt(0) - 0x60)
+        );
+      }
+
       function normalizeJaSpeech(str) {
-        return String(str || '')
-          .replace(/[\s。、！？!?.,・「」『』()（）]/g, '')
+        return kataToHira(String(str || ''))
+          .replace(/[\s。、！？!?.,・「」『』()（）ー〜~]/g, '')
           .trim();
       }
 
@@ -1586,6 +1592,13 @@
         el.speechResultBox.classList.remove('hidden');
       }
 
+      function resetMicButtons() {
+        el.btnVocabSpeak.classList.remove('listening');
+        el.btnVocabSpeak.textContent = '🎤 따라 말하기';
+        el.btnSpeakExMic.classList.remove('listening');
+        el.btnSpeakExMic.textContent = '🎤 말하기';
+      }
+
       function startSpeechPractice(targets, btnEl, defaultLabel) {
         if (!SpeechRec) {
           showSpeechFeedback('info', '이 브라우저에서는 음성 인식이 지원되지 않아요. (안드로이드·PC 크롬 또는 iOS 사파리 권장)');
@@ -1594,25 +1607,24 @@
         if (activeRec) {
           try { activeRec.abort(); } catch (e) {}
           activeRec = null;
-          el.btnVocabSpeak.classList.remove('listening');
-          el.btnVocabSpeak.textContent = '🎤 따라 말하기';
-          el.btnSpeakExMic.classList.remove('listening');
-          el.btnSpeakExMic.textContent = '🎤 말하기';
+          resetMicButtons();
           return;
         }
 
+        let settled = false;
         try {
           const rec = new SpeechRec();
           activeRec = rec;
           rec.lang = 'ja-JP';
           rec.interimResults = false;
-          rec.maxAlternatives = 3;
+          rec.maxAlternatives = 5;
 
           btnEl.classList.add('listening');
           btnEl.textContent = '🎙️ 듣는 중...';
-          showSpeechFeedback('info', '일본어로 또박또박 말해 보세요...');
+          showSpeechFeedback('info', '🎙️ 일본어로 또박또박 말해 보세요...');
 
           rec.onresult = (event) => {
+            settled = true;
             const alts = [];
             if (event.results && event.results[0]) {
               for (let i = 0; i < event.results[0].length; i++) {
@@ -1643,37 +1655,46 @@
               if (matched) break;
             }
 
+            const pct = Math.round(bestScore * 100);
             if (matched || bestScore >= 0.65) {
               playTone(true);
-              showSpeechFeedback('ok', `✅ 좋아요! 인식된 발음: "${escapeHtml(bestTranscript)}"`);
+              showSpeechFeedback('ok', `✅ 발음 일치 (${pct}%) · 인식: "${escapeHtml(bestTranscript)}"`);
             } else {
               playTone(false);
-              showSpeechFeedback('retry', `🔁 다시 말해 보세요 (인식: "${escapeHtml(bestTranscript || '소리 없음')}")`);
+              showSpeechFeedback('retry', `❌ 불일치 (${pct}%) · 인식: "${escapeHtml(bestTranscript || '인식 안 됨')}"`);
             }
           };
 
+          rec.onnomatch = () => {
+            settled = true;
+            playTone(false);
+            showSpeechFeedback('retry', '❌ 일치하는 일본어 발음을 찾지 못했어요. 다시 말해 보세요.');
+          };
+
           rec.onerror = (err) => {
+            settled = true;
             const code = err && err.error ? err.error : '';
             if (code === 'not-allowed' || code === 'service-not-allowed') {
               showSpeechFeedback('retry', '마이크 권한이 차단되어 있어요. 브라우저 설정에서 마이크를 허용해 주세요.');
             } else if (code === 'no-speech') {
               showSpeechFeedback('retry', '목소리가 들리지 않았어요. 다시 눌러 말해 보세요.');
             } else if (code !== 'aborted') {
-              showSpeechFeedback('retry', '음성 인식 중 오류가 발생했어요. 다시 시도해 주세요.');
+              showSpeechFeedback('retry', `음성 인식 오류 (${escapeHtml(code || 'unknown')}) · 다시 시도해 주세요.`);
             }
           };
 
           rec.onend = () => {
             activeRec = null;
-            btnEl.classList.remove('listening');
-            btnEl.textContent = defaultLabel;
+            resetMicButtons();
+            if (!settled) {
+              showSpeechFeedback('retry', '음성이 인식되지 않았어요. 마이크 가까이에서 다시 말해 보세요.');
+            }
           };
 
           rec.start();
         } catch (e) {
           activeRec = null;
-          btnEl.classList.remove('listening');
-          btnEl.textContent = defaultLabel;
+          resetMicButtons();
           showSpeechFeedback('info', '마이크를 시작할 수 없어요. HTTPS 환경인지 확인해 주세요.');
         }
       }
