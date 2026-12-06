@@ -1838,13 +1838,51 @@
         resetMicButtons();
       }
 
+      function evaluateSpeechAlts(alts, targets) {
+        const normTargets = expandTargets(targets);
+        const isSentence = normTargets.some((t) => t.length >= 6);
+        let bestTranscript = alts[0] || '';
+        let matched = false;
+        let bestScore = 0;
+
+        for (const alt of alts) {
+          const normAlt = normalizeJaSpeech(alt);
+          if (!normAlt) continue;
+          let altExpanded = normAlt;
+          if (JA_NUM_MAP[normAlt]) {
+            altExpanded = normalizeJaSpeech(JA_NUM_MAP[normAlt][0]);
+          }
+          for (const t of normTargets) {
+            if (!t) continue;
+            if (
+              normAlt === t || altExpanded === t ||
+              (t.length >= 2 && (normAlt.includes(t) || t.includes(normAlt)))
+            ) {
+              matched = true;
+              bestTranscript = alt;
+              bestScore = 1;
+              break;
+            }
+            const sim = Math.max(lcsSimilarity(normAlt, t), lcsSimilarity(altExpanded, t));
+            if (sim > bestScore) {
+              bestScore = sim;
+              bestTranscript = alt;
+            }
+          }
+          if (matched) break;
+        }
+
+        const passThreshold = isSentence ? 0.45 : 0.6;
+        const pct = Math.round(bestScore * 100);
+        return { ok: matched || bestScore >= passThreshold, pct, bestTranscript };
+      }
+
       function startSpeechPractice(targets, btnEl, defaultLabel) {
         if (!SpeechRec) {
           showSpeechFeedback('info', '이 브라우저에서는 음성 인식이 지원되지 않아요. (안드로이드·PC 크롬 또는 iOS 사파리 권장)');
           return;
         }
 
-        // Always reset any previous/stuck recognition instance immediately
         forceResetRec();
 
         try {
@@ -1854,12 +1892,14 @@
         } catch (e) {}
 
         let settled = false;
+        let lastAlts = [];
+
         try {
           const rec = new SpeechRec();
           activeRec = rec;
           recStartedAt = Date.now();
           rec.lang = 'ja-JP';
-          rec.interimResults = false;
+          rec.interimResults = true;
           rec.maxAlternatives = 5;
 
           btnEl.classList.add('listening');
@@ -1869,75 +1909,78 @@
           recWatchdog = setTimeout(() => {
             if (activeRec === rec && !settled) {
               settled = true;
-              forceResetRec();
-              showSpeechFeedback('retry', '응답 시간이 초과되었어요. 버튼을 다시 눌러 말해 보세요.');
+              if (lastAlts.length) {
+                const res = evaluateSpeechAlts(lastAlts, targets);
+                forceResetRec();
+                if (res.ok) {
+                  playTone(true);
+                  showSpeechFeedback('ok', `✅ 발음 좋아요! (${res.pct}%) · 인식: "${escapeHtml(res.bestTranscript)}"`);
+                } else {
+                  playTone(false);
+                  showSpeechFeedback('retry', `🔁 다시 말해 보세요 (${res.pct}%) · 인식: "${escapeHtml(res.bestTranscript)}"`);
+                }
+              } else {
+                forceResetRec();
+                showSpeechFeedback('retry', '응답 시간이 초과되었어요. 버튼을 다시 눌러 말해 보세요.');
+              }
             }
           }, 8000);
 
           rec.onresult = (event) => {
-            if (activeRec !== rec) return;
-            settled = true;
+            if (activeRec !== rec || settled) return;
             const alts = [];
-            if (event.results && event.results[0]) {
-              for (let i = 0; i < event.results[0].length; i++) {
-                alts.push(event.results[0][i].transcript);
+            let isFinal = false;
+            if (event.results && event.results.length > 0) {
+              const resObj = event.results[event.results.length - 1];
+              isFinal = !!resObj.isFinal;
+              for (let i = 0; i < resObj.length; i++) {
+                alts.push(resObj[i].transcript);
               }
             }
-            const normTargets = expandTargets(targets);
-            const isSentence = normTargets.some((t) => t.length >= 6);
-            let bestTranscript = alts[0] || '';
-            let matched = false;
-            let bestScore = 0;
+            if (!alts.length) return;
+            lastAlts = alts;
 
-            for (const alt of alts) {
-              const normAlt = normalizeJaSpeech(alt);
-              if (!normAlt) continue;
-              let altExpanded = normAlt;
-              if (JA_NUM_MAP[normAlt]) {
-                altExpanded = normalizeJaSpeech(JA_NUM_MAP[normAlt][0]);
-              }
-              for (const t of normTargets) {
-                if (!t) continue;
-                if (
-                  normAlt === t || altExpanded === t ||
-                  (t.length >= 2 && (normAlt.includes(t) || t.includes(normAlt)))
-                ) {
-                  matched = true;
-                  bestTranscript = alt;
-                  bestScore = 1;
-                  break;
-                }
-                const sim = Math.max(lcsSimilarity(normAlt, t), lcsSimilarity(altExpanded, t));
-                if (sim > bestScore) {
-                  bestScore = sim;
-                  bestTranscript = alt;
-                }
-              }
-              if (matched) break;
-            }
-
-            const passThreshold = isSentence ? 0.45 : 0.6;
-            const pct = Math.round(bestScore * 100);
-            if (matched || bestScore >= passThreshold) {
+            const res = evaluateSpeechAlts(alts, targets);
+            if (res.ok) {
+              settled = true;
+              forceResetRec();
               playTone(true);
-              showSpeechFeedback('ok', `✅ 발음 좋아요! (${pct}%) · 인식: "${escapeHtml(bestTranscript)}"`);
-            } else {
+              showSpeechFeedback('ok', `✅ 발음 좋아요! (${res.pct}%) · 인식: "${escapeHtml(res.bestTranscript)}"`);
+              return;
+            }
+
+            if (isFinal) {
+              settled = true;
+              forceResetRec();
               playTone(false);
-              showSpeechFeedback('retry', `🔁 다시 말해 보세요 (${pct}%) · 인식: "${escapeHtml(bestTranscript || '인식 안 됨')}"`);
+              showSpeechFeedback('retry', `🔁 다시 말해 보세요 (${res.pct}%) · 인식: "${escapeHtml(res.bestTranscript || '인식 안 됨')}"`);
+            } else {
+              showSpeechFeedback('info', `🎙️ 듣는 중: "${escapeHtml(alts[0])}"`);
             }
           };
 
           rec.onnomatch = () => {
-            if (activeRec !== rec) return;
+            if (activeRec !== rec || settled) return;
             settled = true;
+            if (lastAlts.length) {
+              const res = evaluateSpeechAlts(lastAlts, targets);
+              forceResetRec();
+              if (res.ok) {
+                playTone(true);
+                showSpeechFeedback('ok', `✅ 발음 좋아요! (${res.pct}%) · 인식: "${escapeHtml(res.bestTranscript)}"`);
+                return;
+              }
+            }
+            forceResetRec();
             playTone(false);
-            showSpeechFeedback('retry', '❌ 일치하는 일본어 발음을 찾지 못했어요. 다시 말해 보세요.');
+            showSpeechFeedback('retry', '❌ 짧은 단어는 인식이 어려울 수 있어요. 조금 더 또렷하게 말하거나 예문 말하기를 해 보세요.');
           };
 
           rec.onerror = (err) => {
-            if (activeRec !== rec) return;
+            if (activeRec !== rec || settled) return;
             settled = true;
             const code = err && err.error ? err.error : '';
+            forceResetRec();
             if (code === 'not-allowed' || code === 'service-not-allowed') {
               showSpeechFeedback('retry', '마이크 권한이 차단되어 있어요. 브라우저 설정에서 마이크를 허용해 주세요.');
             } else if (code === 'no-speech') {
@@ -1949,14 +1992,25 @@
 
           rec.onend = () => {
             if (activeRec === rec) {
+              const savedAlts = lastAlts;
               forceResetRec();
               if (!settled) {
-                showSpeechFeedback('retry', '음성이 인식되지 않았어요. 마이크 가까이에서 다시 말해 보세요.');
+                if (savedAlts.length) {
+                  const res = evaluateSpeechAlts(savedAlts, targets);
+                  if (res.ok) {
+                    playTone(true);
+                    showSpeechFeedback('ok', `✅ 발음 좋아요! (${res.pct}%) · 인식: "${escapeHtml(res.bestTranscript)}"`);
+                  } else {
+                    playTone(false);
+                    showSpeechFeedback('retry', `🔁 다시 말해 보세요 (${res.pct}%) · 인식: "${escapeHtml(res.bestTranscript)}"`);
+                  }
+                } else {
+                  showSpeechFeedback('retry', '음성이 인식되지 않았어요. 마이크 가까이에서 다시 말해 보세요.');
+                }
               }
             }
           };
 
-          // Must call rec.start() synchronously inside user gesture handler
           rec.start();
         } catch (e) {
           forceResetRec();
