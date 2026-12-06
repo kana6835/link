@@ -1807,12 +1807,20 @@
         el.btnSpeakExMic.textContent = '🎤 말하기';
       }
 
-      function cleanupRec() {
+      function forceResetRec() {
         if (recWatchdog) {
           clearTimeout(recWatchdog);
           recWatchdog = null;
         }
-        activeRec = null;
+        if (activeRec) {
+          const old = activeRec;
+          activeRec = null;
+          old.onresult = null;
+          old.onnomatch = null;
+          old.onerror = null;
+          old.onend = null;
+          try { old.abort(); } catch (e) {}
+        }
         resetMicButtons();
       }
 
@@ -1821,17 +1829,15 @@
           showSpeechFeedback('info', '이 브라우저에서는 음성 인식이 지원되지 않아요. (안드로이드·PC 크롬 또는 iOS 사파리 권장)');
           return;
         }
-        // Cancel any active TTS audio so mobile mic session isn't blocked
-        try {
-          if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-        } catch (e) {}
 
-        if (activeRec) {
-          const wasStuck = Date.now() - recStartedAt > 7500;
-          try { activeRec.abort(); } catch (e) {}
-          cleanupRec();
-          if (!wasStuck) return;
-        }
+        // Always reset any previous/stuck recognition instance immediately
+        forceResetRec();
+
+        try {
+          if ('speechSynthesis' in window && window.speechSynthesis.speaking) {
+            window.speechSynthesis.cancel();
+          }
+        } catch (e) {}
 
         let settled = false;
         try {
@@ -1849,13 +1855,13 @@
           recWatchdog = setTimeout(() => {
             if (activeRec === rec && !settled) {
               settled = true;
-              try { rec.abort(); } catch (e) {}
-              cleanupRec();
+              forceResetRec();
               showSpeechFeedback('retry', '응답 시간이 초과되었어요. 버튼을 다시 눌러 말해 보세요.');
             }
           }, 8000);
 
           rec.onresult = (event) => {
+            if (activeRec !== rec) return;
             settled = true;
             const alts = [];
             if (event.results && event.results[0]) {
@@ -1872,7 +1878,6 @@
             for (const alt of alts) {
               const normAlt = normalizeJaSpeech(alt);
               if (!normAlt) continue;
-              // Also convert standalone digits in alt to Japanese readings for comparison
               let altExpanded = normAlt;
               if (JA_NUM_MAP[normAlt]) {
                 altExpanded = normalizeJaSpeech(JA_NUM_MAP[normAlt][0]);
@@ -1909,12 +1914,14 @@
           };
 
           rec.onnomatch = () => {
+            if (activeRec !== rec) return;
             settled = true;
             playTone(false);
             showSpeechFeedback('retry', '❌ 일치하는 일본어 발음을 찾지 못했어요. 다시 말해 보세요.');
           };
 
           rec.onerror = (err) => {
+            if (activeRec !== rec) return;
             settled = true;
             const code = err && err.error ? err.error : '';
             if (code === 'not-allowed' || code === 'service-not-allowed') {
@@ -1928,25 +1935,18 @@
 
           rec.onend = () => {
             if (activeRec === rec) {
-              cleanupRec();
+              forceResetRec();
               if (!settled) {
                 showSpeechFeedback('retry', '음성이 인식되지 않았어요. 마이크 가까이에서 다시 말해 보세요.');
               }
             }
           };
 
-          setTimeout(() => {
-            if (activeRec !== rec) return;
-            try {
-              rec.start();
-            } catch (err) {
-              cleanupRec();
-              showSpeechFeedback('retry', '마이크가 잠시 바쁩니다. 1초 뒤 다시 눌러 주세요.');
-            }
-          }, 60);
+          // Must call rec.start() synchronously inside user gesture handler
+          rec.start();
         } catch (e) {
-          cleanupRec();
-          showSpeechFeedback('info', '마이크를 시작할 수 없어요. HTTPS 환경인지 확인해 주세요.');
+          forceResetRec();
+          showSpeechFeedback('retry', '마이크를 시작할 수 없어요. HTTPS 주소인지·권한이 허용되었는지 확인해 주세요.');
         }
       }
 
