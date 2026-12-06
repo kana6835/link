@@ -279,6 +279,22 @@
     .tool-btn:active {
       background: #e2e8f0;
     }
+    .tool-btn-top {
+      background: #e0f2fe;
+      color: #0369a1;
+      font-weight: 600;
+    }
+    .tool-btn-top.is-hidden {
+      background: #4f46e5;
+      color: #ffffff;
+    }
+    .ex-highlight {
+      font-weight: 800;
+      color: #1e1b4b;
+      background: rgba(99, 102, 241, 0.14);
+      padding: 0 2px;
+      border-radius: 4px;
+    }
 
     /* Character Display */
     .char-stage {
@@ -961,7 +977,7 @@
       <div class="card-top">
         <span id="badge-type" class="badge badge-hiragana">히라가나</span>
         <div class="card-tools">
-          <button id="btn-toggle-top" type="button" title="상단 메뉴·점수 숨기기/보기" class="tool-btn">
+          <button id="btn-toggle-top" type="button" title="상단 메뉴·점수 숨기기/보기" class="tool-btn tool-btn-top">
             상단 숨기기
           </button>
           <button id="btn-speak" type="button" title="일본어 발음 듣기" class="tool-btn">
@@ -1305,6 +1321,7 @@
         el.topPanel.classList.toggle('hidden', state.hideTopPanel);
         document.body.classList.toggle('compact-top', state.hideTopPanel);
         el.btnToggleTop.textContent = state.hideTopPanel ? '상단 보기' : '상단 숨기기';
+        el.btnToggleTop.classList.toggle('is-hidden', state.hideTopPanel);
       }
 
       let audioCtx = null;
@@ -1521,6 +1538,32 @@
         return KANA_EXS[ch] || [];
       }
 
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function formatExampleHtml(sentence, target) {
+        if (!sentence) return '';
+        const safeSentence = escapeHtml(sentence);
+        if (!target) return safeSentence;
+
+        let matchToken = target;
+        if (!sentence.includes(matchToken)) {
+          const kanjiMatch = target.match(/^[\u4e00-\u9faf々]+/);
+          if (kanjiMatch && sentence.includes(kanjiMatch[0])) {
+            matchToken = kanjiMatch[0];
+          } else {
+            return safeSentence;
+          }
+        }
+        const safeToken = escapeHtml(matchToken);
+        return safeSentence.split(safeToken).join(`<strong class="ex-highlight">${safeToken}</strong>`);
+      }
+
       function renderCurrentExample() {
         const exs = getCurrentExamples();
         if (!exs.length) {
@@ -1528,7 +1571,8 @@
           return;
         }
         const pair = exs[state.currentExIndex % exs.length];
-        el.exampleText.textContent = pair[0] || '';
+        const targetChar = state.currentItem ? getItemDisplayChar(state.currentItem, state.currentScript) : '';
+        el.exampleText.innerHTML = formatExampleHtml(pair[0] || '', targetChar);
         el.exampleKoText.textContent = pair[1] || '';
         el.exampleKoText.classList.toggle('hidden', !state.showExampleKo || !pair[1]);
         el.exampleBox.classList.toggle('hidden', !state.showExample || !pair[0]);
@@ -1638,7 +1682,7 @@
           el.feedbackBox.className = 'feedback-box correct';
           el.feedbackTitle.textContent = '정답입니다!';
           const curEx = isKanji && item.exs && item.exs.length ? item.exs[state.currentExIndex % item.exs.length] : null;
-          el.feedbackDetail.innerHTML = `${char} = ${accepted.join(' / ')} (${detailSuffix})` + (curEx ? `<div class="example-box-ko">${curEx[0]} — ${curEx[1]}</div>` : '');
+          el.feedbackDetail.innerHTML = `${char} = ${accepted.join(' / ')} (${detailSuffix})` + (curEx ? `<div class="example-box-ko">${formatExampleHtml(curEx[0], char)} — ${escapeHtml(curEx[1])}</div>` : '');
           el.btnNext.className = 'next-btn correct';
           playTone(true);
 
@@ -1679,7 +1723,7 @@
           el.feedbackBox.className = 'feedback-box wrong';
           el.feedbackTitle.textContent = '오답입니다';
           const curEx = isKanji && item.exs && item.exs.length ? item.exs[state.currentExIndex % item.exs.length] : null;
-          el.feedbackDetail.innerHTML = `입력: "${userVal}" → 정답: ${accepted.join(' / ')} (${detailSuffix})` + (curEx ? `<div class="example-box-ko">${curEx[0]} — ${curEx[1]}</div>` : '');
+          el.feedbackDetail.innerHTML = `입력: "${userVal}" → 정답: ${accepted.join(' / ')} (${detailSuffix})` + (curEx ? `<div class="example-box-ko">${formatExampleHtml(curEx[0], char)} — ${escapeHtml(curEx[1])}</div>` : '');
           el.btnNext.className = 'next-btn wrong';
           playTone(false);
         }
