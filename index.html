@@ -399,11 +399,19 @@
       gap: 4px;
     }
     .example-top-row {
-      display: inline-flex;
+      display: block;
+      width: 100%;
+      text-align: center;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+    .example-btn-row {
+      display: flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 6px;
       flex-wrap: wrap;
+      margin-top: 4px;
     }
     .example-ko-inline {
       font-size: 12px;
@@ -1300,11 +1308,13 @@
         <div id="example-box" class="example-box hidden">
           <div class="example-top-row">
             <span id="example-text" class="kana-font"></span>
+          </div>
+          <div id="example-ko-text" class="example-ko-inline"></div>
+          <div class="example-btn-row">
             <button id="btn-speak-ex" type="button" class="example-speak-btn" title="예문 전체 듣기">🔊 듣기</button>
             <button id="btn-speak-ex-mic" type="button" class="example-mic-btn" title="예문 따라 말하기">🎤 말하기</button>
             <button id="btn-next-ex" type="button" class="example-next-btn" title="다른 예문 보기">🔄 다른 예문</button>
           </div>
-          <div id="example-ko-text" class="example-ko-inline"></div>
         </div>
         <div id="hint-text" class="hint-text">힌트: あ행</div>
       </div>
