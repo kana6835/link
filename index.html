@@ -2820,82 +2820,7 @@
         el.scopeBtns.forEach((btn) => {
           btn.classList.toggle('active', btn.dataset.scope === state.scope);
         });
-        el.vocabLevelBtns.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          state.vocabLevel = btn.dataset.vocabLevel;
-          state.vocabStep = 0;
-          state.vocabIndex = 0;
-          state.vocabOrder = [];
-          state.pquizOrder = [];
-          state.pquizIndex = 0;
-          saveSettings();
-          renderTabs();
-          renderScope();
-          pickNextQuestion();
-        });
-      });
-
-      el.toggleVocabShuffle.addEventListener('change', (e) => {
-        state.vocabShuffle = e.target.checked;
-        state.vocabOrder = [];
-        state.pquizOrder = [];
-        saveSettings();
-        pickNextQuestion();
-      });
-
-      el.particleModeBtns.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          state.particleMode = btn.dataset.pmode;
-          state.pquizOrder = [];
-          state.pquizIndex = 0;
-          saveSettings();
-          renderTabs();
-          renderScope();
-          pickNextQuestion();
-        });
-      });
-
-      el.vocabStepSelect.addEventListener('change', (e) => {
-        state.vocabStep = parseInt(e.target.value, 10) || 0;
-        state.vocabIndex = 0;
-        state.vocabOrder = [];
-        saveSettings();
-        pickNextQuestion();
-      });
-
-      el.btnVocabListen.addEventListener('click', () => {
-        if (!state.currentItem) return;
-        speakJapanese(state.currentItem.yomi, getSpeechRate('word'));
-      });
-
-      el.btnVocabSpeak.addEventListener('click', () => {
-        if (!state.currentItem) return;
-        startSpeechPractice([state.currentItem.w, state.currentItem.yomi], el.btnVocabSpeak, '🎤 따라 말하기');
-      });
-
-      el.btnVocabNext.addEventListener('click', () => {
-        pickNextQuestion(true);
-      });
-
-      el.btnSpeakExMic.addEventListener('click', () => {
-        const exs = getCurrentExamples();
-        if (!exs.length) return;
-        const pair = exs[state.currentExIndex % exs.length];
-        if (pair && pair[0]) {
-          startSpeechPractice([pair[0]], el.btnSpeakExMic, '🎤 말하기');
-        }
-      });
-
-      el.kanjiModeBtns.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          state.kanjiMode = btn.dataset.kmode;
-          saveSettings();
-          renderScope();
-          pickNextQuestion();
-        });
-      });
-
-      el.kanjiScopeBtns.forEach((btn) => {
+        el.kanjiScopeBtns.forEach((btn) => {
           btn.classList.toggle('active', btn.dataset.kanjiScope === state.kanjiScope);
         });
         el.vocabLevelBtns.forEach((btn) => {
@@ -3023,6 +2948,81 @@
           saveSettings();
           renderScope();
           renderMistakes();
+          pickNextQuestion();
+        });
+      });
+
+      el.vocabLevelBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.vocabLevel = btn.dataset.vocabLevel;
+          state.vocabStep = 0;
+          state.vocabIndex = 0;
+          state.vocabOrder = [];
+          state.pquizOrder = [];
+          state.pquizIndex = 0;
+          saveSettings();
+          renderTabs();
+          renderScope();
+          pickNextQuestion();
+        });
+      });
+
+      el.toggleVocabShuffle.addEventListener('change', (e) => {
+        state.vocabShuffle = e.target.checked;
+        state.vocabOrder = [];
+        state.pquizOrder = [];
+        saveSettings();
+        pickNextQuestion();
+      });
+
+      el.particleModeBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.particleMode = btn.dataset.pmode;
+          state.pquizOrder = [];
+          state.pquizIndex = 0;
+          saveSettings();
+          renderTabs();
+          renderScope();
+          pickNextQuestion();
+        });
+      });
+
+      el.vocabStepSelect.addEventListener('change', (e) => {
+        state.vocabStep = parseInt(e.target.value, 10) || 0;
+        state.vocabIndex = 0;
+        state.vocabOrder = [];
+        saveSettings();
+        pickNextQuestion();
+      });
+
+      el.btnVocabListen.addEventListener('click', () => {
+        if (!state.currentItem) return;
+        speakJapanese(state.currentItem.yomi, getSpeechRate('word'));
+      });
+
+      el.btnVocabSpeak.addEventListener('click', () => {
+        if (!state.currentItem) return;
+        startSpeechPractice([state.currentItem.w, state.currentItem.yomi], el.btnVocabSpeak, '🎤 따라 말하기');
+      });
+
+      el.btnVocabNext.addEventListener('click', () => {
+        pickNextQuestion(true);
+      });
+
+      el.btnSpeakExMic.addEventListener('click', () => {
+        const exs = getCurrentExamples();
+        if (!exs.length) return;
+        const pair = exs[state.currentExIndex % exs.length];
+        if (pair && pair[0]) {
+          startSpeechPractice([pair[0]], el.btnSpeakExMic, '🎤 말하기');
+        }
+      });
+
+      el.kanjiModeBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.kanjiMode = btn.dataset.kmode;
+          saveSettings();
+          renderScope();
           pickNextQuestion();
         });
       });
