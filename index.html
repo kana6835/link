@@ -1698,7 +1698,7 @@
             if (['기초', '표현', '조사', '문법', 'N5', 'N4', 'N3', 'N2'].includes(saved.vocabLevel)) state.vocabLevel = saved.vocabLevel;
             if (['card', 'quiz'].includes(saved.particleMode)) state.particleMode = saved.particleMode;
             if (['input', 'meaning'].includes(saved.kanjiMode)) state.kanjiMode = saved.kanjiMode;
-            if (typeof saved.vocabStep === 'number' && saved.vocabStep >= 0) state.vocabStep = saved.vocabStep;
+            if (typeof saved.vocabStep === 'number' && saved.vocabStep >= -1) state.vocabStep = saved.vocabStep;
             if (typeof saved.vocabShuffle === 'boolean') state.vocabShuffle = saved.vocabShuffle;
             if (typeof saved.soundEnabled === 'boolean') state.soundEnabled = saved.soundEnabled;
             if (typeof saved.slowSpeech === 'boolean') state.slowSpeech = saved.slowSpeech;
@@ -1786,19 +1786,24 @@
 
       function getVocabStepWords() {
         const list = getVocabLevelWords(state.vocabLevel);
+        if (state.vocabStep === -1) return list;
         const maxSteps = getVocabStepCount(state.vocabLevel);
-        if (state.vocabStep >= maxSteps) state.vocabStep = 0;
+        if (state.vocabStep >= maxSteps || state.vocabStep < -1) state.vocabStep = 0;
         const start = state.vocabStep * VOCAB_STEP_SIZE;
         return list.slice(start, start + VOCAB_STEP_SIZE);
       }
 
-      function buildVocabOrder() {
+      function buildVocabOrder(avoidWord) {
         const words = getVocabStepWords();
         const indices = words.map((_, i) => i);
         if (state.vocabShuffle) {
           for (let i = indices.length - 1; i > 0; i--) {
             const j = Math.floor(Math.random() * (i + 1));
             [indices[i], indices[j]] = [indices[j], indices[i]];
+          }
+          if (avoidWord && words.length > 1 && words[indices[0]] && words[indices[0]].w === avoidWord) {
+            const swapIdx = 1 + Math.floor(Math.random() * (indices.length - 1));
+            [indices[0], indices[swapIdx]] = [indices[swapIdx], indices[0]];
           }
         }
         state.vocabOrder = indices;
@@ -1808,7 +1813,9 @@
       function renderVocabStepSelect() {
         const list = getVocabLevelWords(state.vocabLevel);
         const steps = getVocabStepCount(state.vocabLevel);
-        if (state.vocabStep >= steps) state.vocabStep = 0;
+        if (state.vocabStep !== -1 && (state.vocabStep >= steps || state.vocabStep < 0)) {
+          state.vocabStep = 0;
+        }
         el.vocabStepSelect.innerHTML = '';
         for (let i = 0; i < steps; i++) {
           const start = i * VOCAB_STEP_SIZE + 1;
@@ -1819,6 +1826,11 @@
           if (i === state.vocabStep) opt.selected = true;
           el.vocabStepSelect.appendChild(opt);
         }
+        const optAll = document.createElement('option');
+        optAll.value = '-1';
+        optAll.textContent = `전체 (${list.length}개)`;
+        if (state.vocabStep === -1) optAll.selected = true;
+        el.vocabStepSelect.appendChild(optAll);
       }
 
       // Speech Recognition (따라 말하기)
@@ -2194,55 +2206,17 @@
             return;
           }
           const stepWords = getVocabStepWords();
+          const lastWord = state.currentItem ? state.currentItem.w : null;
           if (advanceVocab) {
             state.vocabIndex += 1;
             if (state.vocabIndex >= stepWords.length) {
-              const totalSteps = getVocabStepCount(state.vocabLevel);
-              if (state.vocabStep + 1 < totalSteps) {
-                state.vocabStep += 1;
-                state.vocabIndex = 0;
-          state.vocabOrder = [];
-              } else if (state.vocabLevel === '기초') {
-                state.vocabLevel = '표현';
-                state.vocabStep = 0;
-                state.vocabIndex = 0;
-                state.vocabOrder = [];
-              } else if (state.vocabLevel === '표현') {
-                state.vocabLevel = '조사';
-                state.vocabStep = 0;
-                state.vocabIndex = 0;
-                state.vocabOrder = [];
-              } else if (state.vocabLevel === '조사') {
-                state.vocabLevel = 'N5';
-                state.vocabStep = 0;
-                state.vocabIndex = 0;
-                state.vocabOrder = [];
-              } else if (state.vocabLevel === 'N5') {
-                state.vocabLevel = 'N4';
-                state.vocabStep = 0;
-                state.vocabIndex = 0;
-                state.vocabOrder = [];
-              } else if (state.vocabLevel === 'N4') {
-                state.vocabLevel = 'N3';
-                state.vocabStep = 0;
-                state.vocabIndex = 0;
-                state.vocabOrder = [];
-              } else if (state.vocabLevel === 'N3') {
-                state.vocabLevel = 'N2';
-                state.vocabStep = 0;
-                state.vocabIndex = 0;
-                state.vocabOrder = [];
-              } else {
-                state.vocabIndex = 0;
-                state.vocabOrder = [];
-              }
-              saveSettings();
-              renderScope();
+              state.vocabIndex = 0;
+              state.vocabOrder = [];
             }
           }
           const currentList = getVocabStepWords();
           if (!state.vocabOrder.length || state.vocabOrder.length !== currentList.length) {
-            buildVocabOrder();
+            buildVocabOrder(lastWord);
           }
           if (state.vocabIndex >= currentList.length) state.vocabIndex = 0;
           const mappedIdx = state.vocabOrder[state.vocabIndex] ?? state.vocabIndex;
@@ -2495,7 +2469,7 @@
           });
           return;
         } else if (isVocab) {
-          el.badgeType.textContent = `어휘 · ${item.level} ${state.vocabStep + 1}단계`;
+          el.badgeType.textContent = state.vocabStep === -1 ? `어휘 · ${item.level} 전체` : `어휘 · ${item.level} ${state.vocabStep + 1}단계`;
           el.badgeType.className = 'badge badge-kanji';
           el.vocabYomi.textContent = `${item.yomi} (${item.ko[0]})`;
           el.kanaPair.innerHTML = `<span>뜻</span><span class="kana-pair-char" style="font-size:15px;">${item.mean}</span>`;
@@ -2988,7 +2962,7 @@
       });
 
       el.vocabStepSelect.addEventListener('change', (e) => {
-        state.vocabStep = parseInt(e.target.value, 10) || 0;
+        const parsedStep = parseInt(e.target.value, 10); state.vocabStep = Number.isNaN(parsedStep) ? 0 : parsedStep;
         state.vocabIndex = 0;
         state.vocabOrder = [];
         saveSettings();
