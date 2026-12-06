@@ -2192,7 +2192,7 @@
             state.currentItem = GRAMMAR_QUIZ[gIdx];
             state.currentScript = 'gquiz';
             state.answered = false;
-            el.vocabProgressPill.textContent = `${state.gquizIndex + 1} / ${GRAMMAR_QUIZ.length}`;
+            el.vocabProgressPill.textContent = `${state.vocabShuffle ? '🔀 ' : ''}${state.gquizIndex + 1} / ${GRAMMAR_QUIZ.length}`;
             renderQuestion();
             return;
           }
@@ -2229,7 +2229,7 @@
             state.currentItem = PARTICLE_QUIZ[qIdx];
             state.currentScript = 'pquiz';
             state.answered = false;
-            el.vocabProgressPill.textContent = `${state.pquizIndex + 1} / ${PARTICLE_QUIZ.length}`;
+            el.vocabProgressPill.textContent = `${state.vocabShuffle ? '🔀 ' : ''}${state.pquizIndex + 1} / ${PARTICLE_QUIZ.length}`;
             renderQuestion();
             return;
           }
@@ -2253,7 +2253,7 @@
           const exPool = state.currentItem && state.currentItem.exs ? state.currentItem.exs : [];
           state.currentExIndex = exPool.length ? Math.floor(Math.random() * exPool.length) : 0;
           state.answered = false;
-          el.vocabProgressPill.textContent = `${state.vocabIndex + 1} / ${currentList.length}`;
+          el.vocabProgressPill.textContent = `${state.vocabShuffle ? '🔀 ' : ''}${state.vocabIndex + 1} / ${currentList.length}`;
           renderQuestion();
           return;
         }
