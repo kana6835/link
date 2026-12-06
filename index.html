@@ -22,7 +22,10 @@
       flex-direction: column;
       align-items: center;
       justify-content: flex-start;
-      padding: max(20px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+      padding: max(16px, env(safe-area-inset-top)) 14px max(24px, env(safe-area-inset-bottom));
+    }
+    body.compact-top {
+      padding-top: max(10px, env(safe-area-inset-top));
     }
     .container {
       width: 100%;
@@ -221,9 +224,9 @@
       background: #ffffff;
       border: 1px solid #e2e8f0;
       border-radius: 24px;
-      padding: 24px;
+      padding: 18px 16px;
       box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
-      margin-bottom: 20px;
+      margin-bottom: 16px;
     }
     @media (min-width: 480px) {
       .quiz-card {
@@ -283,7 +286,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 24px 0;
+      padding: 14px 0;
     }
     .kana-char {
       font-size: 96px;
@@ -721,6 +724,7 @@
 </head>
 <body>
   <div class="container">
+    <div id="top-panel">
     <!-- Header -->
     <header class="header">
       <div>
@@ -811,11 +815,16 @@
       </div>
     </section>
 
+    </div>
+
     <!-- Main Quiz Card -->
     <main id="quiz-card" class="quiz-card">
       <div class="card-top">
         <span id="badge-type" class="badge badge-hiragana">히라가나</span>
         <div class="card-tools">
+          <button id="btn-toggle-top" type="button" title="상단 메뉴·점수 숨기기/보기" class="tool-btn">
+            상단 숨기기
+          </button>
           <button id="btn-speak" type="button" title="일본어 발음 듣기" class="tool-btn">
             발음 듣기
           </button>
@@ -996,6 +1005,7 @@
         showPair: true,
         showExample: true,
         showExampleKo: true,
+        hideTopPanel: false,
         chartScript: 'hiragana',
         correct: 0,
         total: 0,
@@ -1042,6 +1052,8 @@
         statAccuracy: document.getElementById('stat-accuracy'),
         statStreak: document.getElementById('stat-streak'),
         statBest: document.getElementById('stat-best'),
+        topPanel: document.getElementById('top-panel'),
+        btnToggleTop: document.getElementById('btn-toggle-top'),
         quizCard: document.getElementById('quiz-card'),
         badgeType: document.getElementById('badge-type'),
         btnSpeak: document.getElementById('btn-speak'),
@@ -1076,7 +1088,8 @@
             autoNext: state.autoNext,
             showPair: state.showPair,
             showExample: state.showExample,
-            showExampleKo: state.showExampleKo
+            showExampleKo: state.showExampleKo,
+            hideTopPanel: state.hideTopPanel
           };
           localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
         } catch (e) {}
@@ -1096,6 +1109,7 @@
             if (typeof saved.showPair === 'boolean') state.showPair = saved.showPair;
             if (typeof saved.showExample === 'boolean') state.showExample = saved.showExample;
             if (typeof saved.showExampleKo === 'boolean') state.showExampleKo = saved.showExampleKo;
+            if (typeof saved.hideTopPanel === 'boolean') state.hideTopPanel = saved.hideTopPanel;
           }
         } catch (e) {}
 
@@ -1104,6 +1118,13 @@
         el.togglePair.checked = state.showPair;
         el.toggleExample.checked = state.showExample;
         el.toggleExampleKo.checked = state.showExampleKo;
+        applyTopPanelVisibility();
+      }
+
+      function applyTopPanelVisibility() {
+        el.topPanel.classList.toggle('hidden', state.hideTopPanel);
+        document.body.classList.toggle('compact-top', state.hideTopPanel);
+        el.btnToggleTop.textContent = state.hideTopPanel ? '상단 보기' : '상단 숨기기';
       }
 
       let audioCtx = null;
@@ -1516,6 +1537,12 @@
 
       el.toggleAutoNext.addEventListener('change', (e) => {
         state.autoNext = e.target.checked;
+        saveSettings();
+      });
+
+      el.btnToggleTop.addEventListener('click', () => {
+        state.hideTopPanel = !state.hideTopPanel;
+        applyTopPanelVisibility();
         saveSettings();
       });
 
