@@ -2029,6 +2029,7 @@
                 state.vocabLevel = '표현';
                 state.vocabStep = 0;
                 state.vocabIndex = 0;
+                state.vocabOrder = [];
               } else if (state.vocabLevel === '표현') {
                 state.vocabLevel = '조사';
                 state.vocabStep = 0;
@@ -2038,20 +2039,25 @@
                 state.vocabLevel = 'N5';
                 state.vocabStep = 0;
                 state.vocabIndex = 0;
+                state.vocabOrder = [];
               } else if (state.vocabLevel === 'N5') {
                 state.vocabLevel = 'N4';
                 state.vocabStep = 0;
                 state.vocabIndex = 0;
+                state.vocabOrder = [];
               } else if (state.vocabLevel === 'N4') {
                 state.vocabLevel = 'N3';
                 state.vocabStep = 0;
                 state.vocabIndex = 0;
+                state.vocabOrder = [];
               } else if (state.vocabLevel === 'N3') {
                 state.vocabLevel = 'N2';
                 state.vocabStep = 0;
                 state.vocabIndex = 0;
+                state.vocabOrder = [];
               } else {
                 state.vocabIndex = 0;
+                state.vocabOrder = [];
               }
               saveSettings();
               renderScope();
