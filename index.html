@@ -1563,6 +1563,79 @@
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
       let activeRec = null;
 
+      const JA_NUM_MAP = {
+        '0': ['れい', 'ぜろ', '〇'],
+        '1': ['いち', 'ひとつ', '一'],
+        '2': ['に', 'ふたつ', '二'],
+        '3': ['さん', 'みっつ', '三'],
+        '4': ['よん', 'し', 'よっつ', '四'],
+        '5': ['ご', 'いつつ', '五'],
+        '6': ['ろく', 'むっつ', '六'],
+        '7': ['なな', 'しち', 'ななつ', '七'],
+        '8': ['はち', 'やっつ', '八'],
+        '9': ['きゅう', 'く', 'ここのつ', '九'],
+        '10': ['じゅう', 'とお', '十'],
+        '100': ['ひゃく', '百'],
+        '1000': ['せん', '千'],
+        '10000': ['いちまん', 'まん', '万']
+      };
+
+      const JA_HOMOPHONES = {
+        'いち': ['1', '一', '位置', '市'],
+        'に': ['2', '二', '似', '荷', '兄', '煮', 'にー'],
+        'さん': ['3', '三', '山', '産', '酸'],
+        'よん': ['4', '四'],
+        'し': ['4', '四', '市', '死', '詩', '氏', 'しー'],
+        'ご': ['5', '五', '語', '後', 'ごー'],
+        'ろく': ['6', '六', '録'],
+        'なな': ['7', '七', '菜々'],
+        'はち': ['8', '八', '鉢', '蜂'],
+        'きゅう': ['9', '九', '急', '球', '休'],
+        'じゅう': ['10', '十', '住', '重', '銃'],
+        'ひゃく': ['100', '百'],
+        'せん': ['1000', '千', '線', '選', '先'],
+        'まん': ['10000', '万', '1万', '満'],
+        'えん': ['円', '園', '縁', '塩'],
+        'き': ['木', '気', '黄', '来', '記', '機', 'きー'],
+        'め': ['目', '芽', '女', 'めー'],
+        'て': ['手', 'てー'],
+        'ひ': ['火', '日', '灯', '比', 'ひー'],
+        'みみ': ['耳'],
+        'くち': ['口', '愚痴'],
+        'あし': ['足', '脚', '葦'],
+        'やま': ['山'],
+        'かわ': ['川', '皮', '革'],
+        'はな': ['花', '鼻', '話'],
+        'みず': ['水'],
+        'そら': ['空'],
+        'あめ': ['雨', '飴'],
+        'うえ': ['上', '植え'],
+        'した': ['下', '舌'],
+        'なか': ['中', '仲'],
+        'そと': ['外'],
+        'みぎ': ['右'],
+        'ひだり': ['左'],
+        'まえ': ['前'],
+        'うしろ': ['後ろ', '後'],
+        'きた': ['北', '来た'],
+        'みなみ': ['南'],
+        'ひがし': ['東'],
+        'にし': ['西'],
+        'ひと': ['人'],
+        'おとこ': ['男'],
+        'おんな': ['女'],
+        'ちち': ['父'],
+        'はは': ['母'],
+        'ほん': ['本'],
+        'くるま': ['車'],
+        'えき': ['駅', '液'],
+        'くに': ['国']
+      };
+
+      function toHalfWidthDigits(str) {
+        return str.replace(/[０-９]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xfee0));
+      }
+
       function kataToHira(str) {
         return str.replace(/[\u30a1-\u30f6]/g, (ch) =>
           String.fromCharCode(ch.charCodeAt(0) - 0x60)
@@ -1570,20 +1643,41 @@
       }
 
       function normalizeJaSpeech(str) {
-        return kataToHira(String(str || ''))
+        return kataToHira(toHalfWidthDigits(String(str || '')))
           .replace(/[\s。、！？!?.,・「」『』()（）ー〜~]/g, '')
           .trim();
       }
 
-      function charSimilarity(a, b) {
+      function expandTargets(targets) {
+        const out = new Set();
+        targets.forEach((raw) => {
+          const norm = normalizeJaSpeech(raw);
+          if (!norm) return;
+          out.add(norm);
+          if (JA_HOMOPHONES[norm]) {
+            JA_HOMOPHONES[norm].forEach((h) => out.add(normalizeJaSpeech(h)));
+          }
+          if (JA_NUM_MAP[norm]) {
+            JA_NUM_MAP[norm].forEach((h) => out.add(normalizeJaSpeech(h)));
+          }
+        });
+        return Array.from(out).filter(Boolean);
+      }
+
+      function lcsSimilarity(a, b) {
         if (!a || !b) return 0;
         if (a === b) return 1;
-        const setA = new Set(a.split(''));
-        let hit = 0;
-        for (const ch of b) {
-          if (setA.has(ch)) hit++;
+        const m = a.length;
+        const n = b.length;
+        const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+        for (let i = 1; i <= m; i++) {
+          for (let j = 1; j <= n; j++) {
+            dp[i][j] = a[i - 1] === b[j - 1]
+              ? dp[i - 1][j - 1] + 1
+              : Math.max(dp[i - 1][j], dp[i][j - 1]);
+          }
         }
-        return hit / Math.max(a.length, b.length);
+        return dp[m][n] / Math.max(m, n);
       }
 
       function showSpeechFeedback(type, html) {
@@ -1631,22 +1725,32 @@
                 alts.push(event.results[0][i].transcript);
               }
             }
-            const normTargets = targets.map(normalizeJaSpeech).filter(Boolean);
+            const normTargets = expandTargets(targets);
+            const isSentence = normTargets.some((t) => t.length >= 6);
             let bestTranscript = alts[0] || '';
             let matched = false;
             let bestScore = 0;
 
             for (const alt of alts) {
               const normAlt = normalizeJaSpeech(alt);
+              if (!normAlt) continue;
+              // Also convert standalone digits in alt to Japanese readings for comparison
+              let altExpanded = normAlt;
+              if (JA_NUM_MAP[normAlt]) {
+                altExpanded = normalizeJaSpeech(JA_NUM_MAP[normAlt][0]);
+              }
               for (const t of normTargets) {
-                if (!normAlt || !t) continue;
-                if (normAlt === t || normAlt.includes(t) || t.includes(normAlt)) {
+                if (!t) continue;
+                if (
+                  normAlt === t || altExpanded === t ||
+                  (t.length >= 2 && (normAlt.includes(t) || t.includes(normAlt)))
+                ) {
                   matched = true;
                   bestTranscript = alt;
                   bestScore = 1;
                   break;
                 }
-                const sim = charSimilarity(normAlt, t);
+                const sim = Math.max(lcsSimilarity(normAlt, t), lcsSimilarity(altExpanded, t));
                 if (sim > bestScore) {
                   bestScore = sim;
                   bestTranscript = alt;
@@ -1655,13 +1759,14 @@
               if (matched) break;
             }
 
+            const passThreshold = isSentence ? 0.45 : 0.6;
             const pct = Math.round(bestScore * 100);
-            if (matched || bestScore >= 0.65) {
+            if (matched || bestScore >= passThreshold) {
               playTone(true);
-              showSpeechFeedback('ok', `✅ 발음 일치 (${pct}%) · 인식: "${escapeHtml(bestTranscript)}"`);
+              showSpeechFeedback('ok', `✅ 발음 좋아요! (${pct}%) · 인식: "${escapeHtml(bestTranscript)}"`);
             } else {
               playTone(false);
-              showSpeechFeedback('retry', `❌ 불일치 (${pct}%) · 인식: "${escapeHtml(bestTranscript || '인식 안 됨')}"`);
+              showSpeechFeedback('retry', `🔁 다시 말해 보세요 (${pct}%) · 인식: "${escapeHtml(bestTranscript || '인식 안 됨')}"`);
             }
           };
 
