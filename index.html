@@ -1181,9 +1181,9 @@
           <button type="button" data-kanji-scope="N2" class="kanji-scope-btn scope-btn">N2</button>
           <button type="button" data-kanji-scope="all" class="kanji-scope-btn scope-btn">전체(700)</button>
         </div>
-        <div class="particle-mode-switch" id="kanji-mode-switch" role="tablist" aria-label="한자 퀴즈 방식">
-          <button type="button" data-kmode="input" class="kanji-mode-btn particle-mode-btn active">발음 입력</button>
-          <button type="button" data-kmode="meaning" class="kanji-mode-btn particle-mode-btn">뜻·문맥 4지선다</button>
+        <div class="seg-bar" id="kanji-mode-switch" role="tablist" aria-label="한자 퀴즈 방식" style="max-width: 280px;">
+          <button type="button" data-kmode="input" class="kanji-mode-btn scope-btn active">발음 입력</button>
+          <button type="button" data-kmode="meaning" class="kanji-mode-btn scope-btn">뜻·문맥 4지선다</button>
         </div>
       </div>
       <div class="scope-group hidden" id="vocab-scope-group" style="flex-direction:column; align-items:flex-start; width:100%; gap:8px;">
@@ -1200,9 +1200,9 @@
         <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; width:100%;">
           <select id="vocab-step-select" class="vocab-step-select" aria-label="단계 선택"></select>
           <span id="vocab-progress-pill" class="vocab-progress-pill">1 / 20</span>
-          <div id="particle-mode-switch" class="particle-mode-switch hidden" role="tablist" aria-label="조사 학습 모드">
-            <button type="button" data-pmode="card" class="particle-mode-btn active">카드 학습</button>
-            <button type="button" data-pmode="quiz" class="particle-mode-btn">빈칸 퀴즈</button>
+          <div id="particle-mode-switch" class="seg-bar hidden" role="tablist" aria-label="조사 학습 모드" style="width:auto; min-width:170px;">
+            <button type="button" data-pmode="card" class="particle-mode-btn scope-btn active" style="padding:5px 12px;">카드 학습</button>
+            <button type="button" data-pmode="quiz" class="particle-mode-btn scope-btn" style="padding:5px 12px;">빈칸 퀴즈</button>
           </div>
           <label class="auto-next-label">
             <input id="toggle-vocab-shuffle" type="checkbox" checked />
@@ -1530,20 +1530,20 @@
         kanaScopeGroup: document.getElementById('kana-scope-group'),
         kanjiScopeGroup: document.getElementById('kanji-scope-group'),
         scopeBtns: document.querySelectorAll('#kana-scope-group .scope-btn'),
-        kanjiScopeBtns: document.querySelectorAll('.kanji-scope-btn'),
+        kanjiScopeBtns: document.querySelectorAll('#kanji-scope-group .kanji-scope-btn'),
         vocabScopeGroup: document.getElementById('vocab-scope-group'),
         vocabLevelBtns: document.querySelectorAll('.vocab-level-btn'),
         vocabStepSelect: document.getElementById('vocab-step-select'),
         vocabProgressPill: document.getElementById('vocab-progress-pill'),
         toggleVocabShuffle: document.getElementById('toggle-vocab-shuffle'),
         particleModeSwitch: document.getElementById('particle-mode-switch'),
-        particleModeBtns: document.querySelectorAll('.particle-mode-btn'),
+        particleModeBtns: document.querySelectorAll('#particle-mode-switch .particle-mode-btn'),
         pquizStage: document.getElementById('pquiz-stage'),
         pquizSentence: document.getElementById('pquiz-sentence'),
         pquizKo: document.getElementById('pquiz-ko'),
         pquizChoices: document.getElementById('pquiz-choices'),
         kanjiChoices: document.getElementById('kanji-choices'),
-        kanjiModeBtns: document.querySelectorAll('.kanji-mode-btn'),
+        kanjiModeBtns: document.querySelectorAll('#kanji-mode-switch .kanji-mode-btn'),
         vocabYomi: document.getElementById('vocab-yomi'),
         vocabActions: document.getElementById('vocab-actions'),
         btnVocabListen: document.getElementById('btn-vocab-listen'),
