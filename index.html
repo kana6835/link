@@ -1146,6 +1146,10 @@
         <p class="header-sub">가나 · 한자 · 어휘 · 조사 마스터</p>
       </div>
       <div class="header-actions">
+        <button id="btn-slow" type="button" title="발음 속도 (보통/느리게)" class="header-btn">
+          <span id="slow-icon">🐢</span>
+          <span id="slow-label">보통</span>
+        </button>
         <button id="btn-sound" type="button" title="효과음 켜기/끄기" class="header-btn">
           <span id="sound-icon">🔊</span>
           <span class="sound-label" id="sound-label">효과음</span>
@@ -1515,6 +1519,7 @@
         chartKanjiLevel: 'N5',
         practiceMistakesOnly: false,
         soundEnabled: true,
+        slowSpeech: false,
         autoNext: true,
         showPair: true,
         showExample: true,
@@ -1574,6 +1579,8 @@
         btnNextEx: document.getElementById('btn-next-ex'),
         btnChart: document.getElementById('btn-chart'),
         toggleAutoNext: document.getElementById('toggle-auto-next'),
+        btnSlow: document.getElementById('btn-slow'),
+        slowLabel: document.getElementById('slow-label'),
         btnSound: document.getElementById('btn-sound'),
         soundIcon: document.getElementById('sound-icon'),
 
@@ -1666,6 +1673,7 @@
             particleMode: state.particleMode,
             kanjiMode: state.kanjiMode,
             soundEnabled: state.soundEnabled,
+            slowSpeech: state.slowSpeech,
             autoNext: state.autoNext,
             showPair: state.showPair,
             showExample: state.showExample,
@@ -1693,6 +1701,7 @@
             if (typeof saved.vocabStep === 'number' && saved.vocabStep >= 0) state.vocabStep = saved.vocabStep;
             if (typeof saved.vocabShuffle === 'boolean') state.vocabShuffle = saved.vocabShuffle;
             if (typeof saved.soundEnabled === 'boolean') state.soundEnabled = saved.soundEnabled;
+            if (typeof saved.slowSpeech === 'boolean') state.slowSpeech = saved.slowSpeech;
             if (typeof saved.autoNext === 'boolean') state.autoNext = saved.autoNext;
             if (typeof saved.showPair === 'boolean') state.showPair = saved.showPair;
             if (typeof saved.showExample === 'boolean') state.showExample = saved.showExample;
@@ -1704,6 +1713,7 @@
         } catch (e) {}
 
         el.soundIcon.textContent = state.soundEnabled ? '🔊' : '🔇';
+        applySlowButtonUI();
         el.toggleAutoNext.checked = state.autoNext;
         el.togglePair.checked = state.showPair;
         el.toggleExample.checked = state.showExample;
@@ -2855,7 +2865,7 @@
 
       el.btnVocabListen.addEventListener('click', () => {
         if (!state.currentItem) return;
-        speakJapanese(state.currentItem.yomi, 0.85);
+        speakJapanese(state.currentItem.yomi, getSpeechRate('word'));
       });
 
       el.btnVocabSpeak.addEventListener('click', () => {
@@ -2964,7 +2974,7 @@
               el.chartBody.querySelectorAll('.playing').forEach((n) => n.classList.remove('playing'));
               card.classList.add('playing');
               setTimeout(() => card.classList.remove('playing'), 900);
-              speakJapanese(exText || item.yomi, 0.9);
+              speakJapanese(exText || item.yomi, getSpeechRate('sentence'));
             });
             el.chartBody.appendChild(card);
           });
@@ -2987,7 +2997,7 @@
             el.chartBody.querySelectorAll('.playing').forEach((n) => n.classList.remove('playing'));
             card.classList.add('playing');
             setTimeout(() => card.classList.remove('playing'), 600);
-            speakJapanese(ch, 0.85);
+            speakJapanese(ch, getSpeechRate('kana'));
           });
           el.chartBody.appendChild(card);
         });
@@ -3080,6 +3090,12 @@
         saveSettings();
       });
 
+      el.btnSlow.addEventListener('click', () => {
+        state.slowSpeech = !state.slowSpeech;
+        applySlowButtonUI();
+        saveSettings();
+      });
+
       el.btnSound.addEventListener('click', () => {
         state.soundEnabled = !state.soundEnabled;
         el.soundIcon.textContent = state.soundEnabled ? '🔊' : '🔇';
@@ -3115,6 +3131,20 @@
       function showSpeakStatus(msg) {
         el.hintText.textContent = msg;
         el.hintText.classList.add('visible');
+      }
+
+      function applySlowButtonUI() {
+        if (!el.btnSlow || !el.slowLabel) return;
+        el.slowLabel.textContent = state.slowSpeech ? '느리게' : '보통';
+        el.btnSlow.style.background = state.slowSpeech ? '#eef2ff' : '#ffffff';
+        el.btnSlow.style.borderColor = state.slowSpeech ? '#6366f1' : '#e2e8f0';
+        el.btnSlow.style.color = state.slowSpeech ? '#4338ca' : '#334155';
+      }
+
+      function getSpeechRate(kind) {
+        if (kind === 'kana') return state.slowSpeech ? 0.45 : 0.62;
+        if (kind === 'word') return state.slowSpeech ? 0.58 : 0.78;
+        return state.slowSpeech ? 0.65 : 0.85;
       }
 
       function speakJapanese(text, rate) {
@@ -3175,21 +3205,25 @@
       el.btnSpeak.addEventListener('click', () => {
         if (!state.currentItem) return;
         let text;
+        let kind = 'kana';
         if (state.currentScript === 'pquiz' || state.currentScript === 'gquiz') {
           text = state.currentItem.q.replace('( ？ )', state.currentItem.ans);
+          kind = 'sentence';
         } else if (state.currentScript === 'kanji' || state.currentScript === 'vocab') {
           text = state.currentItem.yomi;
+          kind = 'word';
         } else {
           text = state.currentScript === 'katakana' ? state.currentItem.k : state.currentItem.h;
+          kind = 'kana';
         }
-        speakJapanese(text, 0.85);
+        speakJapanese(text, getSpeechRate(kind));
       });
 
       el.btnSpeakEx.addEventListener('click', () => {
         const exs = getCurrentExamples();
         if (!exs.length) return;
         const pair = exs[state.currentExIndex % exs.length];
-        if (pair && pair[0]) speakJapanese(pair[0], 0.9);
+        if (pair && pair[0]) speakJapanese(pair[0], getSpeechRate('sentence'));
       });
 
       el.btnNextEx.addEventListener('click', () => {
