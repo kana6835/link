@@ -660,9 +660,9 @@
       color: #475569;
     }
     .particle-mode-btn.active {
-      background: #ffffff;
-      color: #4338ca;
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+      background: #4f46e5;
+      color: #ffffff;
+      box-shadow: 0 1px 2px rgba(79, 70, 229, 0.25);
     }
     .pquiz-sentence {
       font-size: 26px;
@@ -1235,7 +1235,7 @@
     </div>
 
     <!-- Scoreboard -->
-    <section class="scoreboard">
+    <section id="scoreboard" class="scoreboard">
       <div class="stat-card">
         <div class="stat-label">정답 / 시도</div>
         <div class="stat-value">
@@ -1581,6 +1581,7 @@
         statStreak: document.getElementById('stat-streak'),
         statBest: document.getElementById('stat-best'),
         topPanel: document.getElementById('top-panel'),
+        scoreboard: document.getElementById('scoreboard'),
         btnToggleTop: document.getElementById('btn-toggle-top'),
         quizCard: document.getElementById('quiz-card'),
         badgeType: document.getElementById('badge-type'),
@@ -2782,6 +2783,7 @@
         const isVocabTab = state.tab === 'vocab';
         const isWordTab = isKanjiTab || isVocabTab;
         el.kanaScopeGroup.classList.toggle('hidden', isWordTab);
+        if (el.scoreboard) el.scoreboard.classList.toggle('hidden', isWordTab);
         el.kanjiScopeGroup.classList.toggle('hidden', !isKanjiTab);
         el.vocabScopeGroup.classList.toggle('hidden', !isVocabTab);
         el.togglePairLabel.textContent = isWordTab ? '뜻 보기' : '짝꿍 문자 보기';
@@ -2869,7 +2871,7 @@
           state.kanjiMode = btn.dataset.kmode;
           saveSettings();
           renderScope();
-          renderQuestion();
+          pickNextQuestion();
         });
       });
 
