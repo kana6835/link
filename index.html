@@ -325,7 +325,7 @@
     }
     .example-box {
       margin-top: 10px;
-      padding: 8px 14px;
+      padding: 8px 12px;
       border-radius: 12px;
       background: #f8fafc;
       border: 1px solid #e2e8f0;
@@ -334,6 +334,26 @@
       text-align: center;
       line-height: 1.45;
       max-width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .example-speak-btn {
+      padding: 3px 8px;
+      border-radius: 8px;
+      background: #eef2ff;
+      color: #4338ca;
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+    .example-speak-btn:active {
+      background: #e0e7ff;
     }
     .example-box-ko {
       margin-top: 4px;
@@ -794,7 +814,10 @@
       <div class="char-stage">
         <div id="kana-char" class="kana-font kana-char animate-pop">あ</div>
         <div id="kana-pair" class="kana-pair"><span>가타카나</span><span class="kana-font kana-pair-char">ア</span></div>
-        <div id="example-box" class="example-box hidden"></div>
+        <div id="example-box" class="example-box hidden">
+          <span id="example-text" class="kana-font"></span>
+          <button id="btn-speak-ex" type="button" class="example-speak-btn" title="예문 전체 듣기">🔊 듣기</button>
+        </div>
         <div id="hint-text" class="hint-text">힌트: あ행</div>
       </div>
 
@@ -977,6 +1000,8 @@
         wrapToggleExample: document.getElementById('wrap-toggle-example'),
         toggleExample: document.getElementById('toggle-example'),
         exampleBox: document.getElementById('example-box'),
+        exampleText: document.getElementById('example-text'),
+        btnSpeakEx: document.getElementById('btn-speak-ex'),
         btnChart: document.getElementById('btn-chart'),
         toggleAutoNext: document.getElementById('toggle-auto-next'),
         btnSound: document.getElementById('btn-sound'),
@@ -1140,7 +1165,7 @@
           }
           el.kanaPair.innerHTML = `<span>뜻</span><span class="kana-pair-char" style="font-size:15px;">${item.mean}</span>`;
           el.kanaPair.classList.toggle('hidden', !state.showPair);
-          el.exampleBox.innerHTML = `<div class="kana-font">${item.ex || ''}</div>`;
+          el.exampleText.textContent = item.ex || '';
           el.exampleBox.classList.toggle('hidden', !state.showExample || !item.ex);
           el.hintText.textContent = `힌트: ${item.yomi[0]}··· (${item.yomi.length}글자 · ${item.mean})`;
           el.answerInput.placeholder = '한글 발음 입력 (예: 니혼, 센세이)';
@@ -1444,27 +1469,21 @@
         el.hintText.classList.add('visible');
       }
 
-      el.btnSpeak.addEventListener('click', () => {
+      function speakJapanese(text, rate) {
         if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
           showSpeakStatus('이 브라우저에서는 음성 재생이 지원되지 않아요');
           return;
         }
-        if (!state.currentItem) return;
+        if (!text) return;
 
         try {
           const synth = window.speechSynthesis;
           loadJaVoice();
 
           const speakNow = () => {
-            let text;
-            if (state.currentScript === 'kanji') {
-              text = state.currentItem.yomi;
-            } else {
-              text = state.currentScript === 'katakana' ? state.currentItem.k : state.currentItem.h;
-            }
             const utter = new SpeechSynthesisUtterance(text);
             utter.lang = 'ja-JP';
-            utter.rate = 0.85;
+            utter.rate = rate || 0.85;
             if (cachedJaVoice) utter.voice = cachedJaVoice;
             utter.onerror = () => {
               showSpeakStatus('음성 재생 실패 (기기 TTS 설정에서 일본어 음성을 확인해 주세요)');
@@ -1482,6 +1501,22 @@
         } catch (e) {
           showSpeakStatus('음성 재생을 시작할 수 없어요');
         }
+      }
+
+      el.btnSpeak.addEventListener('click', () => {
+        if (!state.currentItem) return;
+        let text;
+        if (state.currentScript === 'kanji') {
+          text = state.currentItem.yomi;
+        } else {
+          text = state.currentScript === 'katakana' ? state.currentItem.k : state.currentItem.h;
+        }
+        speakJapanese(text, 0.85);
+      });
+
+      el.btnSpeakEx.addEventListener('click', () => {
+        if (!state.currentItem || !state.currentItem.ex) return;
+        speakJapanese(state.currentItem.ex, 0.9);
       });
 
       el.answerForm.addEventListener('submit', (e) => {
