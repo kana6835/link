@@ -1136,24 +1136,28 @@
         <button type="button" data-kanji-scope="N2" class="kanji-scope-btn scope-btn">N2 (150)</button>
         <button type="button" data-kanji-scope="all" class="kanji-scope-btn scope-btn">전체 (600)</button>
       </div>
-      <div class="scope-group hidden" id="vocab-scope-group">
-        <button type="button" data-vocab-level="기초" class="vocab-level-btn scope-btn active">기초</button>
-        <button type="button" data-vocab-level="표현" class="vocab-level-btn scope-btn">동사·표현</button>
-        <button type="button" data-vocab-level="조사" class="vocab-level-btn scope-btn">조사</button>
-        <button type="button" data-vocab-level="N5" class="vocab-level-btn scope-btn">N5</button>
-        <button type="button" data-vocab-level="N4" class="vocab-level-btn scope-btn">N4</button>
-        <button type="button" data-vocab-level="N3" class="vocab-level-btn scope-btn">N3</button>
-        <button type="button" data-vocab-level="N2" class="vocab-level-btn scope-btn">N2</button>
-        <select id="vocab-step-select" class="vocab-step-select" aria-label="단계 선택"></select>
-        <span id="vocab-progress-pill" class="vocab-progress-pill">1 / 20</span>
-        <div id="particle-mode-switch" class="particle-mode-switch hidden" role="tablist" aria-label="조사 학습 모드">
-          <button type="button" data-pmode="card" class="particle-mode-btn active">카드 학습</button>
-          <button type="button" data-pmode="quiz" class="particle-mode-btn">빈칸 퀴즈</button>
+      <div class="scope-group hidden" id="vocab-scope-group" style="flex-direction:column; align-items:flex-start; width:100%; gap:8px;">
+        <div style="display:flex; flex-wrap:wrap; gap:6px; width:100%;">
+          <button type="button" data-vocab-level="기초" class="vocab-level-btn scope-btn active">기초</button>
+          <button type="button" data-vocab-level="표현" class="vocab-level-btn scope-btn">동사·표현</button>
+          <button type="button" data-vocab-level="조사" class="vocab-level-btn scope-btn">조사</button>
+          <button type="button" data-vocab-level="N5" class="vocab-level-btn scope-btn">N5</button>
+          <button type="button" data-vocab-level="N4" class="vocab-level-btn scope-btn">N4</button>
+          <button type="button" data-vocab-level="N3" class="vocab-level-btn scope-btn">N3</button>
+          <button type="button" data-vocab-level="N2" class="vocab-level-btn scope-btn">N2</button>
         </div>
-        <label class="auto-next-label" style="margin-left:4px;">
-          <input id="toggle-vocab-shuffle" type="checkbox" checked />
-          랜덤 출제
-        </label>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; width:100%;">
+          <select id="vocab-step-select" class="vocab-step-select" aria-label="단계 선택"></select>
+          <span id="vocab-progress-pill" class="vocab-progress-pill">1 / 20</span>
+          <div id="particle-mode-switch" class="particle-mode-switch hidden" role="tablist" aria-label="조사 학습 모드">
+            <button type="button" data-pmode="card" class="particle-mode-btn active">카드 학습</button>
+            <button type="button" data-pmode="quiz" class="particle-mode-btn">빈칸 퀴즈</button>
+          </div>
+          <label class="auto-next-label">
+            <input id="toggle-vocab-shuffle" type="checkbox" checked />
+            랜덤 출제
+          </label>
+        </div>
       </div>
       <div class="toggles-group">
         <label class="auto-next-label">
@@ -2491,7 +2495,7 @@
         el.tabBtns.forEach((btn) => {
           btn.classList.toggle('active', btn.dataset.tab === state.tab);
         });
-        const isKanjiTab = state.tab === 'kanji' || state.tab === 'vocab';
+        const isKanjiTab = state.tab === 'kanji';
         const isVocabTab = state.tab === 'vocab';
         const isWordTab = isKanjiTab || isVocabTab;
         el.kanaScopeGroup.classList.toggle('hidden', isWordTab);
@@ -2625,7 +2629,7 @@
       }
 
       function renderChart() {
-        const isKanjiTab = state.tab === 'kanji';
+        const isKanjiTab = state.tab === 'kanji' || state.tab === 'vocab';
         el.kanaChartSwitch.classList.toggle('hidden', isKanjiTab);
         el.kanjiChartSwitch.classList.toggle('hidden', !isKanjiTab);
         el.chartBody.classList.toggle('kanji-list', isKanjiTab);
