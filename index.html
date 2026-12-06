@@ -329,13 +329,24 @@
       font-size: 96px;
       font-weight: 700;
       color: #0f172a;
-      line-height: 1.1;
+      line-height: 1.2;
       user-select: none;
       text-align: center;
-      word-break: keep-all;
+      max-width: 100%;
+      overflow-wrap: anywhere;
+      word-break: break-word;
     }
     .kana-char.kanji-word {
       font-size: 64px;
+    }
+    .kana-char.word-md {
+      font-size: clamp(36px, 10.5vw, 54px);
+    }
+    .kana-char.word-lg {
+      font-size: clamp(26px, 7.6vw, 42px);
+    }
+    .kana-char.word-xl {
+      font-size: clamp(21px, 5.8vw, 32px);
     }
     @media (min-width: 480px) {
       .kana-char {
@@ -574,10 +585,13 @@
       border-radius: 9999px;
     }
     .vocab-yomi {
-      font-size: 20px;
+      font-size: 18px;
       font-weight: 600;
       color: #4f46e5;
       margin-top: 6px;
+      text-align: center;
+      max-width: 100%;
+      overflow-wrap: anywhere;
     }
     .vocab-actions {
       display: flex;
@@ -2275,7 +2289,14 @@
         const showTracePad = state.traceMode && !isWord && !isPQuiz;
         el.kanaChar.classList.toggle('hidden', showTracePad || isPQuiz);
         el.tracePadWrap.classList.toggle('hidden', !showTracePad);
-        el.kanaChar.classList.toggle('kanji-word', isWord);
+        el.kanaChar.classList.remove('kanji-word', 'word-md', 'word-lg', 'word-xl');
+        if (isWord) {
+          const len = char.length;
+          if (len <= 2) el.kanaChar.classList.add('kanji-word');
+          else if (len <= 4) el.kanaChar.classList.add('word-md');
+          else if (len <= 7) el.kanaChar.classList.add('word-lg');
+          else el.kanaChar.classList.add('word-xl');
+        }
         el.kanaChar.textContent = char;
         if (showTracePad) {
           el.traceTemplate.textContent = char;
