@@ -2863,11 +2863,16 @@
       });
 
       let cachedJaVoice = null;
+      let activeUtter = null;
+      let speakTimer = null;
+      let lastSpeakAt = 0;
+
       function loadJaVoice() {
         try {
           if (!('speechSynthesis' in window)) return;
           const voices = window.speechSynthesis.getVoices() || [];
           cachedJaVoice =
+            voices.find((v) => (v.lang === 'ja-JP' || v.lang === 'ja_JP') && v.localService) ||
             voices.find((v) => v.lang === 'ja-JP' || v.lang === 'ja_JP') ||
             voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('ja')) ||
             null;
@@ -2889,26 +2894,47 @@
           return;
         }
         if (!text) return;
+        const now = Date.now();
+        if (now - lastSpeakAt < 250) return;
+        lastSpeakAt = now;
+
+        if (speakTimer) {
+          clearTimeout(speakTimer);
+          speakTimer = null;
+        }
 
         try {
           const synth = window.speechSynthesis;
           loadJaVoice();
 
+          if (activeUtter) {
+            activeUtter.onend = null;
+            activeUtter.onerror = null;
+            activeUtter = null;
+          }
+
           const speakNow = () => {
             const utter = new SpeechSynthesisUtterance(text);
+            activeUtter = utter;
             utter.lang = 'ja-JP';
             utter.rate = rate || 0.85;
             if (cachedJaVoice) utter.voice = cachedJaVoice;
+            utter.onend = () => {
+              if (activeUtter === utter) activeUtter = null;
+            };
             utter.onerror = () => {
+              if (activeUtter === utter) activeUtter = null;
               showSpeakStatus('음성 재생 실패 (기기 TTS 설정에서 일본어 음성을 확인해 주세요)');
             };
-            if (synth.paused) synth.resume();
             synth.speak(utter);
           };
 
           if (synth.speaking || synth.pending) {
             synth.cancel();
-            setTimeout(speakNow, 80);
+            speakTimer = setTimeout(() => {
+              speakTimer = null;
+              speakNow();
+            }, 90);
           } else {
             speakNow();
           }
