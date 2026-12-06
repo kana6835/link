@@ -2172,7 +2172,21 @@
               state.gquizIndex = 0;
             }
             if (advanceVocab) {
-              state.gquizIndex = (state.gquizIndex + 1) % GRAMMAR_QUIZ.length;
+              state.gquizIndex += 1;
+              if (state.gquizIndex >= GRAMMAR_QUIZ.length) {
+                state.gquizIndex = 0;
+                if (state.vocabShuffle) state.gquizOrder = [];
+              }
+            }
+            if (!state.gquizOrder.length) {
+              const idxs = GRAMMAR_QUIZ.map((_, i) => i);
+              if (state.vocabShuffle) {
+                for (let i = idxs.length - 1; i > 0; i--) {
+                  const j = Math.floor(Math.random() * (i + 1));
+                  [idxs[i], idxs[j]] = [idxs[j], idxs[i]];
+                }
+              }
+              state.gquizOrder = idxs;
             }
             const gIdx = state.gquizOrder[state.gquizIndex] ?? 0;
             state.currentItem = GRAMMAR_QUIZ[gIdx];
@@ -2195,7 +2209,21 @@
               state.pquizIndex = 0;
             }
             if (advanceVocab) {
-              state.pquizIndex = (state.pquizIndex + 1) % PARTICLE_QUIZ.length;
+              state.pquizIndex += 1;
+              if (state.pquizIndex >= PARTICLE_QUIZ.length) {
+                state.pquizIndex = 0;
+                if (state.vocabShuffle) state.pquizOrder = [];
+              }
+            }
+            if (!state.pquizOrder.length) {
+              const idxs = PARTICLE_QUIZ.map((_, i) => i);
+              if (state.vocabShuffle) {
+                for (let i = idxs.length - 1; i > 0; i--) {
+                  const j = Math.floor(Math.random() * (i + 1));
+                  [idxs[i], idxs[j]] = [idxs[j], idxs[i]];
+                }
+              }
+              state.pquizOrder = idxs;
             }
             const qIdx = state.pquizOrder[state.pquizIndex] ?? 0;
             state.currentItem = PARTICLE_QUIZ[qIdx];
@@ -2945,6 +2973,7 @@
         state.vocabShuffle = e.target.checked;
         state.vocabOrder = [];
         state.pquizOrder = [];
+        state.gquizOrder = [];
         saveSettings();
         pickNextQuestion();
       });
