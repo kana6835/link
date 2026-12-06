@@ -325,7 +325,7 @@
     }
     .example-box {
       margin-top: 10px;
-      padding: 8px 12px;
+      padding: 8px 14px;
       border-radius: 12px;
       background: #f8fafc;
       border: 1px solid #e2e8f0;
@@ -335,10 +335,21 @@
       line-height: 1.45;
       max-width: 100%;
       display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+    .example-top-row {
+      display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
       flex-wrap: wrap;
+    }
+    .example-ko-inline {
+      font-size: 12px;
+      color: #64748b;
     }
     .example-speak-btn {
       padding: 3px 8px;
@@ -769,6 +780,10 @@
           <input id="toggle-example" type="checkbox" checked />
           예문 보기
         </label>
+        <label class="auto-next-label hidden" id="wrap-toggle-example-ko">
+          <input id="toggle-example-ko" type="checkbox" checked />
+          예문 뜻 보기
+        </label>
         <label class="auto-next-label">
           <input id="toggle-auto-next" type="checkbox" checked />
           정답 시 자동 넘김
@@ -815,8 +830,11 @@
         <div id="kana-char" class="kana-font kana-char animate-pop">あ</div>
         <div id="kana-pair" class="kana-pair"><span>가타카나</span><span class="kana-font kana-pair-char">ア</span></div>
         <div id="example-box" class="example-box hidden">
-          <span id="example-text" class="kana-font"></span>
-          <button id="btn-speak-ex" type="button" class="example-speak-btn" title="예문 전체 듣기">🔊 듣기</button>
+          <div class="example-top-row">
+            <span id="example-text" class="kana-font"></span>
+            <button id="btn-speak-ex" type="button" class="example-speak-btn" title="예문 전체 듣기">🔊 듣기</button>
+          </div>
+          <div id="example-ko-text" class="example-ko-inline"></div>
         </div>
         <div id="hint-text" class="hint-text">힌트: あ행</div>
       </div>
@@ -977,6 +995,7 @@
         autoNext: true,
         showPair: true,
         showExample: true,
+        showExampleKo: true,
         chartScript: 'hiragana',
         correct: 0,
         total: 0,
@@ -999,6 +1018,9 @@
         togglePairLabel: document.getElementById('toggle-pair-label'),
         wrapToggleExample: document.getElementById('wrap-toggle-example'),
         toggleExample: document.getElementById('toggle-example'),
+        wrapToggleExampleKo: document.getElementById('wrap-toggle-example-ko'),
+        toggleExampleKo: document.getElementById('toggle-example-ko'),
+        exampleKoText: document.getElementById('example-ko-text'),
         exampleBox: document.getElementById('example-box'),
         exampleText: document.getElementById('example-text'),
         btnSpeakEx: document.getElementById('btn-speak-ex'),
@@ -1041,6 +1063,48 @@
         btnClearMistakes: document.getElementById('btn-clear-mistakes'),
         btnReset: document.getElementById('btn-reset')
       };
+
+      const STORAGE_KEY = 'kana_kanji_quiz_settings_v1';
+
+      function saveSettings() {
+        try {
+          const payload = {
+            tab: state.tab,
+            scope: state.scope,
+            kanjiScope: state.kanjiScope,
+            soundEnabled: state.soundEnabled,
+            autoNext: state.autoNext,
+            showPair: state.showPair,
+            showExample: state.showExample,
+            showExampleKo: state.showExampleKo
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        } catch (e) {}
+      }
+
+      function loadSettings() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const saved = JSON.parse(raw);
+          if (saved && typeof saved === 'object') {
+            if (['hiragana', 'katakana', 'mixed', 'kanji'].includes(saved.tab)) state.tab = saved.tab;
+            if (['basic', 'all'].includes(saved.scope)) state.scope = saved.scope;
+            if (['N5', 'N4', 'N3', 'N2', 'all'].includes(saved.kanjiScope)) state.kanjiScope = saved.kanjiScope;
+            if (typeof saved.soundEnabled === 'boolean') state.soundEnabled = saved.soundEnabled;
+            if (typeof saved.autoNext === 'boolean') state.autoNext = saved.autoNext;
+            if (typeof saved.showPair === 'boolean') state.showPair = saved.showPair;
+            if (typeof saved.showExample === 'boolean') state.showExample = saved.showExample;
+            if (typeof saved.showExampleKo === 'boolean') state.showExampleKo = saved.showExampleKo;
+          }
+        } catch (e) {}
+
+        el.soundIcon.textContent = state.soundEnabled ? '🔊' : '🔇';
+        el.toggleAutoNext.checked = state.autoNext;
+        el.togglePair.checked = state.showPair;
+        el.toggleExample.checked = state.showExample;
+        el.toggleExampleKo.checked = state.showExampleKo;
+      }
 
       let audioCtx = null;
       function playTone(isCorrect) {
@@ -1166,6 +1230,8 @@
           el.kanaPair.innerHTML = `<span>뜻</span><span class="kana-pair-char" style="font-size:15px;">${item.mean}</span>`;
           el.kanaPair.classList.toggle('hidden', !state.showPair);
           el.exampleText.textContent = item.ex || '';
+          el.exampleKoText.textContent = item.exKo || '';
+          el.exampleKoText.classList.toggle('hidden', !state.showExampleKo || !item.exKo);
           el.exampleBox.classList.toggle('hidden', !state.showExample || !item.ex);
           el.hintText.textContent = `힌트: ${item.yomi[0]}··· (${item.yomi.length}글자 · ${item.mean})`;
           el.answerInput.placeholder = '한글 발음 입력 (예: 니혼, 센세이)';
@@ -1310,6 +1376,7 @@
         el.kanjiScopeGroup.classList.toggle('hidden', !isKanjiTab);
         el.togglePairLabel.textContent = isKanjiTab ? '뜻 보기' : '짝꿍 문자 보기';
         el.wrapToggleExample.classList.toggle('hidden', !isKanjiTab);
+        el.wrapToggleExampleKo.classList.toggle('hidden', !isKanjiTab);
         el.btnChart.textContent = isKanjiTab ? '한자 표' : '50음도 표';
       }
 
@@ -1395,6 +1462,7 @@
         btn.addEventListener('click', () => {
           state.tab = btn.dataset.tab;
           state.practiceMistakesOnly = false;
+          saveSettings();
           renderTabs();
           renderScope();
           renderMistakes();
@@ -1406,6 +1474,7 @@
         btn.addEventListener('click', () => {
           state.scope = btn.dataset.scope;
           state.practiceMistakesOnly = false;
+          saveSettings();
           renderScope();
           renderMistakes();
           pickNextQuestion();
@@ -1416,6 +1485,7 @@
         btn.addEventListener('click', () => {
           state.kanjiScope = btn.dataset.kanjiScope;
           state.practiceMistakesOnly = false;
+          saveSettings();
           renderScope();
           renderMistakes();
           pickNextQuestion();
@@ -1425,6 +1495,7 @@
       el.togglePair.addEventListener('change', (e) => {
         state.showPair = e.target.checked;
         el.kanaPair.classList.toggle('hidden', !state.showPair);
+        saveSettings();
       });
 
       el.toggleExample.addEventListener('change', (e) => {
@@ -1432,15 +1503,26 @@
         if (state.currentScript === 'kanji' && state.currentItem && state.currentItem.ex) {
           el.exampleBox.classList.toggle('hidden', !state.showExample);
         }
+        saveSettings();
+      });
+
+      el.toggleExampleKo.addEventListener('change', (e) => {
+        state.showExampleKo = e.target.checked;
+        if (state.currentScript === 'kanji' && state.currentItem && state.currentItem.exKo) {
+          el.exampleKoText.classList.toggle('hidden', !state.showExampleKo);
+        }
+        saveSettings();
       });
 
       el.toggleAutoNext.addEventListener('change', (e) => {
         state.autoNext = e.target.checked;
+        saveSettings();
       });
 
       el.btnSound.addEventListener('click', () => {
         state.soundEnabled = !state.soundEnabled;
         el.soundIcon.textContent = state.soundEnabled ? '🔊' : '🔇';
+        saveSettings();
       });
 
       el.btnHint.addEventListener('click', () => {
@@ -1592,6 +1674,7 @@
         }
       });
 
+      loadSettings();
       renderTabs();
       renderScope();
       updateStatsUI();
