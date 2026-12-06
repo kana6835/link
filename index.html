@@ -150,21 +150,36 @@
       gap: 6px;
       flex-wrap: wrap;
     }
+    .seg-bar {
+      display: flex;
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      overflow: hidden;
+      background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+    }
     .scope-btn {
-      padding: 6px 12px;
-      border-radius: 9999px;
+      flex: 1;
+      padding: 8px 4px;
       font-size: 12px;
-      font-weight: 500;
-      border: 1px solid #e2e8f0;
-      background: #ffffff;
+      font-weight: 600;
       color: #475569;
-      transition: all 0.15s ease;
+      background: transparent;
+      border-right: 1px solid #cbd5e1;
+      text-align: center;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .scope-btn:last-child {
+      border-right: none;
+    }
+    .scope-btn:active {
+      background: #e2e8f0;
     }
     .scope-btn.active {
-      border-color: #4f46e5;
-      background: #4f46e5;
+      background: linear-gradient(180deg, #4f46e5 0%, #4338ca 100%);
       color: #ffffff;
-      font-weight: 600;
     }
     .toggles-group {
       display: flex;
@@ -1121,25 +1136,21 @@
 
     <!-- Options & Stats Bar -->
     <div class="options-bar">
-      <div class="scope-group" id="kana-scope-group">
-        <button type="button" data-scope="basic" class="scope-btn active">
-          기본 46자 (청음)
-        </button>
-        <button type="button" data-scope="all" class="scope-btn">
-          + 탁음·반탁음
-        </button>
+      <div class="seg-bar" id="kana-scope-group">
+        <button type="button" data-scope="basic" class="scope-btn active">기본 46자 (청음)</button>
+        <button type="button" data-scope="all" class="scope-btn">+ 탁음·반탁음</button>
       </div>
-      <div class="scope-group hidden" id="kanji-scope-group">
-        <button type="button" data-kanji-scope="N5" class="kanji-scope-btn scope-btn active">N5 (100)</button>
-        <button type="button" data-kanji-scope="N4" class="kanji-scope-btn scope-btn">N4 (200)</button>
-        <button type="button" data-kanji-scope="N3" class="kanji-scope-btn scope-btn">N3 (150)</button>
-        <button type="button" data-kanji-scope="N2" class="kanji-scope-btn scope-btn">N2 (150)</button>
-        <button type="button" data-kanji-scope="all" class="kanji-scope-btn scope-btn">전체 (600)</button>
+      <div class="seg-bar hidden" id="kanji-scope-group">
+        <button type="button" data-kanji-scope="N5" class="kanji-scope-btn scope-btn active">N5</button>
+        <button type="button" data-kanji-scope="N4" class="kanji-scope-btn scope-btn">N4</button>
+        <button type="button" data-kanji-scope="N3" class="kanji-scope-btn scope-btn">N3</button>
+        <button type="button" data-kanji-scope="N2" class="kanji-scope-btn scope-btn">N2</button>
+        <button type="button" data-kanji-scope="all" class="kanji-scope-btn scope-btn">전체(600)</button>
       </div>
       <div class="scope-group hidden" id="vocab-scope-group" style="flex-direction:column; align-items:flex-start; width:100%; gap:8px;">
-        <div style="display:flex; flex-wrap:wrap; gap:6px; width:100%;">
+        <div class="seg-bar">
           <button type="button" data-vocab-level="기초" class="vocab-level-btn scope-btn active">기초</button>
-          <button type="button" data-vocab-level="표현" class="vocab-level-btn scope-btn">동사·표현</button>
+          <button type="button" data-vocab-level="표현" class="vocab-level-btn scope-btn">표현</button>
           <button type="button" data-vocab-level="조사" class="vocab-level-btn scope-btn">조사</button>
           <button type="button" data-vocab-level="N5" class="vocab-level-btn scope-btn">N5</button>
           <button type="button" data-vocab-level="N4" class="vocab-level-btn scope-btn">N4</button>
