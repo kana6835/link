@@ -323,6 +323,29 @@
       padding: 0 2px;
       border-radius: 4px;
     }
+    .ex-kanji-link {
+      border-bottom: 1.5px dotted #94a3b8;
+      cursor: pointer;
+      border-radius: 3px;
+      transition: background 0.15s ease;
+    }
+    .ex-kanji-link:active, .ex-kanji-link.active {
+      background: #e0e7ff;
+      border-bottom-color: #4f46e5;
+    }
+    .example-kanji-peek {
+      margin-top: 2px;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      background: #eef2ff;
+      border: 1px solid #c7d2fe;
+      font-size: 12px;
+      color: #312e81;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
 
     /* Character Display */
     .char-stage {
@@ -1322,6 +1345,7 @@
             <span id="example-text" class="kana-font"></span>
           </div>
           <div id="example-ko-text" class="example-ko-inline"></div>
+          <div id="example-kanji-peek" class="example-kanji-peek hidden" title="터치하면 닫힘"></div>
           <div class="example-btn-row">
             <button id="btn-speak-ex" type="button" class="example-speak-btn" title="예문 전체 듣기">🔊 듣기</button>
             <button id="btn-speak-ex-mic" type="button" class="example-mic-btn" title="예문 따라 말하기">🎤 말하기</button>
@@ -1585,6 +1609,7 @@
         wrapToggleExampleKo: document.getElementById('wrap-toggle-example-ko'),
         toggleExampleKo: document.getElementById('toggle-example-ko'),
         exampleKoText: document.getElementById('example-ko-text'),
+        exampleKanjiPeek: document.getElementById('example-kanji-peek'),
         exampleBox: document.getElementById('example-box'),
         exampleText: document.getElementById('example-text'),
         btnSpeakEx: document.getElementById('btn-speak-ex'),
@@ -2417,22 +2442,72 @@
           .replace(/"/g, '&quot;');
       }
 
-      function formatExampleHtml(sentence, target) {
-        if (!sentence) return '';
-        const safeSentence = escapeHtml(sentence);
-        if (!target) return safeSentence;
+      // Build fast kanji/word lookup map from KANJI_WORDS (exact words + kanji stems)
+      const KANJI_LOOKUP = new Map();
+      KANJI_WORDS.forEach((item) => {
+        if (!KANJI_LOOKUP.has(item.w)) {
+          KANJI_LOOKUP.set(item.w, { w: item.w, yomi: item.yomi, ko: item.ko[0], mean: item.mean });
+        }
+        const stemMatch = item.w.match(/^[\u4e00-\u9faf々]+/);
+        if (stemMatch) {
+          const stem = stemMatch[0];
+          if (!KANJI_LOOKUP.has(stem)) {
+            KANJI_LOOKUP.set(stem, { w: item.w, yomi: item.yomi, ko: item.ko[0], mean: item.mean });
+          }
+        }
+      });
+      const KANJI_KEYS_SORTED = Array.from(KANJI_LOOKUP.keys()).sort((a, b) => b.length - a.length);
 
-        let matchToken = target;
-        if (!sentence.includes(matchToken)) {
-          const kanjiMatch = target.match(/^[\u4e00-\u9faf々]+/);
+      function linkOtherKanji(textChunk) {
+        if (!textChunk) return '';
+        let out = '';
+        let i = 0;
+        while (i < textChunk.length) {
+          const ch = textChunk[i];
+          const isKanjiChar = (ch >= '\u4e00' && ch <= '\u9faf') || ch === '々';
+          if (!isKanjiChar) {
+            out += escapeHtml(ch);
+            i++;
+            continue;
+          }
+          let matchedKey = null;
+          for (let k = 0; k < KANJI_KEYS_SORTED.length; k++) {
+            const key = KANJI_KEYS_SORTED[k];
+            if (textChunk.startsWith(key, i)) {
+              matchedKey = key;
+              break;
+            }
+          }
+          if (matchedKey) {
+            out += `<span class="ex-kanji-link" data-kkey="${escapeHtml(matchedKey)}">${escapeHtml(matchedKey)}</span>`;
+            i += matchedKey.length;
+          } else {
+            out += escapeHtml(ch);
+            i++;
+          }
+        }
+        return out;
+      }
+
+      function formatExampleHtml(sentence, target, interactive) {
+        if (!sentence) return '';
+        let matchToken = target || '';
+        if (matchToken && !sentence.includes(matchToken)) {
+          const kanjiMatch = matchToken.match(/^[\u4e00-\u9faf々]+/);
           if (kanjiMatch && sentence.includes(kanjiMatch[0])) {
             matchToken = kanjiMatch[0];
           } else {
-            return safeSentence;
+            matchToken = '';
           }
         }
+        if (!matchToken) {
+          return interactive ? linkOtherKanji(sentence) : escapeHtml(sentence);
+        }
+        const parts = sentence.split(matchToken);
         const safeToken = escapeHtml(matchToken);
-        return safeSentence.split(safeToken).join(`<strong class="ex-highlight">${safeToken}</strong>`);
+        return parts
+          .map((part) => (interactive ? linkOtherKanji(part) : escapeHtml(part)))
+          .join(`<strong class="ex-highlight">${safeToken}</strong>`);
       }
 
       function renderCurrentExample() {
@@ -2443,8 +2518,10 @@
         }
         const pair = exs[state.currentExIndex % exs.length];
         const targetChar = state.currentItem ? getItemDisplayChar(state.currentItem, state.currentScript) : '';
-        el.exampleText.innerHTML = formatExampleHtml(pair[0] || '', targetChar);
+        el.exampleText.innerHTML = formatExampleHtml(pair[0] || '', targetChar, true);
         el.exampleKoText.textContent = pair[1] || '';
+        el.exampleKanjiPeek.classList.add('hidden');
+        el.exampleKanjiPeek.innerHTML = '';
         el.exampleKoText.classList.toggle('hidden', !state.showExampleKo || !pair[1]);
         el.exampleBox.classList.toggle('hidden', !state.showExample || !pair[0]);
       }
@@ -3248,6 +3325,29 @@
         if (!exs.length) return;
         const pair = exs[state.currentExIndex % exs.length];
         if (pair && pair[0]) speakJapanese(pair[0], getSpeechRate('sentence'));
+      });
+
+      el.exampleText.addEventListener('click', (e) => {
+        const span = e.target.closest('.ex-kanji-link');
+        if (!span) return;
+        if (span.classList.contains('active')) {
+          span.classList.remove('active');
+          el.exampleKanjiPeek.classList.add('hidden');
+          el.exampleKanjiPeek.innerHTML = '';
+          return;
+        }
+        const key = span.dataset.kkey;
+        const info = KANJI_LOOKUP.get(key);
+        if (!info) return;
+        el.exampleText.querySelectorAll('.ex-kanji-link.active').forEach((n) => n.classList.remove('active'));
+        span.classList.add('active');
+        el.exampleKanjiPeek.innerHTML = `<strong class="kana-font">${escapeHtml(info.w)}</strong> · ${escapeHtml(info.yomi)} (${escapeHtml(info.ko)}) — ${escapeHtml(info.mean)}`;
+        el.exampleKanjiPeek.classList.remove('hidden');
+      });
+
+      el.exampleKanjiPeek.addEventListener('click', () => {
+        el.exampleKanjiPeek.classList.add('hidden');
+        el.exampleText.querySelectorAll('.ex-kanji-link.active').forEach((n) => n.classList.remove('active'));
       });
 
       el.btnNextEx.addEventListener('click', () => {
