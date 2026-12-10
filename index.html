@@ -1508,6 +1508,16 @@
       color: #0f172a;
       word-break: break-word;
     }
+    .tr-kanji-link {
+      cursor: pointer;
+      border-bottom: 2px dotted rgba(79, 70, 229, 0.45);
+      border-radius: 4px;
+      padding: 0 1px;
+      transition: background 0.15s ease;
+    }
+    .tr-kanji-link:hover, .tr-kanji-link:active {
+      background: #eef2ff;
+    }
     .tr-output-main ruby rt {
       font-size: 12px;
       font-weight: 700;
@@ -4528,25 +4538,54 @@
       function sanitizeRubyHtml(rawHtml) {
         const doc = new DOMParser().parseFromString('<div>' + (rawHtml || '') + '</div>', 'text/html');
         const root = doc.body.firstChild;
-        const clean = (node) => {
+        const clean = (node, insideRuby) => {
           const frag = document.createDocumentFragment();
           node.childNodes.forEach((child) => {
             if (child.nodeType === Node.TEXT_NODE) {
-              frag.appendChild(document.createTextNode(child.textContent));
+              const txt = child.textContent || '';
+              if (!insideRuby && /[\u4e00-\u9fff]/.test(txt)) {
+                txt.split(/([\u4e00-\u9fff]+)/).forEach((part) => {
+                  if (!part) return;
+                  if (/[\u4e00-\u9fff]/.test(part)) {
+                    const sp = document.createElement('span');
+                    sp.className = 'tr-kanji-link';
+                    sp.dataset.kanji = part;
+                    sp.textContent = part;
+                    frag.appendChild(sp);
+                  } else {
+                    frag.appendChild(document.createTextNode(part));
+                  }
+                });
+              } else {
+                frag.appendChild(document.createTextNode(txt));
+              }
             } else if (child.nodeType === Node.ELEMENT_NODE) {
               const tag = child.tagName;
               if (tag === 'RUBY' || tag === 'RT' || tag === 'RP' || tag === 'BR') {
                 const copy = document.createElement(tag.toLowerCase());
-                copy.appendChild(clean(child));
+                copy.appendChild(clean(child, insideRuby || tag === 'RUBY'));
+                if (tag === 'RUBY') {
+                  let baseTxt = '';
+                  let rtTxt = '';
+                  child.childNodes.forEach((rc) => {
+                    if (rc.nodeType === Node.TEXT_NODE) baseTxt += rc.textContent;
+                    else if (rc.nodeType === Node.ELEMENT_NODE && rc.tagName === 'RT') rtTxt += rc.textContent;
+                  });
+                  if (/[\u4e00-\u9fff]/.test(baseTxt)) {
+                    copy.className = 'tr-kanji-link';
+                    copy.dataset.kanji = baseTxt.trim();
+                    copy.dataset.yomi = rtTxt.trim();
+                  }
+                }
                 frag.appendChild(copy);
               } else {
-                frag.appendChild(clean(child));
+                frag.appendChild(clean(child, insideRuby));
               }
             }
           });
           return frag;
         };
-        return clean(root);
+        return clean(root, false);
       }
 
       function speakWithLang(text, lang) {
@@ -4705,6 +4744,26 @@
         copyToClipboard(trLastPlain, '번역문을 복사했습니다');
       });
       el.btnTrGo.addEventListener('click', runGeminiTranslate);
+      el.trOutputMain.addEventListener('click', (e) => {
+        const target = e.target.closest('.tr-kanji-link');
+        if (!target) return;
+        const kw = target.dataset.kanji || '';
+        const yomi = target.dataset.yomi || '';
+        const exact = KANJI_WORDS.find((k) => k.w === kw) || (typeof VOCAB_WORDS !== 'undefined' ? VOCAB_WORDS.find((v) => v.w === kw) : null);
+        if (exact) {
+          openKanjiDetail(exact);
+          return;
+        }
+        const ch = (kw.match(/[\u4e00-\u9fff]/) || [''])[0];
+        const extra = typeof EXTRA_KANJI_LOOKUP !== 'undefined' ? (EXTRA_KANJI_LOOKUP[kw] || EXTRA_KANJI_LOOKUP[ch]) : null;
+        const d = N5_KANJI_DETAILS[ch];
+        openKanjiDetail({
+          w: kw,
+          yomi: yomi || (extra ? extra.yomi : '') || (d ? (d.kun[0] || d.on[0] || '') : ''),
+          mean: (extra ? extra.mean : '') || (d ? d.hun : ''),
+          level: d ? '한자' : '번역 한자'
+        });
+      });
       el.trInput.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
           e.preventDefault();
