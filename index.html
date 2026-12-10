@@ -3927,7 +3927,7 @@
 
         if (d && d.sim && d.sim.length) {
           const simCards = d.sim.map(([sChar, sHun]) => `
-            <div class="kdetail-sim-card" data-sim-char="${sChar}">
+            <div class="kdetail-sim-card" data-sim-char="${sChar}" data-sim-hun="${sHun}">
               <div class="kdetail-sim-char kana-font">${sChar}</div>
               <div class="kdetail-sim-hun">${sHun}</div>
             </div>`).join('');
@@ -3963,12 +3963,24 @@
               generationConfig: { responseMimeType: 'application/json', temperature: 0.2 }
             })
           });
-          if (!resp.ok) return;
+          if (!resp.ok) {
+            const st = document.getElementById('kdetail-ai-status');
+            if (st) st.textContent = '⚠️ AI 조회에 실패했습니다. API 키를 확인해 주세요.';
+            return;
+          }
           const data = await resp.json();
           const rawText = data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
-          if (!rawText) return;
+          if (!rawText) {
+            const st = document.getElementById('kdetail-ai-status');
+            if (st) st.textContent = '⚠️ AI 응답을 불러오지 못했습니다.';
+            return;
+          }
           const parsed = JSON.parse(rawText);
-          if (!parsed || !parsed.hun) return;
+          if (!parsed || !parsed.hun) {
+            const st = document.getElementById('kdetail-ai-status');
+            if (st) st.textContent = '⚠️ 한자 정보를 해석하지 못했습니다.';
+            return;
+          }
           const entry = {
             hun: String(parsed.hun),
             on: Array.isArray(parsed.on) ? parsed.on : [],
@@ -3987,7 +3999,10 @@
           if (!el.kanjiDetailModal.classList.contains('hidden') && currentDetailWord === item) {
             openKanjiDetail(item, focusChar);
           }
-        } catch (e) {}
+        } catch (e) {
+          const st = document.getElementById('kdetail-ai-status');
+          if (st) st.textContent = '⚠️ 네트워크 오류로 AI 조회에 실패했습니다.';
+        }
       }
 
       function openKanjiDetail(item, focusChar) {
@@ -4053,9 +4068,13 @@
         }
 
         const missingChar = targetChar ? (!N5_KANJI_DETAILS[targetChar] ? targetChar : null) : kanjiChars.find((c) => !N5_KANJI_DETAILS[c]);
-        if (missingChar && getGeminiKey().trim()) {
-          htmlOut = `<div style="background:#eef2ff; border:1px solid #c7d2fe; color:#4338ca; border-radius:12px; padding:10px 14px; font-size:13px; font-weight:700; text-align:center;">✨ AI로 '${missingChar}' 상세 정보 불러오는 중...</div>` + htmlOut;
-          fetchAiKanjiDetail(missingChar, item, focusChar);
+        if (missingChar) {
+          if (getGeminiKey().trim()) {
+            htmlOut = `<div id="kdetail-ai-status" style="background:#eef2ff; border:1px solid #c7d2fe; color:#4338ca; border-radius:12px; padding:10px 14px; font-size:13px; font-weight:700; text-align:center;">✨ AI로 '${missingChar}' 상세 정보 불러오는 중...</div>` + htmlOut;
+            fetchAiKanjiDetail(missingChar, item, focusChar);
+          } else {
+            htmlOut = `<div id="kdetail-ai-status" style="background:#f8fafc; border:1px solid #e2e8f0; color:#64748b; border-radius:12px; padding:10px 14px; font-size:12px; font-weight:600; text-align:center;">번역 탭(⚙)에 Gemini API 키를 저장하면 미등록 한자 '${missingChar}'도 자동 조회됩니다.</div>` + htmlOut;
+          }
         }
         el.kdetailBody.innerHTML = htmlOut;
         el.kanjiDetailModal.classList.remove('hidden');
@@ -4557,9 +4576,11 @@
         const simEl = e.target.closest('[data-sim-char]');
         if (simEl) {
           const ch = simEl.dataset.simChar;
+          const simHun = simEl.dataset.simHun || '';
           const match = KANJI_WORDS.find((k) => k.w === ch);
-          if (match) openKanjiDetail(match);
+          if (match) openKanjiDetail(match, ch);
           else if (N5_KANJI_DETAILS[ch]) openKanjiDetail({ w: ch, yomi: N5_KANJI_DETAILS[ch].kun[0] || N5_KANJI_DETAILS[ch].on[0] || '', mean: N5_KANJI_DETAILS[ch].hun, level: '한자' }, ch);
+          else openKanjiDetail({ w: ch, yomi: '', mean: simHun, level: 'AI 조회' }, ch);
         }
       });
 
