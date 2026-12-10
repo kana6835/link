@@ -3961,15 +3961,185 @@
         }
       }
 
+      const SERIES_WORD_GROUPS = [
+        {
+          title: '요일 세트 (월~일)',
+          matchWords: ['曜日', '月曜日', '火曜日', '水曜日', '木曜日', '金曜日', '土曜日', '日曜日'],
+          matchChars: ['曜'],
+          items: [
+            { w: '月曜日', yomi: 'げつようび', mean: '월요일', level: '요일' },
+            { w: '火曜日', yomi: 'かようび', mean: '화요일', level: '요일' },
+            { w: '水曜日', yomi: 'すいようび', mean: '수요일', level: '요일' },
+            { w: '木曜日', yomi: 'もくようび', mean: '목요일', level: '요일' },
+            { w: '金曜日', yomi: 'きんようび', mean: '금요일', level: '요일' },
+            { w: '土曜日', yomi: 'どようび', mean: '토요일', level: '요일' },
+            { w: '日曜日', yomi: 'にちようび', mean: '일요일', level: '요일' }
+          ]
+        },
+        {
+          title: '월(달) 세트 (1월~12월)',
+          matchWords: ['一月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '十一月', '十二月', '今月', '先月', '来月', '毎月'],
+          matchChars: [],
+          items: [
+            { w: '一月', yomi: 'いちがつ', mean: '1월', level: '달' },
+            { w: '二月', yomi: 'にがつ', mean: '2월', level: '달' },
+            { w: '三月', yomi: 'さんがつ', mean: '3월', level: '달' },
+            { w: '四月', yomi: 'しがつ', mean: '4월', level: '달' },
+            { w: '五月', yomi: 'ごがつ', mean: '5월', level: '달' },
+            { w: '六月', yomi: 'ろくがつ', mean: '6월', level: '달' },
+            { w: '七月', yomi: 'しちがつ', mean: '7월', level: '달' },
+            { w: '八月', yomi: 'はちがつ', mean: '8월', level: '달' },
+            { w: '九月', yomi: 'くがつ', mean: '9월', level: '달' },
+            { w: '十月', yomi: 'じゅうがつ', mean: '10월', level: '달' },
+            { w: '十一月', yomi: 'じゅういちがつ', mean: '11월', level: '달' },
+            { w: '十二月', yomi: 'じゅうにがつ', mean: '12월', level: '달' }
+          ]
+        },
+        {
+          title: '계절 세트 (춘·하·추·동)',
+          matchWords: ['春', '夏', '秋', '冬', '季節', '四季'],
+          matchChars: ['春', '夏', '秋', '冬'],
+          items: [
+            { w: '春', yomi: 'はる', mean: '봄', level: '계절' },
+            { w: '夏', yomi: 'なつ', mean: '여름', level: '계절' },
+            { w: '秋', yomi: 'あき', mean: '가을', level: '계절' },
+            { w: '冬', yomi: 'ふゆ', mean: '겨울', level: '계절' },
+            { w: '四季', yomi: 'しき', mean: '사계절', level: '계절' }
+          ]
+        },
+        {
+          title: '방위 세트 (동·서·남·북)',
+          matchWords: ['東', '西', '南', '北', '東西', '南北'],
+          matchChars: ['東', '西', '南', '北'],
+          items: [
+            { w: '東', yomi: 'ひがし', mean: '동쪽', level: '방위' },
+            { w: '西', yomi: 'にし', mean: '서쪽', level: '방위' },
+            { w: '南', yomi: 'みなみ', mean: '남쪽', level: '방위' },
+            { w: '北', yomi: 'きた', mean: '북쪽', level: '방위' }
+          ]
+        },
+        {
+          title: '위치·방향 세트',
+          matchWords: ['上', '下', '前', '後ろ', '左', '右', '中', '外'],
+          matchChars: ['前', '後', '左', '右', '上', '下'],
+          items: [
+            { w: '上', yomi: 'うえ', mean: '위', level: '위치' },
+            { w: '下', yomi: 'した', mean: '아래', level: '위치' },
+            { w: '前', yomi: 'まえ', mean: '앞', level: '위치' },
+            { w: '後ろ', yomi: 'うしろ', mean: '뒤', level: '위치' },
+            { w: '左', yomi: 'ひだり', mean: '왼쪽', level: '위치' },
+            { w: '右', yomi: 'みぎ', mean: '오른쪽', level: '위치' },
+            { w: '中', yomi: 'なか', mean: '안·가운데', level: '위치' },
+            { w: '外', yomi: 'そと', mean: '밖', level: '위치' }
+          ]
+        },
+        {
+          title: '날짜·주·해 세트',
+          matchWords: ['一昨日', '昨日', '今日', '明日', '明後日', '先週', '今週', '来週', '毎週', '去年', '今年', '来年', '毎年'],
+          matchChars: [],
+          items: [
+            { w: '一昨日', yomi: 'おととい', mean: '그저께', level: '날짜' },
+            { w: '昨日', yomi: 'きのう', mean: '어제', level: '날짜' },
+            { w: '今日', yomi: 'きょう', mean: '오늘', level: '날짜' },
+            { w: '明日', yomi: 'あした', mean: '내일', level: '날짜' },
+            { w: '明後日', yomi: 'あさって', mean: '모레', level: '날짜' },
+            { w: '先週', yomi: 'せんしゅう', mean: '지난주', level: '주' },
+            { w: '今週', yomi: 'こんしゅう', mean: '이번 주', level: '주' },
+            { w: '来週', yomi: 'らいしゅう', mean: '다음 주', level: '주' },
+            { w: '去年', yomi: 'きょねん', mean: '작년', level: '해' },
+            { w: '今年', yomi: 'ことし', mean: '올해', level: '해' },
+            { w: '来年', yomi: 'らいねん', mean: '내년', level: '해' }
+          ]
+        },
+        {
+          title: '시간대 세트 (아침~밤)',
+          matchWords: ['朝', '昼', '夕方', '夜', '今朝', '今晩'],
+          matchChars: ['朝', '昼', '夕', '夜'],
+          items: [
+            { w: '朝', yomi: 'あさ', mean: '아침', level: '시간' },
+            { w: '昼', yomi: 'ひる', mean: '낮', level: '시간' },
+            { w: '夕方', yomi: 'ゆうがた', mean: '저녁', level: '시간' },
+            { w: '夜', yomi: 'よる', mean: '밤', level: '시간' },
+            { w: '今朝', yomi: 'けさ', mean: '오늘 아침', level: '시간' },
+            { w: '今晩', yomi: 'こんばん', mean: '오늘 밤', level: '시간' }
+          ]
+        },
+        {
+          title: '숫자 세트 (1~10·백·천·만)',
+          matchWords: ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '百', '千', '万'],
+          matchChars: ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '百', '千', '万'],
+          items: [
+            { w: '一', yomi: 'いち', mean: '1 (하나)', level: '숫자' },
+            { w: '二', yomi: 'に', mean: '2 (둘)', level: '숫자' },
+            { w: '三', yomi: 'さん', mean: '3 (셋)', level: '숫자' },
+            { w: '四', yomi: 'し・よん', mean: '4 (넷)', level: '숫자' },
+            { w: '五', yomi: 'ご', mean: '5 (다섯)', level: '숫자' },
+            { w: '六', yomi: 'ろく', mean: '6 (여섯)', level: '숫자' },
+            { w: '七', yomi: 'しち・なな', mean: '7 (일곱)', level: '숫자' },
+            { w: '八', yomi: 'はち', mean: '8 (여덟)', level: '숫자' },
+            { w: '九', yomi: 'きゅう・く', mean: '9 (아홉)', level: '숫자' },
+            { w: '十', yomi: 'じゅう', mean: '10 (열)', level: '숫자' },
+            { w: '百', yomi: 'ひゃく', mean: '100 (백)', level: '숫자' },
+            { w: '千', yomi: 'せん', mean: '1,000 (천)', level: '숫자' },
+            { w: '万', yomi: 'まん', mean: '10,000 (만)', level: '숫자' }
+          ]
+        },
+        {
+          title: '가족 호칭 세트',
+          matchWords: ['家族', '父', '母', '兄', '姉', '弟', '妹', 'お父さん', 'お母さん'],
+          matchChars: ['父', '母', '兄', '姉', '弟', '妹'],
+          items: [
+            { w: '父', yomi: 'ちち', mean: '아버지', level: '가족' },
+            { w: '母', yomi: 'はは', mean: '어머니', level: '가족' },
+            { w: '兄', yomi: 'あに', mean: '형·오빠', level: '가족' },
+            { w: '姉', yomi: 'あね', mean: '누나·언니', level: '가족' },
+            { w: '弟', yomi: 'おとうと', mean: '남동생', level: '가족' },
+            { w: '妹', yomi: 'いもうと', mean: '여동생', level: '가족' }
+          ]
+        }
+      ];
+
+      function findSeriesGroup(wordStr, kanjiChar) {
+        for (const grp of SERIES_WORD_GROUPS) {
+          if (wordStr && grp.matchWords.includes(wordStr)) return grp;
+          if (kanjiChar && grp.matchChars.includes(kanjiChar)) return grp;
+        }
+        return null;
+      }
+
+      function renderSeriesSection(grp, currentWord) {
+        if (!grp || !grp.items || !grp.items.length) return '';
+        const rows = grp.items.map((rw) => {
+          const isCur = currentWord && rw.w === currentWord;
+          return `
+            <div class="kdetail-word-item" data-speak="${rw.yomi || rw.w}" style="${isCur ? 'background:#eef2ff; border-color:#a5b4fc;' : ''}">
+              <div class="kdetail-word-left">
+                <span class="kdetail-lvl-pill">${rw.level}</span>
+                <div>
+                  <div class="kana-font" style="font-size:11px; color:#64748b;">${rw.yomi}</div>
+                  <div class="kana-font" style="font-size:16px; font-weight:800; color:#0f172a;">${rw.w}</div>
+                </div>
+              </div>
+              <div style="font-size:13px; font-weight:600; color:#475569; text-align:right;">${rw.mean}</div>
+            </div>`;
+        }).join('');
+        return `<div class="kdetail-section">
+          <div class="kdetail-sec-label">${grp.title} (${grp.items.length}개 · 터치하면 발음)</div>
+          <div class="kdetail-words">${rows}</div>
+        </div>`;
+      }
+
       function findRelatedWords(kanjiChar, excludeWord) {
         const results = [];
         const seen = new Set([excludeWord]);
         const sources = [
           ...KANJI_WORDS.map((k) => ({ w: k.w, yomi: k.yomi, mean: k.mean, level: k.level })),
-          ...(typeof VOCAB_WORDS !== 'undefined' ? VOCAB_WORDS.map((v) => ({ w: v.w, yomi: v.yomi, mean: v.mean, level: v.level || '어휘' })) : [])
+          ...(typeof VOCAB_WORDS !== 'undefined' ? VOCAB_WORDS.map((v) => ({ w: v.w, yomi: v.yomi, mean: v.mean, level: v.level || '어휘' })) : []),
+          ...(typeof BASIC_VOCAB !== 'undefined' ? BASIC_VOCAB.map((b) => ({ w: b.w, yomi: b.yomi, mean: b.mean, level: b.level || '기초' })) : []),
+          ...(typeof VERB_EXPR_WORDS !== 'undefined' ? VERB_EXPR_WORDS.map((e) => ({ w: e.w, yomi: e.yomi, mean: e.mean, level: e.level || '표현' })) : [])
         ];
         for (const src of sources) {
-          if (results.length >= 8) break;
+          if (results.length >= 15) break;
           if (!src.w || seen.has(src.w)) continue;
           if (src.w.includes(kanjiChar)) {
             seen.add(src.w);
@@ -4045,11 +4215,25 @@
           </div>`;
         }
 
-        let relWords = findRelatedWords(ch, item ? item.w : ch);
-        if (relWords.length === 0 && d && Array.isArray(d.aiWords) && d.aiWords.length) {
-          relWords = d.aiWords.map((w) => ({ w: w.w, yomi: w.yomi || '', mean: w.mean || '', level: 'AI' }));
+        const seriesGrpSingle = item ? findSeriesGroup(item.w, ch) : findSeriesGroup(null, ch);
+        if (seriesGrpSingle) {
+          htmlOut += renderSeriesSection(seriesGrpSingle, item ? item.w : ch);
         }
-        if (relWords.length) {
+
+        let relWords = findRelatedWords(ch, item ? item.w : ch);
+        if (d && Array.isArray(d.aiWords) && d.aiWords.length) {
+          const seenRel = new Set(relWords.map((r) => r.w));
+          d.aiWords.forEach((w) => {
+            if (w && w.w && !seenRel.has(w.w)) {
+              seenRel.add(w.w);
+              relWords.push({ w: w.w, yomi: w.yomi || '', mean: w.mean || '', level: 'AI' });
+            }
+          });
+        }
+        const aiMoreBtn = getGeminiKey().trim()
+          ? `<button type="button" data-ai-more-char="${ch}" style="margin-top:8px; width:100%; padding:9px 12px; border-radius:12px; background:#eef2ff; border:1px solid #c7d2fe; color:#4338ca; font-size:12px; font-weight:700; cursor:pointer;">✨ AI로 '${ch}' 활용단어 더 불러오기</button>`
+          : '';
+        if (relWords.length || aiMoreBtn) {
           const rows = relWords.map((rw) => `
             <div class="kdetail-word-item" data-speak="${rw.yomi || rw.w}">
               <div class="kdetail-word-left">
@@ -4064,6 +4248,7 @@
           htmlOut += `<div class="kdetail-section">
             <div class="kdetail-sec-label">활용 단어 (${relWords.length}개 · 터치하면 발음)</div>
             <div class="kdetail-words">${rows}</div>
+            ${aiMoreBtn}
           </div>`;
         }
 
@@ -4091,6 +4276,57 @@
           });
         }
       } catch (e) {}
+
+      async function fetchMoreAiWords(ch, item, btnEl) {
+        const apiKey = getGeminiKey().trim();
+        if (!apiKey || !ch) return;
+        if (btnEl) {
+          btnEl.disabled = true;
+          btnEl.textContent = `✨ '${ch}' 활용단어 불러오는 중...`;
+        }
+        const existing = findRelatedWords(ch, item ? item.w : ch).map((x) => x.w);
+        if (N5_KANJI_DETAILS[ch] && Array.isArray(N5_KANJI_DETAILS[ch].aiWords)) {
+          N5_KANJI_DETAILS[ch].aiWords.forEach((x) => existing.push(x.w));
+        }
+        const prompt = `For Japanese kanji "${ch}" (context word: "${item ? item.w : ch}"), provide 8 to 10 common JLPT Japanese vocabulary words or related series words containing "${ch}" (avoid repeating: ${existing.slice(0, 15).join(', ')}). Return ONLY valid JSON: {"words":[{"w":"Japanese word","yomi":"hiragana","mean":"Korean meaning"}]}`;
+        try {
+          const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }],
+              generationConfig: { responseMimeType: 'application/json', temperature: 0.3 }
+            })
+          });
+          if (!resp.ok) throw new Error('API error');
+          const data = await resp.json();
+          const rawText = data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
+          const parsed = rawText ? JSON.parse(rawText) : null;
+          const newWords = parsed && Array.isArray(parsed.words) ? parsed.words.filter((w) => w && w.w) : [];
+          if (newWords.length && N5_KANJI_DETAILS[ch]) {
+            const cur = Array.isArray(N5_KANJI_DETAILS[ch].aiWords) ? N5_KANJI_DETAILS[ch].aiWords : [];
+            const seen = new Set(cur.map((x) => x.w));
+            newWords.forEach((w) => { if (!seen.has(w.w)) { seen.add(w.w); cur.push(w); } });
+            N5_KANJI_DETAILS[ch].aiWords = cur;
+            try {
+              const cache = JSON.parse(localStorage.getItem(AI_KANJI_CACHE_KEY) || '{}');
+              cache[ch] = N5_KANJI_DETAILS[ch];
+              localStorage.setItem(AI_KANJI_CACHE_KEY, JSON.stringify(cache));
+            } catch (e) {}
+            if (!el.kanjiDetailModal.classList.contains('hidden') && currentDetailWord) {
+              openKanjiDetail(currentDetailWord, ch);
+            }
+          } else if (btnEl) {
+            btnEl.disabled = false;
+            btnEl.textContent = '추가 단어를 찾지 못했습니다';
+          }
+        } catch (e) {
+          if (btnEl) {
+            btnEl.disabled = false;
+            btnEl.textContent = '⚠️ 불러오기 실패 (다시 시도)';
+          }
+        }
+      }
 
       async function fetchAiKanjiDetail(ch, item, focusChar) {
         const apiKey = getGeminiKey().trim();
@@ -4184,6 +4420,10 @@
               <div class="kdetail-tree-parts">${partCards}</div>
             </div>
           </div>`;
+          const multiSeries = findSeriesGroup(item.w, null);
+          if (multiSeries) {
+            htmlOut += renderSeriesSection(multiSeries, item.w);
+          }
           const firstDetailed = kanjiChars.find((c) => N5_KANJI_DETAILS[c]);
           if (firstDetailed) {
             htmlOut += renderSingleCharDetail(firstDetailed, null);
@@ -4705,6 +4945,11 @@
         if (currentDetailWord) speakJapanese(currentDetailWord.yomi || currentDetailWord.w, getSpeechRate('word'));
       });
       el.kdetailBody.addEventListener('click', (e) => {
+        const aiMoreEl = e.target.closest('[data-ai-more-char]');
+        if (aiMoreEl) {
+          fetchMoreAiWords(aiMoreEl.dataset.aiMoreChar, currentDetailWord, aiMoreEl);
+          return;
+        }
         const speakEl = e.target.closest('[data-speak]');
         if (speakEl) {
           speakJapanese(speakEl.dataset.speak, getSpeechRate('word'));
