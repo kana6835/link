@@ -2002,7 +2002,7 @@
           </div>
           <button id="btn-tr-clear" type="button" class="tr-pill-btn" title="지우기">✕</button>
         </div>
-        <textarea id="tr-input" class="tr-textarea" rows="2" placeholder="오늘 점심에 뭐 먹지"></textarea>
+        <textarea id="tr-input" class="tr-textarea" rows="2" enterkeyhint="send" placeholder="오늘 점심에 뭐 먹지"></textarea>
         <div class="tr-go-row">
           <button id="btn-tr-go" type="button" class="tr-go-btn">번역하기</button>
         </div>
@@ -4705,6 +4705,12 @@
         copyToClipboard(trLastPlain, '번역문을 복사했습니다');
       });
       el.btnTrGo.addEventListener('click', runGeminiTranslate);
+      el.trInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+          e.preventDefault();
+          runGeminiTranslate();
+        }
+      });
       el.trPoliteToggle.addEventListener('change', () => {
         if ((el.trInput.value || '').trim() && getGeminiKey()) runGeminiTranslate();
       });
