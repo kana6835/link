@@ -1557,6 +1557,136 @@
       transition: transform 0.12s ease;
     }
     .tr-mic-btn:active { transform: scale(0.94); }
+    .tr-history-wrap {
+      margin-top: 6px;
+      padding-top: 14px;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .tr-history-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .tr-history-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #475569;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .tr-history-count {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #eef2ff;
+      color: #4338ca;
+    }
+    .tr-history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+    .tr-hist-empty {
+      text-align: center;
+      font-size: 12px;
+      color: #94a3b8;
+      padding: 14px 8px;
+      background: #f8fafc;
+      border-radius: 14px;
+      border: 1px dashed #e2e8f0;
+    }
+    .tr-hist-item {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .tr-hist-item:active {
+      background: #eef2ff;
+      border-color: #c7d2fe;
+    }
+    .tr-hist-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .tr-hist-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #64748b;
+    }
+    .tr-hist-badge {
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: #e0e7ff;
+      color: #4338ca;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .tr-hist-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .tr-hist-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      color: #475569;
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .tr-hist-btn.del {
+      color: #ef4444;
+      border-color: #fecaca;
+      background: #fff5f5;
+    }
+    .tr-hist-src {
+      font-size: 13px;
+      font-weight: 600;
+      color: #475569;
+      line-height: 1.4;
+      word-break: break-word;
+    }
+    .tr-hist-dst {
+      font-size: 17px;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.5;
+      word-break: break-word;
+    }
+    .tr-hist-dst ruby rt {
+      font-size: 10px;
+      font-weight: 600;
+      color: #64748b;
+    }
+    .tr-hist-ko {
+      font-size: 12px;
+      color: #64748b;
+      line-height: 1.4;
+    }
     .tr-mic-btn.listening {
       background: #ef4444;
       border-color: #fee2e2;
@@ -2040,6 +2170,16 @@
       <div class="tr-mic-wrap">
         <button id="btn-tr-mic" type="button" class="tr-mic-btn" title="음성으로 입력하기">🎤</button>
       </div>
+
+      <div class="tr-history-wrap">
+        <div class="tr-history-head">
+          <div class="tr-history-title">
+            <span>번역 기록</span>
+            <span id="tr-history-count" class="tr-history-count">0</span>
+          </div>
+        </div>
+        <div id="tr-history-list" class="tr-history-list"></div>
+      </div>
     </section>
 
     <!-- Wrong Answers Review Section -->
@@ -2359,6 +2499,8 @@
         trOutputKo: document.getElementById('tr-output-ko'),
         trStatus: document.getElementById('tr-status'),
         btnTrMic: document.getElementById('btn-tr-mic'),
+        trHistoryCount: document.getElementById('tr-history-count'),
+        trHistoryList: document.getElementById('tr-history-list'),
         btnSpeak: document.getElementById('btn-speak'),
         btnHint: document.getElementById('btn-hint'),
         kanaChar: document.getElementById('kana-char'),
@@ -4591,6 +4733,7 @@
       });
 
       const GEMINI_KEY_STORAGE = 'kana_kanji_gemini_key_v1';
+      const TR_HISTORY_STORAGE = 'kana_kanji_tr_history_v1';
       let trDirection = 'ko-ja'; // 'ko-ja' or 'ja-ko'
       let trLastPlain = '';
       let trRec = null;
@@ -4714,6 +4857,113 @@
         }
       }
 
+      function loadTrHistory() {
+        try {
+          const raw = JSON.parse(localStorage.getItem(TR_HISTORY_STORAGE) || '[]');
+          return Array.isArray(raw) ? raw : [];
+        } catch (e) {
+          return [];
+        }
+      }
+      function saveTrHistory(list) {
+        try {
+          localStorage.setItem(TR_HISTORY_STORAGE, JSON.stringify(list.slice(0, 50)));
+        } catch (e) {}
+      }
+      function addTrHistory(entry) {
+        if (!entry || !entry.src || !entry.translated) return;
+        const list = loadTrHistory().filter((item) => !(item.src === entry.src && item.dir === entry.dir && !!item.polite === !!entry.polite));
+        list.unshift(entry);
+        saveTrHistory(list);
+        renderTrHistory();
+      }
+      function deleteTrHistoryItem(id) {
+        const list = loadTrHistory().filter((item) => String(item.id) !== String(id));
+        saveTrHistory(list);
+        renderTrHistory();
+      }
+      function formatTrTime(ts) {
+        if (!ts) return '';
+        const d = new Date(ts);
+        const m = d.getMonth() + 1;
+        const day = d.getDate();
+        const hh = String(d.getHours()).padStart(2, '0');
+        const mm = String(d.getMinutes()).padStart(2, '0');
+        return `${m}/${day} ${hh}:${mm}`;
+      }
+      function renderTrHistory() {
+        const list = loadTrHistory();
+        if (el.trHistoryCount) el.trHistoryCount.textContent = String(list.length);
+        if (!el.trHistoryList) return;
+        el.trHistoryList.innerHTML = '';
+        if (!list.length) {
+          const empty = document.createElement('div');
+          empty.className = 'tr-hist-empty';
+          empty.textContent = '번역하면 여기에 기록이 자동으로 남습니다.';
+          el.trHistoryList.appendChild(empty);
+          return;
+        }
+        list.forEach((item) => {
+          const card = document.createElement('div');
+          card.className = 'tr-hist-item';
+          card.dataset.histId = item.id;
+
+          const top = document.createElement('div');
+          top.className = 'tr-hist-top';
+
+          const meta = document.createElement('div');
+          meta.className = 'tr-hist-meta';
+          const badge = document.createElement('span');
+          badge.className = 'tr-hist-badge';
+          badge.textContent = item.dir === 'ja-ko' ? '일→한' : '한→일';
+          const timeEl = document.createElement('span');
+          timeEl.textContent = formatTrTime(item.ts);
+          meta.appendChild(badge);
+          meta.appendChild(timeEl);
+
+          const actions = document.createElement('div');
+          actions.className = 'tr-hist-actions';
+          const spkBtn = document.createElement('button');
+          spkBtn.type = 'button';
+          spkBtn.className = 'tr-hist-btn';
+          spkBtn.dataset.histSpeak = item.id;
+          spkBtn.title = '발음 듣기';
+          spkBtn.textContent = '🔊';
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'tr-hist-btn del';
+          delBtn.dataset.histDel = item.id;
+          delBtn.title = '이 기록 삭제';
+          delBtn.textContent = '✕';
+          actions.appendChild(spkBtn);
+          actions.appendChild(delBtn);
+
+          top.appendChild(meta);
+          top.appendChild(actions);
+
+          const srcEl = document.createElement('div');
+          srcEl.className = 'tr-hist-src';
+          srcEl.textContent = item.src;
+
+          const dstEl = document.createElement('div');
+          dstEl.className = 'tr-hist-dst kana-font';
+          dstEl.appendChild(sanitizeRubyHtml(item.ruby_html || item.translated));
+
+          card.appendChild(top);
+          card.appendChild(srcEl);
+          card.appendChild(dstEl);
+
+          if (item.ko_pron) {
+            const koEl = document.createElement('div');
+            koEl.className = 'tr-hist-ko';
+            koEl.textContent = item.ko_pron;
+            card.appendChild(koEl);
+          }
+
+          el.trHistoryList.appendChild(card);
+        });
+      }
+
       function updateTrDirectionUI() {
         const isKoToJa = trDirection === 'ko-ja';
         el.trSrcLang.textContent = isKoToJa ? '한국어' : '일본어';
@@ -4765,6 +5015,16 @@
           el.trOutputMain.innerHTML = '';
           el.trOutputMain.appendChild(sanitizeRubyHtml(parsed.ruby_html || trLastPlain));
           el.trOutputKo.textContent = parsed.ko_pron || '';
+          addTrHistory({
+            id: Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            dir: trDirection,
+            polite: !!polite,
+            src: text,
+            translated: trLastPlain,
+            ruby_html: parsed.ruby_html || trLastPlain,
+            ko_pron: parsed.ko_pron || '',
+            ts: Date.now()
+          });
         } catch (err) {
           el.trStatus.textContent = '번역 실패: ' + (err.message || 'API 키와 네트워크를 확인해 주세요.');
         } finally {
@@ -4912,6 +5172,58 @@
         }
       });
 
+      el.trHistoryList.addEventListener('click', (e) => {
+        const delBtn = e.target.closest('[data-hist-del]');
+        if (delBtn) {
+          e.stopPropagation();
+          deleteTrHistoryItem(delBtn.dataset.histDel);
+          return;
+        }
+        const spkBtn = e.target.closest('[data-hist-speak]');
+        if (spkBtn) {
+          e.stopPropagation();
+          const item = loadTrHistory().find((x) => String(x.id) === String(spkBtn.dataset.histSpeak));
+          if (item) speakWithLang(item.dir === 'ko-ja' ? item.translated : item.src, 'ja-JP');
+          return;
+        }
+        const kanjiTarget = e.target.closest('.tr-kanji-link');
+        if (kanjiTarget) {
+          e.stopPropagation();
+          const kw = kanjiTarget.dataset.kanji || '';
+          const yomi = kanjiTarget.dataset.yomi || '';
+          const exact = KANJI_WORDS.find((k) => k.w === kw) || (typeof VOCAB_WORDS !== 'undefined' ? VOCAB_WORDS.find((v) => v.w === kw) : null);
+          if (exact) {
+            openKanjiDetail(exact);
+            return;
+          }
+          const ch = (kw.match(/[一-鿿]/) || [''])[0];
+          const extra = typeof EXTRA_KANJI_LOOKUP !== 'undefined' ? (EXTRA_KANJI_LOOKUP[kw] || EXTRA_KANJI_LOOKUP[ch]) : null;
+          const d = N5_KANJI_DETAILS[ch];
+          openKanjiDetail({
+            w: kw,
+            yomi: yomi || (extra ? extra.yomi : '') || (d ? (d.kun[0] || d.on[0] || '') : ''),
+            mean: (extra ? extra.mean : '') || (d ? d.hun : ''),
+            level: d ? '한자' : '번역 한자'
+          });
+          return;
+        }
+        const card = e.target.closest('[data-hist-id]');
+        if (!card) return;
+        const item = loadTrHistory().find((x) => String(x.id) === String(card.dataset.histId));
+        if (!item) return;
+        trDirection = item.dir || 'ko-ja';
+        el.trPoliteToggle.checked = !!item.polite;
+        updateTrDirectionUI();
+        el.trInput.value = item.src || '';
+        trLastPlain = item.translated || '';
+        el.trOutputMain.innerHTML = '';
+        el.trOutputMain.appendChild(sanitizeRubyHtml(item.ruby_html || trLastPlain));
+        el.trOutputKo.textContent = item.ko_pron || '';
+        el.trStatus.textContent = '';
+        el.translatorCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+
+      renderTrHistory();
       loadSettings();
       loadProgress();
       renderTabs();
