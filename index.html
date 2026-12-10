@@ -3903,7 +3903,10 @@
           </div>`;
         }
 
-        const relWords = findRelatedWords(ch, item ? item.w : ch);
+        let relWords = findRelatedWords(ch, item ? item.w : ch);
+        if (relWords.length === 0 && d && Array.isArray(d.aiWords) && d.aiWords.length) {
+          relWords = d.aiWords.map((w) => ({ w: w.w, yomi: w.yomi || '', mean: w.mean || '', level: 'AI' }));
+        }
         if (relWords.length) {
           const rows = relWords.map((rw) => `
             <div class="kdetail-word-item" data-speak="${rw.yomi || rw.w}">
@@ -3935,6 +3938,56 @@
         }
 
         return htmlOut;
+      }
+
+      const AI_KANJI_CACHE_KEY = 'kana_kanji_ai_cache_v1';
+      try {
+        const cachedAi = JSON.parse(localStorage.getItem(AI_KANJI_CACHE_KEY) || '{}');
+        if (cachedAi && typeof cachedAi === 'object') {
+          Object.keys(cachedAi).forEach((k) => {
+            if (!N5_KANJI_DETAILS[k]) N5_KANJI_DETAILS[k] = cachedAi[k];
+          });
+        }
+      } catch (e) {}
+
+      async function fetchAiKanjiDetail(ch, item, focusChar) {
+        const apiKey = getGeminiKey().trim();
+        if (!apiKey || !ch || N5_KANJI_DETAILS[ch]) return;
+        const prompt = `Japanese kanji "${ch}" (context word: "${item ? item.w : ch}"). Return ONLY valid JSON for a Korean learner: {"hun":"Korean hun-eum e.g. 사내 남","on":["hiragana onyomi"],"kun":["hiragana kunyomi"],"parts":[["radical_or_part","Korean meaning"]],"story":"1-sentence Korean mnemonic story using parts","sim":[["similar_kanji","Korean hun-eum"]],"words":[{"w":"Japanese word","yomi":"hiragana","mean":"Korean meaning"}]}`;
+        try {
+          const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }],
+              generationConfig: { responseMimeType: 'application/json', temperature: 0.2 }
+            })
+          });
+          if (!resp.ok) return;
+          const data = await resp.json();
+          const rawText = data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
+          if (!rawText) return;
+          const parsed = JSON.parse(rawText);
+          if (!parsed || !parsed.hun) return;
+          const entry = {
+            hun: String(parsed.hun),
+            on: Array.isArray(parsed.on) ? parsed.on : [],
+            kun: Array.isArray(parsed.kun) ? parsed.kun : [],
+            parts: Array.isArray(parsed.parts) ? parsed.parts.slice(0, 4) : [],
+            story: parsed.story ? String(parsed.story) : '',
+            sim: Array.isArray(parsed.sim) ? parsed.sim.slice(0, 3) : [],
+            aiWords: Array.isArray(parsed.words) ? parsed.words.slice(0, 5) : []
+          };
+          N5_KANJI_DETAILS[ch] = entry;
+          try {
+            const cache = JSON.parse(localStorage.getItem(AI_KANJI_CACHE_KEY) || '{}');
+            cache[ch] = entry;
+            localStorage.setItem(AI_KANJI_CACHE_KEY, JSON.stringify(cache));
+          } catch (e) {}
+          if (!el.kanjiDetailModal.classList.contains('hidden') && currentDetailWord === item) {
+            openKanjiDetail(item, focusChar);
+          }
+        } catch (e) {}
       }
 
       function openKanjiDetail(item, focusChar) {
@@ -3999,6 +4052,11 @@
           }
         }
 
+        const missingChar = targetChar ? (!N5_KANJI_DETAILS[targetChar] ? targetChar : null) : kanjiChars.find((c) => !N5_KANJI_DETAILS[c]);
+        if (missingChar && getGeminiKey().trim()) {
+          htmlOut = `<div style="background:#eef2ff; border:1px solid #c7d2fe; color:#4338ca; border-radius:12px; padding:10px 14px; font-size:13px; font-weight:700; text-align:center;">✨ AI로 '${missingChar}' 상세 정보 불러오는 중...</div>` + htmlOut;
+          fetchAiKanjiDetail(missingChar, item, focusChar);
+        }
         el.kdetailBody.innerHTML = htmlOut;
         el.kanjiDetailModal.classList.remove('hidden');
         el.kdetailBody.scrollTop = 0;
