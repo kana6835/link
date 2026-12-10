@@ -108,7 +108,7 @@
     /* Tabs */
     .tabs {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 6px;
       padding: 6px;
       background: rgba(226, 232, 240, 0.75);
@@ -1283,6 +1283,280 @@
       cursor: pointer;
     }
 
+    /* Translator Card (App-matched Clean White & Indigo Theme) */
+    .translator-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 24px;
+      padding: 18px 18px 22px;
+      color: #0f172a;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .tr-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .tr-lang-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .tr-lang-label {
+      min-width: 48px;
+      text-align: center;
+    }
+    .tr-swap-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #eef2ff;
+      border: 1px solid #c7d2fe;
+      color: #4338ca;
+      font-size: 15px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .tr-swap-btn:active { transform: scale(0.94); }
+    .tr-key-btn {
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      color: #334155;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+    .tr-key-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #f59e0b;
+    }
+    .tr-key-dot.ready { background: #10b981; }
+    .tr-key-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 12px;
+      color: #475569;
+    }
+    .tr-key-row {
+      display: flex;
+      gap: 6px;
+    }
+    .tr-key-input {
+      flex: 1;
+      min-width: 0;
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 13px;
+      box-sizing: border-box;
+    }
+    .tr-key-save {
+      flex-shrink: 0;
+      white-space: nowrap;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: #4f46e5;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .tr-key-del {
+      flex-shrink: 0;
+      white-space: nowrap;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: #e2e8f0;
+      color: #475569;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .tr-action-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .tr-icon-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .tr-pill-btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      color: #334155;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .tr-pill-btn:active { transform: scale(0.95); }
+    .tr-textarea {
+      width: 100%;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 12px 14px;
+      outline: none;
+      color: #0f172a;
+      font-size: 18px;
+      font-weight: 600;
+      line-height: 1.45;
+      resize: none;
+      font-family: inherit;
+    }
+    .tr-textarea:focus {
+      border-color: #6366f1;
+      background: #ffffff;
+    }
+    .tr-textarea::placeholder {
+      color: #94a3b8;
+    }
+    .tr-go-row {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .tr-go-btn {
+      padding: 9px 20px;
+      border-radius: 999px;
+      background: #4f46e5;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.25);
+    }
+    .tr-go-btn:disabled { opacity: 0.65; cursor: default; }
+    .tr-divider {
+      height: 1px;
+      background: #e2e8f0;
+    }
+    .tr-polite-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #334155;
+      cursor: pointer;
+      user-select: none;
+    }
+    .tr-switch {
+      width: 40px;
+      height: 22px;
+      border-radius: 999px;
+      background: #cbd5e1;
+      position: relative;
+      transition: background 0.15s ease;
+    }
+    .tr-switch::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.15);
+      transition: transform 0.15s ease;
+    }
+    .tr-polite-input:checked + .tr-switch {
+      background: #4f46e5;
+    }
+    .tr-polite-input:checked + .tr-switch::after {
+      transform: translateX(18px);
+    }
+    .tr-output-main {
+      font-size: 26px;
+      font-weight: 700;
+      line-height: 1.75;
+      min-height: 48px;
+      color: #0f172a;
+      word-break: break-word;
+    }
+    .tr-output-main ruby rt {
+      font-size: 12px;
+      font-weight: 700;
+      color: #4338ca;
+    }
+    .tr-output-ko {
+      font-size: 14px;
+      font-weight: 500;
+      color: #475569;
+      min-height: 20px;
+      margin-top: 4px;
+    }
+    .tr-status {
+      font-size: 12px;
+      color: #dc2626;
+      min-height: 16px;
+      margin-top: 4px;
+    }
+    .tr-mic-wrap {
+      display: flex;
+      justify-content: center;
+      padding-top: 4px;
+    }
+    .tr-mic-btn {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: #4f46e5;
+      border: 3px solid #e0e7ff;
+      color: #ffffff;
+      font-size: 24px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(79, 70, 229, 0.28);
+      transition: transform 0.12s ease;
+    }
+    .tr-mic-btn:active { transform: scale(0.94); }
+    .tr-mic-btn.listening {
+      background: #ef4444;
+      border-color: #fee2e2;
+      animation: pulse 1.2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.5); }
+      50% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+    }
+
     .modal-overlay {
       position: fixed;
       inset: 0;
@@ -1471,15 +1745,9 @@
     </header>
 
     <!-- Mode Tabs (히라가나 / 가타카나 / 혼합 / 한자) -->
-    <nav aria-label="문자 종류 선택" class="tabs">
-      <button type="button" data-tab="hiragana" class="tab-btn active">
-        히라가나 <span class="kana-font tab-kana">あ</span>
-      </button>
-      <button type="button" data-tab="katakana" class="tab-btn">
-        가타카나 <span class="kana-font tab-kana">ア</span>
-      </button>
-      <button type="button" data-tab="mixed" class="tab-btn">
-        전체 혼합 <span class="kana-font tab-kana">あア</span>
+    <nav aria-label="학습 메뉴 선택" class="tabs">
+      <button type="button" data-tab="kana" class="tab-btn active">
+        가나 <span class="kana-font tab-kana">あア</span>
       </button>
       <button type="button" data-tab="kanji" class="tab-btn">
         한자 <span class="kana-font tab-kana">漢</span>
@@ -1487,13 +1755,23 @@
       <button type="button" data-tab="vocab" class="tab-btn">
         어휘 <span class="kana-font tab-kana">語</span>
       </button>
+      <button type="button" data-tab="translate" class="tab-btn">
+        번역 <span class="kana-font tab-kana">訳</span>
+      </button>
     </nav>
 
     <!-- Options & Stats Bar -->
     <div class="options-bar">
-      <div class="seg-bar" id="kana-scope-group">
-        <button type="button" data-scope="basic" class="scope-btn active">기본 46자 (청음)</button>
-        <button type="button" data-scope="all" class="scope-btn">+ 탁음·반탁음</button>
+      <div class="scope-group" id="kana-scope-group" style="flex-direction:column; align-items:flex-start; width:100%; gap:8px;">
+        <div class="seg-bar" id="kana-script-switch" role="tablist" aria-label="가나 문자 선택">
+          <button type="button" data-kscript="hiragana" class="kana-script-btn scope-btn active">히라가나</button>
+          <button type="button" data-kscript="katakana" class="kana-script-btn scope-btn">가타카나</button>
+          <button type="button" data-kscript="mixed" class="kana-script-btn scope-btn">전체 혼합</button>
+        </div>
+        <div class="seg-bar">
+          <button type="button" data-scope="basic" class="scope-btn active">기본 46자 (청음)</button>
+          <button type="button" data-scope="all" class="scope-btn">+ 탁음·반탁음</button>
+        </div>
       </div>
       <div class="scope-group hidden" id="kanji-scope-group" style="flex-direction:column; align-items:flex-start; width:100%; gap:8px;">
         <div class="seg-bar">
@@ -1690,6 +1968,70 @@
       </div>
     </main>
 
+    <!-- Papago-style Translator Card -->
+    <section id="translator-card" class="translator-card hidden" aria-label="한일 번역기">
+      <div class="tr-topbar">
+        <div class="tr-lang-group">
+          <span id="tr-src-lang" class="tr-lang-label">한국어</span>
+          <button id="btn-tr-swap" type="button" class="tr-swap-btn" title="언어 바꾸기">⇄</button>
+          <span id="tr-dst-lang" class="tr-lang-label">일본어</span>
+        </div>
+        <button id="btn-tr-key" type="button" class="tr-key-btn" title="API 키 설정">
+          <span id="tr-key-dot" class="tr-key-dot"></span>
+          <span id="tr-key-label">API 키</span>
+        </button>
+      </div>
+
+      <div id="tr-key-box" class="tr-key-box hidden">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <span>Gemini API 키 (내 폰 브라우저에만 저장됨)</span>
+          <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" style="color:#4338ca; font-weight:700; text-decoration:underline;">무료 키 발급 →</a>
+        </div>
+        <div class="tr-key-row">
+          <input id="tr-api-key-input" type="password" class="tr-key-input" placeholder="AIza... 키 붙여넣기" autocomplete="off" />
+          <button id="btn-tr-key-save" type="button" class="tr-key-save">저장</button>
+          <button id="btn-tr-key-del" type="button" class="tr-key-del">삭제</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="tr-action-row" style="margin-bottom:8px;">
+          <div class="tr-icon-group">
+            <button id="btn-tr-speak-src" type="button" class="tr-pill-btn" title="원문 듣기">🔊</button>
+            <button id="btn-tr-copy-src" type="button" class="tr-pill-btn" title="원문 복사">📋</button>
+          </div>
+          <button id="btn-tr-clear" type="button" class="tr-pill-btn" title="지우기">✕</button>
+        </div>
+        <textarea id="tr-input" class="tr-textarea" rows="2" placeholder="오늘 점심에 뭐 먹지"></textarea>
+        <div class="tr-go-row">
+          <button id="btn-tr-go" type="button" class="tr-go-btn">번역하기</button>
+        </div>
+      </div>
+
+      <div class="tr-divider"></div>
+
+      <div>
+        <div class="tr-action-row" style="margin-bottom:10px;">
+          <div class="tr-icon-group">
+            <button id="btn-tr-speak-out" type="button" class="tr-pill-btn" title="번역문 듣기">🔊</button>
+            <button id="btn-tr-copy-out" type="button" class="tr-pill-btn" title="번역문 복사">📋</button>
+          </div>
+          <label id="tr-polite-label" class="tr-polite-wrap">
+            <span>높임말</span>
+            <input id="tr-polite-toggle" type="checkbox" class="tr-polite-input hidden" checked />
+            <span class="tr-switch"></span>
+          </label>
+        </div>
+        <div id="tr-output-main" class="tr-output-main kana-font"></div>
+        <div id="tr-output-ko" class="tr-output-ko"></div>
+        <div id="tr-status" class="tr-status"></div>
+      </div>
+
+      <div class="tr-mic-wrap">
+        <button id="btn-tr-mic" type="button" class="tr-mic-btn" title="음성으로 입력하기">🎤</button>
+      </div>
+    </section>
+
     <!-- Wrong Answers Review Section -->
     <section id="mistakes-section" class="mistakes-section hidden">
       <div class="mistakes-header">
@@ -1867,7 +2209,8 @@
       const KANA_EXS = {"あ": [["あさ ごはんを たべます。", "아침밥을 먹습니다."], ["あめが ふっています。", "비가 내리고 있습니다."]], "い": [["いぬが こうえんに います。", "강아지가 공원에 있습니다."], ["いま なんじですか。", "지금 몇 시인가요?"]], "う": [["うみが とても きれいです。", "바다가 매우 깨끗합니다."], ["うたを うたいます。", "노래를 부릅니다."]], "え": [["えきまで あるいて いきます。", "역까지 걸어서 갑니다."], ["えんぴつで かきます。", "연필로 씁니다."]], "お": [["おちゃを のみましょう。", "차를 마십시다."], ["おんがくを ききます。", "음악을 듣습니다."]], "か": [["かさを もって いきます。", "우산을 챙겨 갑니다."], ["かぞくと りょこうします。", "가족과 여행합니다."]], "き": [["きょうは いい てんきです。", "오늘은 좋은 날씨입니다."], ["きっぷを かいました。", "표를 샀습니다."]], "く": [["くつを ぬいで はいります。", "신발을 벗고 들어갑니다."], ["くるまで かいしゃへ いきます。", "차로 회사에 갑니다."]], "け": [["けさ コーヒーを のみました。", "오늘 아침 커피를 마셨습니다."], ["けいたいを わすれました。", "휴대폰을 잊고 왔습니다."]], "こ": [["こどもが わらっています。", "아이가 웃고 있습니다."], ["ここに なまえを かきます。", "여기에 이름을 씁니다."]], "さ": [["さかなを やいて たべます。", "생선을 구워 먹습니다."], ["さくらが きれいに さきました。", "벚꽃이 예쁘게 피었습니다."]], "し": [["しごとが とても いそがしいです。", "일이 매우 바쁩니다."], ["しんぶんを よみます。", "신문을 읽습니다."]], "す": [["すしが だいすきです。", "스시를 정말 좋아합니다."], ["すこし やすみましょう。", "조금 쉽시다."]], "せ": [["せんせいに しつもんします。", "선생님께 질문합니다."], ["せかいを りょこうしたいです。", "세계를 여행하고 싶습니다."]], "そ": [["そらが あおいです。", "하늘이 파랗습니다."], ["そとは すこし さむいです。", "밖은 조금 춥습니다."]], "た": [["たまごを ふたつ かいます。", "달걀을 두 개 삽니다."], ["たのしい いちにちでした。", "즐거운 하루였습니다."]], "ち": [["ちずを みて さがします。", "지도를 보고 찾습니다."], ["ちかてつで いきます。", "지하철로 갑니다."]], "つ": [["つくえの うえに ほんが あります。", "책상 위에 책이 있습니다."], ["つきが きれいに みえます。", "달이 예쁘게 보입니다."]], "て": [["てがみを かいて おくります。", "편지를 써서 보냅니다."], ["てを あらってください。", "손을 씻으세요."]], "と": [["ともだちと あそびます。", "친구와 놉니다."], ["とけいを みて びっくりしました。", "시계를 보고 깜짝 놀랐습니다."]], "な": [["なつやすみが たのしみです。", "여름방학이 기대됩니다."], ["なまえを おしえてください。", "이름을 알려 주세요."]], "に": [["にほんごを べんきょうしています。", "일본어를 공부하고 있습니다."], ["にくより さかなが すきです。", "고기보다 생선을 좋아합니다."]], "ぬ": [["ぬのの かばんを つくります。", "천 가방을 만듭니다."], ["いぬが にわで ねています。", "강아지가 정원에서 자고 있습니다."]], "ね": [["ねこが そふぁで ねています。", "고양이가 소파에서 자고 있습니다."], ["ねだんを きいてみます。", "가격을 물어봅니다."]], "の": [["のどが かわいたので みずを のみます。", "목이 말라서 물을 마십니다."], ["のりに のって いきます。", "전철을 타고 갑니다."]], "は": [["はなを 部屋に かざります。", "꽃을 방에 장식합니다."], ["はるに なると あたたかいです。", "봄이 되면 따뜻합니다."]], "ひ": [["ひこうきで にほんへ いきます。", "비행기로 일본에 갑니다."], ["ひるごはんを たべましたか。", "점심밥을 먹었나요?"]], "ふ": [["ふゆは さむいので こーとを きます。", "겨울은 추워서 코트를 입습니다."], ["ふねに のって しまへ いきます。", "배를 타고 섬에 갑니다."]], "へ": [["へやを きれいに そうじしました。", "방을 깨끗이 청소했습니다."], ["へいわな まちに すんでいます。", "평화로운 마을에 살고 있습니다."]], "ほ": [["ほんを としょかんで かります。", "책을 도서관에서 빌립니다."], ["ほしが たくさん みえます。", "별이 많이 보입니다."]], "ま": [["まいにち れんしゅうします。", "매일 연습합니다."], ["まどを あけて かぜを いれます。", "창문을 열어 바람을 들입니다."]], "み": [["みずを いっぱい のみました。", "물을 한 잔 마셨습니다."], ["みちを まっすぐ いきます。", "길을 곧장 갑니다."]], "む": [["むしあつい ひが つづきます。", "무더운 날이 계속됩니다."], ["むりしないで やすんでください。", "무리하지 말고 쉬세요."]], "め": [["めがねを かけて よみます。", "안경을 쓰고 읽습니다."], ["めに やさしい いろです。", "눈에 편한 색입니다."]], "も": [["もんだいを いっしょに ときます。", "문제를 함께 풉니다."], ["もちものを かくにんします。", "소지품을 확인합니다."]], "や": [["やさいを たくさん たべます。", "채소를 많이 먹습니다."], ["やまに のぼって けしきを みます。", "산에 올라 경치를 봅니다."]], "ゆ": [["ゆきが ふってきました。", "눈이 내리기 시작했습니다."], ["ゆっくり はなしてください。", "천천히 말해 주세요."]], "よ": [["よるは はやく ねます。", "밤에는 일찍 잡니다."], ["よていを カレンダーに かきます。", "일정을 달력에 적습니다."]], "ら": [["らいねん にほんへ りゅうがくします。", "내년에 일본으로 유학 갑니다."], ["らくに すわれる いすです。", "편하게 앉을 수 있는 의자입니다."]], "り": [["りんごを ひとつ たべました。", "사과를 하나 먹었습니다."], ["りょこうの じゅんびを します。", "여행 준비를 합니다."]], "る": [["るすばんを おねがいします。", "집 보기를 부탁합니다."], ["ひるに でかけます。", "낮에 외출합니다."]], "れ": [["れいぞうこに ぎゅうにゅうが あります。", "냉장고에 우유가 있습니다."], ["れきしの ほんを よみます。", "역사책을 읽습니다."]], "ろ": [["ろうそくに ひを つけます。", "양초에 불을 붙입니다."], ["ろじの さきに みせが あります。", "골목 끝에 가게가 있습니다."]], "わ": [["わたしは かんこくから きました。", "저는 한국에서 왔습니다."], ["わすれものに きをつけます。", "분실물에 조심합니다."]], "を": [["ほんを よみます。", "책을 읽습니다."], ["みずを のみます。", "물을 마십니다."]], "ん": [["にほんごが だんだん わかります。", "일본어를 점점 알아듣습니다."], ["さんぽを しながら はなします。", "산책을 하며 이야기합니다."]], "が": [["がっこうへ いきます。", "학교에 갑니다."], ["がいこくの ともだちが います。", "외국 친구가 있습니다."]], "ぎ": [["ぎんこうで おかねを おろします。", "은행에서 돈을 찾습니다."], ["ぎゅうにゅうを かいました。", "우유를 샀습니다."]], "ぐ": [["ぐあいが わるくて やすみます。", "몸 상태가 안 좋아서 쉽니다."], ["ぐうぜん えきで あいました。", "우연히 역에서 만났습니다."]], "げ": [["げんきで すごしています。", "건강하게 지내고 있습니다."], ["げつようびに あいましょう。", "월요일에 만납시다."]], "ご": [["ごごから かいぎが あります。", "오후부터 회의가 있습니다."], ["ごはんを おいしく たべました。", "밥을 맛있게 먹었습니다."]], "ざ": [["ざっしを よみながら まちます。", "잡지를 읽으며 기다립니다."], ["ざんねんですが いけません。", "아쉽지만 갈 수 없습니다."]], "じ": [["じかんを まもりましょう。", "시간을 지킵시다."], ["じてんしゃで えきへ いきます。", "자전거로 역에 갑니다."]], "ず": [["ずっと べんきょうしています。", "계속 공부하고 있습니다."], ["みずが つめたいです。", "물이 차갑습니다."]], "ぜ": [["ぜんぶで ごひゃくえんです。", "전부해서 500엔입니다."], ["ぜひ あそびに きてください。", "꼭 놀러 오세요."]], "ぞ": [["ぞうが こうえんに います。", "코끼리가 공원에 있습니다."], ["かぞくで しょくじを します。", "가족끼리 식사를 합니다."]], "だ": [["だいがくで べんきょうしています。", "대학에서 공부하고 있습니다."], ["だいじょうぶですよ。", "괜찮아요."]], "ぢ": [["はなぢが でました。", "코피가 났습니다."], ["ちぢみを つくりました。", "부침개를 만들었습니다."]], "づ": [["つづきを よみましょう。", "다음 내용을 읽읍시다."], ["てづくりのおべんとうです。", "수제 도시락입니다."]], "で": [["でんしゃに のって いきます。", "전철을 타고 갑니다."], ["でんわを かけました。", "전화를 걸었습니다."]], "ど": [["どようびに えいがを みます。", "토요일에 영화를 봅니다."], ["どあを しめてください。", "문을 닫아 주세요."]], "ば": [["ばすに のって いきます。", "버스를 타고 갑니다."], ["ばんごはんを つくります。", "저녁밥을 만듭니다."]], "び": [["びょういんへ いきました。", "병원에 갔습니다."], ["びじゅつかんで えを みました。", "미술관에서 그림을 보았습니다."]], "ぶ": [["ぶたにくを やきます。", "돼지고기를 굽습니다."], ["ぶんかを まなびます。", "문화를 배웁니다."]], "べ": [["べんきょうが たのしいです。", "공부가 즐겁습니다."], ["べんりな あぷりですね。", "편리한 앱이네요."]], "ぼ": [["ぼうしを かぶって でかけます。", "모자를 쓰고 외출합니다."], ["ぼくの ほんは これです。", "내 책은 이것입니다."]], "ぱ": [["ぱんを あさごはんに たべます。", "빵을 아침밥으로 먹습니다."], ["さんぱつに いきました。", "이발하러 갔습니다."]], "ぴ": [["ぴかぴかに みがきました。", "반짝반짝하게 닦았습니다."], ["ぴあのを ひきます。", "피아노를 칩니다."]], "ぷ": [["ぷれぜんとを わたしました。", "선물을 건넸습니다."], ["ぷーるで およぎます。", "수영장에서 수영합니다."]], "ぺ": [["ぺんを かしてください。", "펜을 빌려주세요."], ["ぺーじを めくります。", "페이지를 넘깁니다."]], "ぽ": [["ぽけっとに かぎが あります。", "주머니에 열쇠가 있습니다."], ["さんぽを します。", "산책을 합니다."]], "ア": [["アイスを たべます。", "아이스크림을 먹습니다."], ["アプリを つかいます。", "앱을 사용합니다."]], "イ": [["イタリアへ いきたいです。", "이탈리아에 가고 싶습니다."], ["イベントに さんかします。", "이벤트에 참가합니다."]], "ウ": [["ウイスキーを のみます。", "위스키를 마십니다."], ["ウールは あたたかいです。", "울 소재는 따뜻합니다."]], "エ": [["エレベーターに のります。", "엘리베이터를 탑니다."], ["エアコンを つけます。", "에어컨을 켭니다."]], "オ": [["オレンジを かいました。", "오렌지를 샀습니다."], ["オンラインで はなします。", "온라인으로 이야기합니다."]], "カ": [["カフェで コーヒーを のみます。", "카페에서 커피를 마십니다."], ["カメラで しゃしんを とります。", "카메라로 사진을 찍습니다."]], "キ": [["キッチンで りょうりします。", "주방에서 요리합니다."], ["キャンプに いきました。", "캠핑에 갔습니다."]], "ク": [["クラスのみんなと あそびます。", "반 친구들과 놉니다."], ["クリスマスが たのしみです。", "크리스마스가 기대됩니다."]], "ケ": [["ケーキを つくりました。", "케이크를 만들었습니다."], ["ケースを かいました。", "케이스를 샀습니다."]], "コ": [["コーヒーを いっぱい ください。", "커피 한 잔 주세요."], ["コンビニで パンを かいます。", "편의점에서 빵을 삽니다."]], "サ": [["サラダを たべます。", "샐러드를 먹습니다."], ["サッカーの しあいを みます。", "축구 경기를 봅니다."]], "シ": [["シャツを きました。", "셔츠를 입었습니다."], ["シンプルで いいですね。", "심플해서 좋네요."]], "ス": [["スマホで しゃしんを とります。", "스마트폰으로 사진을 찍습니다."], ["スープが あたたかいです。", "수프가 따뜻합니다."]], "セ": [["セーターを きて でかけます。", "스웨터를 입고 외출합니다."], ["セットを ちゅうもんしました。", "세트를 주문했습니다."]], "ソ": [["ソファに すわって やすみます。", "소파에 앉아 쉽니다."], ["ソフトクリームが おいしいです。", "소프트아이스크림이 맛있습니다."]], "タ": [["タクシーに のって いきます。", "택시를 타고 갑니다."], ["タオルで てを ふきます。", "수건으로 손을 닦습니다."]], "チ": [["チーズが たっぷり はいっています。", "치즈가 듬뿍 들어 있습니다."], ["チケットを よやくしました。", "티켓을 예약했습니다."]], "ツ": [["ツアーに もうしこみました。", "투어에 신청했습니다."], ["ツイッターを みます。", "트위터를 봅니다."]], "テ": [["テレビで ニュースを みます。", "TV로 뉴스를 봅니다."], ["テーブルの うえに おきます。", "테이블 위에 놓습니다."]], "ト": [["トマトを きります。", "토마토를 자릅니다."], ["トイレは あちらです。", "화장실은 저쪽입니다."]], "ナ": [["ナイフと フォークを つかいます。", "나이프와 포크를 사용합니다."], ["ナンバーを かくにんします。", "번호를 확인합니다."]], "ニ": [["ニュースを ききました。", "뉴스를 들었습니다."], ["ニットが にあいますね。", "니트가 잘 어울리네요."]], "ヌ": [["ヌードルを たべます。", "누들을 먹습니다."], ["カヌーに のりました。", "카누를 탔습니다."]], "ネ": [["ネットで ものを かいます。", "인터넷으로 물건을 삽니다."], ["ネクタイを しめます。", "넥타이를 맵니다."]], "ノ": [["ノートに かんじを かきます。", "노트에 한자를 씁니다."], ["ピアノを ひきます。", "피아노를 칩니다."]], "ハ": [["ハンカチを もっています。", "손수건을 가지고 있습니다."], ["ハンバーガーを たべます。", "햄버거를 먹습니다."]], "ヒ": [["ヒントを みてください。", "힌트를 보세요."], ["ヒーターを つけました。", "히터를 켰습니다."]], "フ": [["フルーツが おいしいです。", "과일이 맛있습니다."], ["フロントで ききます。", "프런트에서 물어봅니다."]], "ヘ": [["ヘルメットを かぶります。", "헬멧을 씁니다."], ["ヘリコプターが とんでいます。", "헬리콥터가 날고 있습니다."]], "ホ": [["ホテルを よやくしました。", "호텔을 예약했습니다."], ["ホームページを みます。", "홈페이지를 봅니다."]], "マ": [["マスクを つけます。", "마스크를 씁니다."], ["マップで みちを しらべます。", "지도로 길을 찾습니다."]], "ミ": [["ミルクを いれます。", "우유를 넣습니다."], ["ミスを なおします。", "실수를 고칩니다."]], "ム": [["ムードが いい みせですね。", "분위기가 좋은 가게네요."], ["チームで きょうりょくします。", "팀으로 협력합니다."]], "メ": [["メールを おくりました。", "메일을 보냈습니다."], ["メモを とってください。", "메모를 하세요."]], "モ": [["モニターを みます。", "모니터를 봅니다."], ["モデルが すてきです。", "모델이 멋집니다."]], "ヤ": [["タイヤを こうかんしました。", "타이어를 교환했습니다."], ["イヤリングを かいました。", "귀걸이를 샀습니다."]], "ユ": [["ユニークな アイデアですね。", "독특한 아이디어네요."], ["ユニフォームを きます。", "유니폼을 입습니다."]], "ヨ": [["ヨーグルトを たべます。", "요구르트를 먹습니다."], ["ヨットに のりました。", "요트를 탔습니다."]], "ラ": [["ラーメンを たべに いきます。", "라멘을 먹으러 갑니다."], ["ラジオを ききます。", "라디오를 듣습니다."]], "リ": [["リサイクルを します。", "재활용을 합니다."], ["リストを つくります。", "리스트를 만듭니다."]], "ル": [["ルールを まもりましょう。", "규칙을 지킵시다."], ["ルームメイトと はなします。", "룸메이트와 이야기합니다."]], "レ": [["レストランで しょくじします。", "레스토랑에서 식사합니다."], ["レモンを しぼります。", "레몬을 짭니다."]], "ロ": [["ロボットが うごきます。", "로봇이 움직입니다."], ["ロックを かけます。", "잠금을 겁니다."]], "ワ": [["ワインを のみました。", "와인을 마셨습니다."], ["ワイシャツを きます。", "와이셔츠를 입습니다."]], "ヲ": [["カメラヲ かいました。", "카메라를 샀습니다."], ["メモヲ とります。", "메모를 합니다."]], "ン": [["パンを やきました。", "빵을 구웠습니다."], ["ペンで かきます。", "펜으로 씁니다."]], "ガ": [["ガラスの コップです。", "유리 컵입니다."], ["ガイドさんが せつめいします。", "가이드분이 설명합니다."]], "ギ": [["ギターを ひきます。", "기타를 칩니다."], ["ギフトを おくります。", "선물을 보냅니다."]], "グ": [["グラスに みずを いれます。", "유리잔에 물을 넣습니다."], ["グループで はなします。", "그룹으로 이야기합니다."]], "ゲ": [["ゲームを して あそびます。", "게임을 하며 놉니다."], ["ゲストが きました。", "손님이 왔습니다."]], "ゴ": [["ゴルフを します。", "골프를 칩니다."], ["ゴールに むかいます。", "골을 향해 갑니다."]], "ザ": [["デザインを かんがえます。", "디자인을 생각합니다."], ["ピザを ちゅうもんします。", "피자를 주문합니다."]], "ジ": [["ジュースを のみます。", "주스를 마십니다."], ["ジーンズを はきます。", "청바지를 입습니다."]], "ズ": [["ズボンを はきます。", "바지를 입습니다."], ["サイズを えらびます。", "사이즈를 고릅니다."]], "ゼ": [["ゼロから はじめます。", "제로에서 시작합니다."], ["ゼリーを たべます。", "젤리를 먹습니다."]], "ゾ": [["リゾートに いきたいです。", "리조트에 가고 싶습니다."], ["ゾーンを わけます。", "구역을 나눕니다."]], "ダ": [["ダンスを おどります。", "춤을 춥니다."], ["ダイエットを はじめました。", "다이어트를 시작했습니다."]], "ヂ": [["ハナヂが でました。", "코피가 났습니다."], ["チヂミが おいしいです。", "부침개가 맛있습니다."]], "ヅ": [["テヅクリの ケーキです。", "수제 케이크입니다."], ["ツヅキを よみます。", "다음 내용을 읽습니다."]], "デ": [["デザートを たべます。", "디저트를 먹습니다."], ["デパートで かいものします。", "백화점에서 쇼핑합니다."]], "ド": [["ドアを あけてください。", "문을 열어 주세요."], ["ドラマを みます。", "드라마를 봅니다."]], "バ": [["バスに のります。", "버스를 탑니다."], ["バッグを かいました。", "가방을 샀습니다."]], "ビ": [["ビールを のみます。", "맥주를 마십니다."], ["ビデオを みます。", "비디오를 봅니다."]], "ブ": [["ブログを かきます。", "블로그를 씁니다."], ["ブラシで みがきます。", "브러시로 닦습니다."]], "ベ": [["ベッドで ねます。", "침대에서 잡니다."], ["ベランダに でます。", "베란다로 나갑니다."]], "ボ": [["ボールを なげます。", "공을 던집니다."], ["ボタンを おします。", "버튼을 누릅니다."]], "パ": [["パソコンを つかいます。", "컴퓨터를 사용합니다."], ["パンを かいました。", "빵을 샀습니다."]], "ピ": [["ピザを たべます。", "피자를 먹습니다."], ["ピンクが すきです。", "분홍색을 좋아합니다."]], "プ": [["プールで およぎます。", "수영장에서 수영합니다."], ["プレゼントを もらいました。", "선물을 받았습니다."]], "ペ": [["ペンを もっています。", "펜을 가지고 있습니다."], ["ペットを かっています。", "반려동물을 키우고 있습니다."]], "ポ": [["ポケットに いれます。", "주머니에 넣습니다."], ["ポストに いれます。", "우체통에 넣습니다."]]};
 
       const state = {
-        tab: 'hiragana',
+        tab: 'kana',
+        kanaScriptMode: 'hiragana',
         scope: 'basic',
         kanjiScope: 'N5',
         vocabLevel: '기초',
@@ -1910,7 +2253,8 @@
         tabBtns: document.querySelectorAll('.tab-btn'),
         kanaScopeGroup: document.getElementById('kana-scope-group'),
         kanjiScopeGroup: document.getElementById('kanji-scope-group'),
-        scopeBtns: document.querySelectorAll('#kana-scope-group .scope-btn'),
+        scopeBtns: document.querySelectorAll('#kana-scope-group [data-scope]'),
+        kanaScriptBtns: document.querySelectorAll('#kana-script-switch .kana-script-btn'),
         kanjiScopeBtns: document.querySelectorAll('#kanji-scope-group .kanji-scope-btn'),
         vocabScopeGroup: document.getElementById('vocab-scope-group'),
         vocabLevelBtns: document.querySelectorAll('.vocab-level-btn'),
@@ -1981,6 +2325,30 @@
         btnKdetailBack: document.getElementById('btn-kdetail-back'),
         kdetailBody: document.getElementById('kdetail-body'),
         kdetailFooter: document.getElementById('kdetail-footer'),
+        optionsBar: document.querySelector('.options-bar'),
+        translatorCard: document.getElementById('translator-card'),
+        trSrcLang: document.getElementById('tr-src-lang'),
+        trDstLang: document.getElementById('tr-dst-lang'),
+        btnTrSwap: document.getElementById('btn-tr-swap'),
+        btnTrKey: document.getElementById('btn-tr-key'),
+        trKeyDot: document.getElementById('tr-key-dot'),
+        trKeyBox: document.getElementById('tr-key-box'),
+        trApiKeyInput: document.getElementById('tr-api-key-input'),
+        btnTrKeySave: document.getElementById('btn-tr-key-save'),
+        btnTrKeyDel: document.getElementById('btn-tr-key-del'),
+        btnTrSpeakSrc: document.getElementById('btn-tr-speak-src'),
+        btnTrCopySrc: document.getElementById('btn-tr-copy-src'),
+        btnTrClear: document.getElementById('btn-tr-clear'),
+        trInput: document.getElementById('tr-input'),
+        btnTrGo: document.getElementById('btn-tr-go'),
+        btnTrSpeakOut: document.getElementById('btn-tr-speak-out'),
+        btnTrCopyOut: document.getElementById('btn-tr-copy-out'),
+        trPoliteLabel: document.getElementById('tr-polite-label'),
+        trPoliteToggle: document.getElementById('tr-polite-toggle'),
+        trOutputMain: document.getElementById('tr-output-main'),
+        trOutputKo: document.getElementById('tr-output-ko'),
+        trStatus: document.getElementById('tr-status'),
+        btnTrMic: document.getElementById('btn-tr-mic'),
         btnSpeak: document.getElementById('btn-speak'),
         btnHint: document.getElementById('btn-hint'),
         kanaChar: document.getElementById('kana-char'),
@@ -2046,6 +2414,7 @@
         try {
           const payload = {
             tab: state.tab,
+            kanaScriptMode: state.kanaScriptMode,
             scope: state.scope,
             kanjiScope: state.kanjiScope,
             vocabLevel: state.vocabLevel,
@@ -2073,7 +2442,13 @@
           if (!raw) return;
           const saved = JSON.parse(raw);
           if (saved && typeof saved === 'object') {
-            if (['hiragana', 'katakana', 'mixed', 'kanji', 'vocab'].includes(saved.tab)) state.tab = saved.tab;
+            if (['hiragana', 'katakana', 'mixed'].includes(saved.tab)) {
+              state.tab = 'kana';
+              state.kanaScriptMode = saved.tab;
+            } else if (['kana', 'kanji', 'vocab', 'translate'].includes(saved.tab)) {
+              state.tab = saved.tab;
+            }
+            if (['hiragana', 'katakana', 'mixed'].includes(saved.kanaScriptMode)) state.kanaScriptMode = saved.kanaScriptMode;
             if (['basic', 'all'].includes(saved.scope)) state.scope = saved.scope;
             if (['N5', 'N4', 'N3', 'N2', 'all'].includes(saved.kanjiScope)) state.kanjiScope = saved.kanjiScope;
             if (['기초', '표현', '조사', '문법', 'N5', 'N4', 'N3', 'N2'].includes(saved.vocabLevel)) state.vocabLevel = saved.vocabLevel;
@@ -2661,7 +3036,7 @@
           const prevChar = getItemDisplayChar(state.currentItem, state.currentScript);
           let guard = 0;
           while (guard < 10) {
-            const candidateScript = next.forcedScript || (state.tab === 'mixed' ? (Math.random() < 0.5 ? 'hiragana' : 'katakana') : state.tab);
+            const candidateScript = next.forcedScript || (state.tab === 'kanji' ? 'kanji' : (state.kanaScriptMode === 'mixed' ? (Math.random() < 0.5 ? 'hiragana' : 'katakana') : state.kanaScriptMode));
             const candidateChar = getItemDisplayChar(next, candidateScript);
             if (candidateChar !== prevChar) break;
             next = pool[Math.floor(Math.random() * pool.length)];
@@ -2670,7 +3045,7 @@
         }
 
         state.currentItem = next;
-        state.currentScript = next.forcedScript || (state.tab === 'mixed' ? (Math.random() < 0.5 ? 'hiragana' : 'katakana') : state.tab);
+        state.currentScript = next.forcedScript || (state.tab === 'kanji' ? 'kanji' : (state.kanaScriptMode === 'mixed' ? (Math.random() < 0.5 ? 'hiragana' : 'katakana') : state.kanaScriptMode));
         const exPool = state.currentScript === 'kanji'
           ? (next.exs || [])
           : (KANA_EXS[getItemDisplayChar(next, state.currentScript)] || []);
@@ -3321,9 +3696,16 @@
         });
         const isKanjiTab = state.tab === 'kanji';
         const isVocabTab = state.tab === 'vocab';
+        const isTranslateTab = state.tab === 'translate';
         const isWordTab = isKanjiTab || isVocabTab;
-        el.kanaScopeGroup.classList.toggle('hidden', isWordTab);
-        if (el.scoreboard) el.scoreboard.classList.toggle('hidden', isWordTab);
+        if (el.optionsBar) el.optionsBar.classList.toggle('hidden', isTranslateTab);
+        if (el.quizCard) el.quizCard.classList.toggle('hidden', isTranslateTab);
+        if (el.translatorCard) el.translatorCard.classList.toggle('hidden', !isTranslateTab);
+        el.kanaScopeGroup.classList.toggle('hidden', isWordTab || isTranslateTab);
+        if (el.scoreboard) el.scoreboard.classList.toggle('hidden', isWordTab || isTranslateTab);
+        const resetWrap = document.querySelector('.reset-wrap');
+        if (resetWrap) resetWrap.classList.toggle('hidden', isVocabTab || isTranslateTab);
+        if (el.mistakesSection && (isVocabTab || isTranslateTab)) el.mistakesSection.classList.add('hidden');
         el.kanjiScopeGroup.classList.toggle('hidden', !isKanjiTab);
         el.vocabScopeGroup.classList.toggle('hidden', !isVocabTab);
         el.togglePairLabel.textContent = isWordTab ? '뜻 보기' : '짝꿍 문자 보기';
@@ -3337,7 +3719,21 @@
       }
 
       function renderScope() {
-        el.scopeBtns.forEach((btn) => {
+        el.kanaScriptBtns.forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.kscript === state.kanaScriptMode);
+        });
+        el.kanaScriptBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.kanaScriptMode = btn.dataset.kscript;
+          state.practiceMistakesOnly = false;
+          saveSettings();
+          renderScope();
+          renderMistakes();
+          pickNextQuestion();
+        });
+      });
+
+      el.scopeBtns.forEach((btn) => {
           btn.classList.toggle('active', btn.dataset.scope === state.scope);
         });
         el.kanjiScopeBtns.forEach((btn) => {
@@ -3360,7 +3756,7 @@
       }
 
       function renderMistakes() {
-        if (state.mistakes.length === 0) {
+        if (state.tab === 'vocab' || state.tab === 'translate' || state.mistakes.length === 0) {
           el.mistakesSection.classList.add('hidden');
           return;
         }
@@ -3669,7 +4065,7 @@
           renderTabs();
           renderScope();
           renderMistakes();
-          pickNextQuestion();
+          if (state.tab !== 'translate') pickNextQuestion();
         });
       });
 
@@ -4045,7 +4441,7 @@
       });
 
       el.btnChart.addEventListener('click', () => {
-        state.chartScript = state.tab === 'katakana' ? 'katakana' : 'hiragana';
+        state.chartScript = state.kanaScriptMode === 'katakana' ? 'katakana' : 'hiragana';
         state.chartKanjiLevel = state.tab === 'vocab'
           ? state.vocabLevel
           : (['N5', 'N4', 'N3', 'N2'].includes(state.kanjiScope) ? state.kanjiScope : 'N5');
@@ -4103,6 +4499,261 @@
         btn.addEventListener('click', () => {
           applyKanjiSrs(btn.dataset.srs);
         });
+      });
+
+      const GEMINI_KEY_STORAGE = 'kana_kanji_gemini_key_v1';
+      let trDirection = 'ko-ja'; // 'ko-ja' or 'ja-ko'
+      let trLastPlain = '';
+      let trRec = null;
+
+      function getGeminiKey() {
+        try { return localStorage.getItem(GEMINI_KEY_STORAGE) || ''; } catch (e) { return ''; }
+      }
+      function setGeminiKey(val) {
+        try {
+          if (val) localStorage.setItem(GEMINI_KEY_STORAGE, val);
+          else localStorage.removeItem(GEMINI_KEY_STORAGE);
+        } catch (e) {}
+        refreshTrKeyUI();
+      }
+      function refreshTrKeyUI() {
+        const hasKey = !!getGeminiKey();
+        el.trKeyDot.classList.toggle('ready', hasKey);
+        const lbl = document.getElementById('tr-key-label');
+        if (lbl) lbl.textContent = hasKey ? '⚙' : 'API 키 설정';
+        el.trApiKeyInput.value = hasKey ? getGeminiKey() : '';
+      }
+      refreshTrKeyUI();
+
+      function sanitizeRubyHtml(rawHtml) {
+        const doc = new DOMParser().parseFromString('<div>' + (rawHtml || '') + '</div>', 'text/html');
+        const root = doc.body.firstChild;
+        const clean = (node) => {
+          const frag = document.createDocumentFragment();
+          node.childNodes.forEach((child) => {
+            if (child.nodeType === Node.TEXT_NODE) {
+              frag.appendChild(document.createTextNode(child.textContent));
+            } else if (child.nodeType === Node.ELEMENT_NODE) {
+              const tag = child.tagName;
+              if (tag === 'RUBY' || tag === 'RT' || tag === 'RP' || tag === 'BR') {
+                const copy = document.createElement(tag.toLowerCase());
+                copy.appendChild(clean(child));
+                frag.appendChild(copy);
+              } else {
+                frag.appendChild(clean(child));
+              }
+            }
+          });
+          return frag;
+        };
+        return clean(root);
+      }
+
+      function speakWithLang(text, lang) {
+        if (!text) return;
+        if (lang === 'ja-JP') {
+          speakJapanese(text, getSpeechRate('sentence'));
+          return;
+        }
+        if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') return;
+        try {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = lang;
+          u.rate = 0.95;
+          window.speechSynthesis.speak(u);
+        } catch (e) {}
+      }
+
+      function copyToClipboard(text, statusMsg) {
+        if (!text) return;
+        const done = () => {
+          el.trStatus.textContent = statusMsg || '복사되었습니다';
+          setTimeout(() => { if (el.trStatus.textContent === (statusMsg || '복사되었습니다')) el.trStatus.textContent = ''; }, 1800);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done).catch(() => {
+            try {
+              const ta = document.createElement('textarea');
+              ta.value = text;
+              document.body.appendChild(ta);
+              ta.select();
+              document.execCommand('copy');
+              document.body.removeChild(ta);
+              done();
+            } catch (e) {}
+          });
+        } else {
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            done();
+          } catch (e) {}
+        }
+      }
+
+      function updateTrDirectionUI() {
+        const isKoToJa = trDirection === 'ko-ja';
+        el.trSrcLang.textContent = isKoToJa ? '한국어' : '일본어';
+        el.trDstLang.textContent = isKoToJa ? '일본어' : '한국어';
+        el.trInput.placeholder = isKoToJa ? '오늘 점심에 뭐 먹지' : '今日の昼ごはんに何を食べよう';
+        el.trPoliteLabel.classList.toggle('hidden', !isKoToJa);
+      }
+
+      async function runGeminiTranslate() {
+        const text = (el.trInput.value || '').trim();
+        if (!text) {
+          el.trStatus.textContent = '번역할 내용을 입력해 주세요.';
+          return;
+        }
+        const apiKey = getGeminiKey().trim();
+        if (!apiKey) {
+          el.trKeyBox.classList.remove('hidden');
+          el.trStatus.textContent = '먼저 위 칸에 Gemini API 키를 입력해 저장해 주세요.';
+          return;
+        }
+        el.btnTrGo.disabled = true;
+        el.btnTrGo.textContent = '번역 중...';
+        el.trStatus.textContent = '';
+
+        const isKoToJa = trDirection === 'ko-ja';
+        const polite = el.trPoliteToggle.checked;
+        const prompt = isKoToJa
+          ? `Translate the following Korean text into natural Japanese (${polite ? 'polite です/ます style' : 'casual plain/dictionary style'}). Return ONLY valid JSON with keys: "translated" (plain Japanese string), "ruby_html" (Japanese string where EVERY kanji word is wrapped in <ruby>漢字<rt>ひらがな</rt></ruby>), and "ko_pron" (natural Korean phonetic pronunciation of the Japanese sentence, e.g. "쿄오노 히루 고한니 나니오 타베요오"). Text: ${JSON.stringify(text)}`
+          : `Translate the following Japanese text into natural Korean. Return ONLY valid JSON with keys: "translated" (natural Korean translation), "ruby_html" (same as translated), and "ko_pron" (hiragana reading + Korean phonetic pronunciation of the original Japanese text). Text: ${JSON.stringify(text)}`;
+
+        try {
+          const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }],
+              generationConfig: { responseMimeType: 'application/json', temperature: 0.2 }
+            })
+          });
+          if (!resp.ok) {
+            const errData = await resp.json().catch(() => ({}));
+            throw new Error((errData.error && errData.error.message) || `API 오류 (${resp.status})`);
+          }
+          const data = await resp.json();
+          const rawText = data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
+          if (!rawText) throw new Error('번역 결과를 받지 못했습니다.');
+          const parsed = JSON.parse(rawText);
+          trLastPlain = parsed.translated || '';
+          el.trOutputMain.innerHTML = '';
+          el.trOutputMain.appendChild(sanitizeRubyHtml(parsed.ruby_html || trLastPlain));
+          el.trOutputKo.textContent = parsed.ko_pron || '';
+        } catch (err) {
+          el.trStatus.textContent = '번역 실패: ' + (err.message || 'API 키와 네트워크를 확인해 주세요.');
+        } finally {
+          el.btnTrGo.disabled = false;
+          el.btnTrGo.textContent = '번역하기';
+        }
+      }
+
+      el.btnTrSwap.addEventListener('click', () => {
+        trDirection = trDirection === 'ko-ja' ? 'ja-ko' : 'ko-ja';
+        updateTrDirectionUI();
+        if (trLastPlain) {
+          el.trInput.value = trLastPlain;
+          el.trOutputMain.textContent = '';
+          el.trOutputKo.textContent = '';
+          trLastPlain = '';
+        }
+      });
+
+      el.btnTrKey.addEventListener('click', () => {
+        el.trKeyBox.classList.toggle('hidden');
+      });
+      el.btnTrKeySave.addEventListener('click', () => {
+        const val = (el.trApiKeyInput.value || '').trim();
+        if (!val) {
+          el.trStatus.textContent = 'API 키를 입력해 주세요.';
+          return;
+        }
+        setGeminiKey(val);
+        el.trKeyBox.classList.add('hidden');
+        el.trStatus.textContent = 'API 키가 저장되었습니다.';
+        setTimeout(() => { if (el.trStatus.textContent === 'API 키가 저장되었습니다.') el.trStatus.textContent = ''; }, 1800);
+      });
+      el.btnTrKeyDel.addEventListener('click', () => {
+        setGeminiKey('');
+        el.trStatus.textContent = '저장된 API 키를 삭제했습니다.';
+      });
+
+      el.btnTrClear.addEventListener('click', () => {
+        el.trInput.value = '';
+        el.trOutputMain.textContent = '';
+        el.trOutputKo.textContent = '';
+        el.trStatus.textContent = '';
+        trLastPlain = '';
+      });
+      el.btnTrSpeakSrc.addEventListener('click', () => {
+        speakWithLang((el.trInput.value || '').trim(), trDirection === 'ko-ja' ? 'ko-KR' : 'ja-JP');
+      });
+      el.btnTrSpeakOut.addEventListener('click', () => {
+        speakWithLang(trLastPlain, trDirection === 'ko-ja' ? 'ja-JP' : 'ko-KR');
+      });
+      el.btnTrCopySrc.addEventListener('click', () => {
+        copyToClipboard((el.trInput.value || '').trim(), '원문을 복사했습니다');
+      });
+      el.btnTrCopyOut.addEventListener('click', () => {
+        copyToClipboard(trLastPlain, '번역문을 복사했습니다');
+      });
+      el.btnTrGo.addEventListener('click', runGeminiTranslate);
+      el.trPoliteToggle.addEventListener('change', () => {
+        if ((el.trInput.value || '').trim() && getGeminiKey()) runGeminiTranslate();
+      });
+
+      el.btnTrMic.addEventListener('click', () => {
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) {
+          el.trStatus.textContent = '이 브라우저에서는 음성 인식이 지원되지 않습니다.';
+          return;
+        }
+        if (trRec) {
+          try { trRec.stop(); } catch (e) {}
+          trRec = null;
+          el.btnTrMic.classList.remove('listening');
+          return;
+        }
+        try {
+          const rec = new SR();
+          trRec = rec;
+          rec.lang = trDirection === 'ko-ja' ? 'ko-KR' : 'ja-JP';
+          rec.interimResults = true;
+          rec.maxAlternatives = 1;
+          el.btnTrMic.classList.add('listening');
+          el.trStatus.textContent = '듣고 있어요...';
+          let finalTxt = '';
+          rec.onresult = (ev) => {
+            let txt = '';
+            for (let i = 0; i < ev.results.length; i++) {
+              txt += ev.results[i][0].transcript;
+            }
+            el.trInput.value = txt;
+            if (ev.results[ev.results.length - 1].isFinal) finalTxt = txt;
+          };
+          rec.onerror = () => {
+            el.btnTrMic.classList.remove('listening');
+            trRec = null;
+            el.trStatus.textContent = '음성 인식에 실패했습니다. 다시 시도해 주세요.';
+          };
+          rec.onend = () => {
+            el.btnTrMic.classList.remove('listening');
+            trRec = null;
+            el.trStatus.textContent = '';
+            if ((finalTxt || el.trInput.value).trim()) runGeminiTranslate();
+          };
+          rec.start();
+        } catch (e) {
+          el.btnTrMic.classList.remove('listening');
+          trRec = null;
+        }
       });
 
       el.btnCloseChart.addEventListener('click', () => {
