@@ -1899,10 +1899,15 @@
       padding: 7px 10px;
     }
     .srch-ex-jp {
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 700;
       color: #0f172a;
-      line-height: 1.4;
+      line-height: 1.9;
+    }
+    .srch-ex-jp ruby rt {
+      font-size: 10px;
+      font-weight: 600;
+      color: #4f46e5;
     }
     .srch-ex-ko {
       font-size: 12px;
@@ -5836,18 +5841,113 @@
         return pool;
       }
 
-      function createExRowsHtml(exs) {
+      let RUBY_DICT_ENTRIES = null;
+      function getRubyDictEntries() {
+        if (RUBY_DICT_ENTRIES) return RUBY_DICT_ENTRIES;
+        const map = new Map();
+        const extraPairs = [
+          ['一時', 'いちじ'], ['二時', 'にじ'], ['三時', 'さんじ'], ['四時', 'よじ'],
+          ['五時', 'ごじ'], ['六時', 'ろくじ'], ['七時', 'しちじ'], ['八時', 'はちじ'],
+          ['九時', 'くじ'], ['十時', 'じゅうじ'], ['十一時', 'じゅういちじ'], ['十二時', 'じゅうにじ'],
+          ['午前中', 'ごぜんちゅう'], ['日本語', 'にほんご'], ['日本人', 'にほんじん'],
+          ['今日', 'きょう'], ['明日', 'あした'], ['昨日', 'きのう'], ['今年', 'ことし'],
+          ['来年', 'らいねん'], ['去年', 'きょねん'], ['毎日', 'まいにち'], ['毎週', 'まいしゅう'],
+          ['毎月', 'まいつき'], ['毎年', 'まいとし'], ['今朝', 'けさ'], ['今晩', 'こんばん'],
+          ['一つ', 'ひとつ'], ['二つ', 'ふたつ'], ['三つ', 'みっつ'], ['四つ', 'よっつ'],
+          ['五つ', 'いつつ'], ['六つ', 'むっつ'], ['七つ', 'ななつ'], ['八つ', 'やっつ'],
+          ['九つ', 'ここのつ'], ['一人', 'ひとり'], ['二人', 'ふたり']
+        ];
+        extraPairs.forEach(([w, y]) => { if (!map.has(w)) map.set(w, y); });
+        if (typeof SERIES_WORD_GROUPS !== 'undefined') {
+          SERIES_WORD_GROUPS.forEach((g) => {
+            (g.items || []).forEach((it) => {
+              if (it.w && it.yomi && /[一-鿿]/.test(it.w) && !it.yomi.includes('・') && !map.has(it.w)) {
+                map.set(it.w, it.yomi);
+              }
+            });
+          });
+        }
+        buildWordSearchPool().forEach((it) => {
+          if (!it.w || !it.yomi) return;
+          if (/[一-鿿]/.test(it.w) && /^[ぁ-んァ-ヶー]+$/.test(it.yomi)) {
+            if (!map.has(it.w)) map.set(it.w, it.yomi);
+            // Also register kanji stem when word ends in okurigana (e.g. 食べる -> 食べ)
+            const m = it.w.match(/^([一-鿿]+)([ぁ-ん]+)$/);
+            if (m && it.yomi.endsWith(m[2]) && it.yomi.length > m[2].length) {
+              const stemK = m[1];
+              const stemY = it.yomi.slice(0, it.yomi.length - m[2].length);
+              if (!map.has(stemK)) map.set(stemK, stemY);
+            }
+          }
+        });
+        RUBY_DICT_ENTRIES = Array.from(map.entries()).sort((a, b) => b[0].length - a[0].length);
+        return RUBY_DICT_ENTRIES;
+      }
+
+      function stripRubyTags(htmlStr) {
+        const tmp = document.createElement('div');
+        tmp.innerHTML = htmlStr || '';
+        tmp.querySelectorAll('rt, rp').forEach((n) => n.remove());
+        return tmp.textContent || '';
+      }
+
+      function addFuriganaToSentence(jp, item) {
+        if (!jp) return '';
+        if (/<ruby[\s>]/i.test(jp)) return jp;
+        const dict = getRubyDictEntries();
+        let out = '';
+        let i = 0;
+        while (i < jp.length) {
+          if (!/[一-鿿]/.test(jp[i])) {
+            out += jp[i];
+            i++;
+            continue;
+          }
+          let matched = false;
+          if (item && item.w && item.yomi && jp.startsWith(item.w, i) && /^[ぁ-んァ-ヶー]+$/.test(item.yomi)) {
+            out += `<ruby>${item.w}<rt>${item.yomi}</rt></ruby>`;
+            i += item.w.length;
+            matched = true;
+          }
+          if (!matched) {
+            for (let j = 0; j < dict.length; j++) {
+              const [w, y] = dict[j];
+              if (jp.startsWith(w, i)) {
+                out += `<ruby>${w}<rt>${y}</rt></ruby>`;
+                i += w.length;
+                matched = true;
+                break;
+              }
+            }
+          }
+          if (!matched) {
+            const ch = jp[i];
+            const d = N5_KANJI_DETAILS[ch];
+            const r = d ? ((d.kun && d.kun[0]) || (d.on && d.on[0]) || '') : '';
+            if (r) out += `<ruby>${ch}<rt>${r}</rt></ruby>`;
+            else out += ch;
+            i++;
+          }
+        }
+        return out;
+      }
+
+      function createExRowsHtml(exs, item) {
         if (!Array.isArray(exs) || !exs.length) return '';
         const rows = exs.slice(0, 3).map((ex) => {
-          const jp = Array.isArray(ex) ? (ex[0] || '') : (ex.jp || '');
+          const rawJp = Array.isArray(ex) ? (ex[0] || '') : (ex.jp || '');
           const ko = Array.isArray(ex) ? (ex[1] || '') : (ex.ko || '');
-          if (!jp) return '';
+          if (!rawJp) return '';
+          const plainJp = stripRubyTags(rawJp);
+          const rubyHtml = addFuriganaToSentence(rawJp, item);
+          const tmp = document.createElement('div');
+          tmp.appendChild(sanitizeRubyHtml(rubyHtml));
           return `<div class="srch-ex-row">
             <div>
-              <div class="srch-ex-jp kana-font">${jp}</div>
+              <div class="srch-ex-jp kana-font">${tmp.innerHTML}</div>
               ${ko ? `<div class="srch-ex-ko">${ko}</div>` : ''}
             </div>
-            <button type="button" class="srch-ex-spk" data-srch-speak="${jp.replace(/"/g, '&quot;')}" title="예문 듣기">🔊</button>
+            <button type="button" class="srch-ex-spk" data-srch-speak="${plainJp.replace(/"/g, '&quot;')}" title="예문 듣기">🔊</button>
           </div>`;
         }).join('');
         return rows ? `<div class="srch-exs">${rows}</div>` : '';
@@ -5988,7 +6088,7 @@
                   ${hasKanji ? `<button type="button" class="srch-mini-btn primary" data-srch-word-idx="${idx}">📖 상세보기</button>` : ''}
                 </div>
               </div>
-              ${createExRowsHtml(item.exs)}
+              ${createExRowsHtml(item.exs, item)}
             </div>`;
           });
         } else {
@@ -6019,7 +6119,7 @@
           btnEl.disabled = true;
           btnEl.textContent = `✨ AI로 '${q}' 관련 어휘·예문 검색 중...`;
         }
-        const prompt = `Japanese JLPT study search for query "${q}". Provide 6 to 8 useful Japanese vocabulary words matching or containing "${q}", each with 2 natural Japanese example sentences and Korean translations. Return ONLY valid JSON: {"words":[{"w":"Japanese word","yomi":"hiragana","mean":"Korean meaning","exs":[["Japanese sentence","Korean translation"]]}]}`;
+        const prompt = `Japanese JLPT study search for query "${q}". Provide 6 to 8 useful Japanese vocabulary words matching or containing "${q}", each with 2 natural Japanese example sentences (wrap EVERY kanji word in <ruby>漢字<rt>ひらがな</rt></ruby>) and Korean translations. Return ONLY valid JSON: {"words":[{"w":"Japanese word","yomi":"hiragana","mean":"Korean meaning","exs":[["Japanese sentence with <ruby>漢字<rt>ひらがな</rt></ruby>","Korean translation"]]}]}`;
         try {
           const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`, {
             method: 'POST',
@@ -6098,6 +6198,25 @@
         }
       });
       el.srchResults.addEventListener('click', (e) => {
+        const kanjiLink = e.target.closest('.tr-kanji-link');
+        if (kanjiLink) {
+          const kw = kanjiLink.dataset.kanji || '';
+          const yomi = kanjiLink.dataset.yomi || '';
+          const exact = KANJI_WORDS.find((k) => k.w === kw) || (typeof VOCAB_WORDS !== 'undefined' ? VOCAB_WORDS.find((v) => v.w === kw) : null);
+          if (exact) {
+            openKanjiDetail(exact);
+            return;
+          }
+          const ch = (kw.match(/[一-鿿]/) || [''])[0];
+          const d = N5_KANJI_DETAILS[ch];
+          openKanjiDetail({
+            w: kw,
+            yomi: yomi || (d ? (d.kun[0] || d.on[0] || '') : ''),
+            mean: d ? d.hun : '',
+            level: d ? '한자' : 'AI 조회'
+          });
+          return;
+        }
         const spkBtn = e.target.closest('[data-srch-speak]');
         if (spkBtn) {
           speakJapanese(spkBtn.dataset.srchSpeak, getSpeechRate('sentence'));
