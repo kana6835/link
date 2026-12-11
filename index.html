@@ -2424,10 +2424,23 @@
     body.dark-mode .kdetail-word-text {
       color: #f8fafc;
     }
+    .kdetail-word-item.active {
+      background: #eef2ff;
+      border-color: #a5b4fc;
+    }
+    body.dark-mode .kdetail-word-item.active {
+      background: #312e81;
+      border-color: #6366f1;
+    }
     body.dark-mode [data-ai-more-char] {
       background: #312e81 !important;
       border-color: #4f46e5 !important;
       color: #e0e7ff !important;
+    }
+    body.dark-mode #kdetail-ai-status {
+      background: #1e1b4b !important;
+      border-color: #4338ca !important;
+      color: #c7d2fe !important;
     }
     body.modal-open {
       position: fixed;
@@ -4802,7 +4815,7 @@
         const rows = grp.items.map((rw) => {
           const isCur = currentWord && rw.w === currentWord;
           return `
-            <div class="kdetail-word-item" data-speak="${rw.yomi || rw.w}" style="${isCur ? 'background:#eef2ff; border-color:#a5b4fc;' : ''}">
+            <div class="kdetail-word-item${isCur ? ' active' : ''}" data-speak="${rw.yomi || rw.w}">
               <div class="kdetail-word-left">
                 <span class="kdetail-lvl-pill">${rw.level}</span>
                 <div>
