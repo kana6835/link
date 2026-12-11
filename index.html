@@ -2698,22 +2698,6 @@
           <button id="btn-tr-swap" type="button" class="tr-swap-btn" title="언어 바꾸기">⇄</button>
           <span id="tr-dst-lang" class="tr-lang-label">일본어</span>
         </div>
-        <button id="btn-tr-key" type="button" class="tr-key-btn" title="API 키 설정">
-          <span id="tr-key-dot" class="tr-key-dot"></span>
-          <span id="tr-key-label">API 키</span>
-        </button>
-      </div>
-
-      <div id="tr-key-box" class="tr-key-box hidden">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-          <span>Gemini API 키 (내 폰 브라우저에만 저장됨)</span>
-          <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" style="color:#4338ca; font-weight:700; text-decoration:underline;">무료 키 발급 →</a>
-        </div>
-        <div class="tr-key-row">
-          <input id="tr-api-key-input" type="password" class="tr-key-input" placeholder="AIza... 키 붙여넣기" autocomplete="off" />
-          <button id="btn-tr-key-save" type="button" class="tr-key-save">저장</button>
-          <button id="btn-tr-key-del" type="button" class="tr-key-del">삭제</button>
-        </div>
       </div>
 
       <div>
@@ -2848,6 +2832,22 @@
         <button id="btn-close-settings" type="button" class="modal-close" aria-label="닫기">✕</button>
       </div>
       <div class="set-list">
+        <div id="set-key-box" class="tr-key-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <span style="display:inline-flex; align-items:center; gap:6px; font-weight:700;">
+              <span id="set-key-dot" class="tr-key-dot"></span>
+              <span>Gemini API 키</span>
+              <span id="set-key-badge" style="font-size:11px; color:#64748b;">미등록</span>
+            </span>
+            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" style="color:#4f46e5; font-weight:700; text-decoration:underline;">무료 키 발급 →</a>
+          </div>
+          <div class="tr-key-row">
+            <input id="set-api-key-input" type="password" class="tr-key-input" placeholder="AIza... 키 붙여넣기 (브라우저에만 저장)" autocomplete="off" />
+            <button id="btn-set-key-save" type="button" class="tr-key-save">저장</button>
+            <button id="btn-set-key-del" type="button" class="tr-key-del">삭제</button>
+          </div>
+        </div>
+
         <div class="set-row">
           <div class="set-row-info">
             <span class="set-row-title">🌙 다크 모드</span>
@@ -3150,12 +3150,11 @@
         trSrcLang: document.getElementById('tr-src-lang'),
         trDstLang: document.getElementById('tr-dst-lang'),
         btnTrSwap: document.getElementById('btn-tr-swap'),
-        btnTrKey: document.getElementById('btn-tr-key'),
-        trKeyDot: document.getElementById('tr-key-dot'),
-        trKeyBox: document.getElementById('tr-key-box'),
-        trApiKeyInput: document.getElementById('tr-api-key-input'),
-        btnTrKeySave: document.getElementById('btn-tr-key-save'),
-        btnTrKeyDel: document.getElementById('btn-tr-key-del'),
+        setKeyDot: document.getElementById('set-key-dot'),
+        setKeyBadge: document.getElementById('set-key-badge'),
+        setApiKeyInput: document.getElementById('set-api-key-input'),
+        btnSetKeySave: document.getElementById('btn-set-key-save'),
+        btnSetKeyDel: document.getElementById('btn-set-key-del'),
         btnTrSpeakSrc: document.getElementById('btn-tr-speak-src'),
         btnTrCopySrc: document.getElementById('btn-tr-copy-src'),
         btnTrClear: document.getElementById('btn-tr-clear'),
@@ -4911,9 +4910,7 @@
             }
           });
         }
-        const aiMoreBtn = getGeminiKey().trim()
-          ? `<button type="button" data-ai-more-char="${ch}" style="margin-top:8px; width:100%; padding:9px 12px; border-radius:12px; background:#eef2ff; border:1px solid #c7d2fe; color:#4338ca; font-size:12px; font-weight:700; cursor:pointer;">✨ AI로 '${ch}' 활용단어 더 불러오기</button>`
-          : '';
+        const aiMoreBtn = `<button type="button" data-ai-more-char="${ch}" style="margin-top:8px; width:100%; padding:9px 12px; border-radius:12px; background:#eef2ff; border:1px solid #c7d2fe; color:#4338ca; font-size:12px; font-weight:700; cursor:pointer;">✨ AI로 '${ch}' 활용단어 더 불러오기</button>`;
         if (relWords.length || aiMoreBtn) {
           const rows = relWords.map((rw) => `
             <div class="kdetail-word-item" data-speak="${rw.yomi || rw.w}">
@@ -4960,7 +4957,11 @@
 
       async function fetchMoreAiWords(ch, item, btnEl) {
         const apiKey = getGeminiKey().trim();
-        if (!apiKey || !ch) return;
+        if (!apiKey) {
+          openSettingsModal('AI 활용단어를 불러오려면 Gemini API 키를 저장해 주세요.', true);
+          return;
+        }
+        if (!ch) return;
         if (btnEl) {
           btnEl.disabled = true;
           btnEl.textContent = `✨ '${ch}' 활용단어 불러오는 중...`;
@@ -5150,7 +5151,7 @@
             htmlOut = `<div id="kdetail-ai-status" style="background:#eef2ff; border:1px solid #c7d2fe; color:#4338ca; border-radius:12px; padding:10px 14px; font-size:13px; font-weight:700; text-align:center;">✨ AI로 '${missingChar}' 상세 정보 불러오는 중...</div>` + htmlOut;
             fetchAiKanjiDetail(missingChar, item, focusChar);
           } else {
-            htmlOut = `<div id="kdetail-ai-status" style="background:#f8fafc; border:1px solid #e2e8f0; color:#64748b; border-radius:12px; padding:10px 14px; font-size:12px; font-weight:600; text-align:center;">번역 탭(⚙)에 Gemini API 키를 저장하면 미등록 한자 '${missingChar}'도 자동 조회됩니다.</div>` + htmlOut;
+            htmlOut = `<div id="kdetail-ai-status" style="background:#f8fafc; border:1px solid #e2e8f0; color:#64748b; border-radius:12px; padding:10px 14px; font-size:12px; font-weight:600; text-align:center;">상단 ⚙️ 설정에 Gemini API 키를 저장하면 미등록 한자 '${missingChar}'도 자동 조회됩니다.</div>` + htmlOut;
           }
         }
         el.kdetailBody.innerHTML = htmlOut;
@@ -5400,12 +5401,34 @@
         }
       }
 
-      el.btnSettings.addEventListener('click', () => {
+      function openSettingsModal(statusMsg, focusKeyInput) {
         applySettingsModalUI();
+        refreshTrKeyUI();
         if (el.setResetConfirm) el.setResetConfirm.classList.add('hidden');
-        if (el.setStatus) el.setStatus.textContent = '';
+        if (el.setStatus) el.setStatus.textContent = statusMsg || '';
         el.settingsModal.classList.remove('hidden');
         syncModalScrollLock();
+        if (focusKeyInput && el.setApiKeyInput) {
+          setTimeout(() => el.setApiKeyInput.focus(), 60);
+        }
+      }
+
+      el.btnSettings.addEventListener('click', () => {
+        openSettingsModal('', false);
+      });
+      el.btnSetKeySave.addEventListener('click', () => {
+        const val = (el.setApiKeyInput.value || '').trim();
+        if (!val) {
+          el.setStatus.textContent = 'Gemini API 키를 입력해 주세요.';
+          return;
+        }
+        setGeminiKey(val);
+        el.setStatus.textContent = 'API 키가 저장되었습니다!';
+        setTimeout(() => { if (el.setStatus.textContent === 'API 키가 저장되었습니다!') el.setStatus.textContent = ''; }, 2000);
+      });
+      el.btnSetKeyDel.addEventListener('click', () => {
+        setGeminiKey('');
+        el.setStatus.textContent = '저장된 API 키를 삭제했습니다.';
       });
       el.btnCloseSettings.addEventListener('click', () => {
         el.settingsModal.classList.add('hidden');
@@ -5753,11 +5776,10 @@
         refreshTrKeyUI();
       }
       function refreshTrKeyUI() {
-        const hasKey = !!getGeminiKey();
-        el.trKeyDot.classList.toggle('ready', hasKey);
-        const lbl = document.getElementById('tr-key-label');
-        if (lbl) lbl.textContent = hasKey ? '⚙' : 'API 키 설정';
-        el.trApiKeyInput.value = hasKey ? getGeminiKey() : '';
+        const hasKey = !!getGeminiKey().trim();
+        if (el.setKeyDot) el.setKeyDot.classList.toggle('ready', hasKey);
+        if (el.setKeyBadge) el.setKeyBadge.textContent = hasKey ? '저장됨' : '미등록';
+        if (el.setApiKeyInput) el.setApiKeyInput.value = hasKey ? getGeminiKey() : '';
       }
       refreshTrKeyUI();
 
@@ -5984,8 +6006,7 @@
         }
         const apiKey = getGeminiKey().trim();
         if (!apiKey) {
-          el.trKeyBox.classList.remove('hidden');
-          el.trStatus.textContent = '먼저 위 칸에 Gemini API 키를 입력해 저장해 주세요.';
+          openSettingsModal('번역하려면 먼저 Gemini API 키를 입력해 저장해 주세요.', true);
           return;
         }
         el.btnTrGo.disabled = true;
@@ -6048,24 +6069,7 @@
         }
       });
 
-      el.btnTrKey.addEventListener('click', () => {
-        el.trKeyBox.classList.toggle('hidden');
-      });
-      el.btnTrKeySave.addEventListener('click', () => {
-        const val = (el.trApiKeyInput.value || '').trim();
-        if (!val) {
-          el.trStatus.textContent = 'API 키를 입력해 주세요.';
-          return;
-        }
-        setGeminiKey(val);
-        el.trKeyBox.classList.add('hidden');
-        el.trStatus.textContent = 'API 키가 저장되었습니다.';
-        setTimeout(() => { if (el.trStatus.textContent === 'API 키가 저장되었습니다.') el.trStatus.textContent = ''; }, 1800);
-      });
-      el.btnTrKeyDel.addEventListener('click', () => {
-        setGeminiKey('');
-        el.trStatus.textContent = '저장된 API 키를 삭제했습니다.';
-      });
+
 
       el.btnTrClear.addEventListener('click', () => {
         el.trInput.value = '';
@@ -6560,10 +6564,8 @@
           htmlOut += `<div class="srch-empty">'${q}'에 대한 내장 어휘가 없습니다.</div>`;
         }
 
-        if (getGeminiKey().trim() && !aiData) {
+        if (!aiData) {
           htmlOut += `<button type="button" class="srch-ai-btn" data-srch-ai="${q.replace(/"/g, '&quot;')}">✨ AI로 '${q}' 관련 어휘·예문 더 찾기</button>`;
-        } else if (!getGeminiKey().trim() && displayWords.length === 0) {
-          htmlOut += `<div class="srch-empty">번역 탭(⚙)에 Gemini API 키를 저장하면 N2 밖의 한자·어휘도 바로 검색됩니다.</div>`;
         }
 
         el.srchResults.innerHTML = htmlOut;
@@ -6572,7 +6574,11 @@
       async function fetchAiSearchWords(query, btnEl) {
         const apiKey = getGeminiKey().trim();
         const q = (query || '').trim();
-        if (!apiKey || !q) return;
+        if (!q) return;
+        if (!apiKey) {
+          openSettingsModal('AI 검색을 사용하려면 Gemini API 키를 입력해 저장해 주세요.', true);
+          return;
+        }
         try {
           const cached = JSON.parse(localStorage.getItem(SRCH_AI_CACHE_STORAGE) || '{}');
           if (cached[q]) {
