@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>JLPT-N2</title>
   <meta name="theme-color" content="#4f46e5" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="./manifest.json" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="JLPT-N2" />
@@ -2859,16 +2861,23 @@
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
             <span style="display:inline-flex; align-items:center; gap:6px; font-weight:700;">
               <span id="set-key-dot" class="tr-key-dot"></span>
-              <span>Gemini API 키</span>
-              <span id="set-key-badge" style="font-size:11px; color:#64748b;">미등록</span>
+              <span>🔐 AI 기능 인증</span>
+              <span id="set-key-badge" style="font-size:11px; color:#64748b;">미인증</span>
             </span>
-            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" style="color:#4f46e5; font-weight:700; text-decoration:underline;">무료 키 발급 →</a>
           </div>
+          <div style="font-size:13px; font-weight:700; color:#4f46e5; margin-top:2px;">Q. 이 페이지를 만든 사람은?</div>
           <div class="tr-key-row">
-            <input id="set-api-key-input" type="password" class="tr-key-input" placeholder="AIza... 키 붙여넣기 (브라우저에만 저장)" autocomplete="off" />
-            <button id="btn-set-key-save" type="button" class="tr-key-save">저장</button>
-            <button id="btn-set-key-del" type="button" class="tr-key-del">삭제</button>
+            <input id="set-quiz-input" type="text" class="tr-key-input" placeholder="이름 입력" autocomplete="off" />
+            <button id="btn-set-quiz-ok" type="button" class="tr-key-save">확인</button>
+            <button id="btn-set-key-del" type="button" class="tr-key-del">해제</button>
           </div>
+          <details style="margin-top:4px; font-size:11px; color:#64748b;">
+            <summary style="cursor:pointer; font-weight:600;">직접 API 키 입력 (선택)</summary>
+            <div class="tr-key-row" style="margin-top:6px;">
+              <input id="set-api-key-input" type="password" class="tr-key-input" placeholder="API 키 직접 붙여넣기" autocomplete="off" />
+              <button id="btn-set-key-save" type="button" class="tr-key-save">저장</button>
+            </div>
+          </details>
         </div>
 
         <div class="set-row">
@@ -3175,6 +3184,8 @@
         btnTrSwap: document.getElementById('btn-tr-swap'),
         setKeyDot: document.getElementById('set-key-dot'),
         setKeyBadge: document.getElementById('set-key-badge'),
+        setQuizInput: document.getElementById('set-quiz-input'),
+        btnSetQuizOk: document.getElementById('btn-set-quiz-ok'),
         setApiKeyInput: document.getElementById('set-api-key-input'),
         btnSetKeySave: document.getElementById('btn-set-key-save'),
         btnSetKeyDel: document.getElementById('btn-set-key-del'),
@@ -4981,7 +4992,7 @@
       async function fetchMoreAiWords(ch, item, btnEl) {
         const apiKey = getGeminiKey().trim();
         if (!apiKey) {
-          openSettingsModal('AI 활용단어를 불러오려면 Gemini API 키를 저장해 주세요.', true);
+          openSettingsModal('AI 활용단어를 불러오려면 먼저 퀴즈에 답해 주세요.', true);
           return;
         }
         if (!ch) return;
@@ -5174,7 +5185,7 @@
             htmlOut = `<div id="kdetail-ai-status" style="background:#eef2ff; border:1px solid #c7d2fe; color:#4338ca; border-radius:12px; padding:10px 14px; font-size:13px; font-weight:700; text-align:center;">✨ AI로 '${missingChar}' 상세 정보 불러오는 중...</div>` + htmlOut;
             fetchAiKanjiDetail(missingChar, item, focusChar);
           } else {
-            htmlOut = `<div id="kdetail-ai-status" style="background:#f8fafc; border:1px solid #e2e8f0; color:#64748b; border-radius:12px; padding:10px 14px; font-size:12px; font-weight:600; text-align:center;">상단 ⚙️ 설정에 Gemini API 키를 저장하면 미등록 한자 '${missingChar}'도 자동 조회됩니다.</div>` + htmlOut;
+            htmlOut = `<div id="kdetail-ai-status" style="background:#f8fafc; border:1px solid #e2e8f0; color:#64748b; border-radius:12px; padding:10px 14px; font-size:12px; font-weight:600; text-align:center;">상단 ⚙️ 설정에서 퀴즈를 풀면 미등록 한자 '${missingChar}'도 자동 조회됩니다.</div>` + htmlOut;
           }
         }
         el.kdetailBody.innerHTML = htmlOut;
@@ -5424,25 +5435,58 @@
         }
       }
 
-      function openSettingsModal(statusMsg, focusKeyInput) {
+      function openSettingsModal(statusMsg, focusQuizInput) {
         applySettingsModalUI();
         refreshTrKeyUI();
         if (el.setResetConfirm) el.setResetConfirm.classList.add('hidden');
         if (el.setStatus) el.setStatus.textContent = statusMsg || '';
         el.settingsModal.classList.remove('hidden');
         syncModalScrollLock();
-        if (focusKeyInput && el.setApiKeyInput) {
-          setTimeout(() => el.setApiKeyInput.focus(), 60);
+        if (focusQuizInput && el.setQuizInput) {
+          setTimeout(() => el.setQuizInput.focus(), 60);
+        }
+      }
+
+      async function handleQuizUnlock() {
+        const ans = (el.setQuizInput.value || '').trim();
+        if (!ans) {
+          el.setStatus.textContent = '이름을 입력해 주세요.';
+          return;
+        }
+        el.btnSetQuizOk.disabled = true;
+        try {
+          const decrypted = await decryptKeyWithQuizAnswer(ans);
+          setGeminiKey(decrypted);
+          el.setQuizInput.value = '';
+          el.setStatus.textContent = '인증 완료! AI 기능이 활성화되었습니다.';
+          setTimeout(() => {
+            if (el.setStatus.textContent === '인증 완료! AI 기능이 활성화되었습니다.') el.setStatus.textContent = '';
+          }, 2200);
+        } catch (err) {
+          if (err && err.message === 'NO_SUBTLE') {
+            el.setStatus.textContent = 'HTTPS 환경(GitHub Pages 등)에서만 퀴즈 인증을 사용할 수 있습니다.';
+          } else {
+            el.setStatus.textContent = '정답이 아닙니다. 다시 입력해 주세요.';
+          }
+        } finally {
+          el.btnSetQuizOk.disabled = false;
         }
       }
 
       el.btnSettings.addEventListener('click', () => {
         openSettingsModal('', false);
       });
+      el.btnSetQuizOk.addEventListener('click', handleQuizUnlock);
+      el.setQuizInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.isComposing) {
+          e.preventDefault();
+          handleQuizUnlock();
+        }
+      });
       el.btnSetKeySave.addEventListener('click', () => {
         const val = (el.setApiKeyInput.value || '').trim();
         if (!val) {
-          el.setStatus.textContent = 'Gemini API 키를 입력해 주세요.';
+          el.setStatus.textContent = 'API 키를 입력해 주세요.';
           return;
         }
         setGeminiKey(val);
@@ -5451,7 +5495,8 @@
       });
       el.btnSetKeyDel.addEventListener('click', () => {
         setGeminiKey('');
-        el.setStatus.textContent = '저장된 API 키를 삭제했습니다.';
+        if (el.setQuizInput) el.setQuizInput.value = '';
+        el.setStatus.textContent = 'AI 인증이 해제되었습니다.';
       });
       el.btnCloseSettings.addEventListener('click', () => {
         el.settingsModal.classList.add('hidden');
@@ -5798,10 +5843,72 @@
         } catch (e) {}
         refreshTrKeyUI();
       }
+      const ENCRYPTED_KEY_BLOB = {"s": "4pV6NtHUpHziqNeIw3IT9w==", "i": "fn4OefaA9HX5gNHX", "c": "CVG27SBM6SVg458D6nK6kfXuEuHqnjMmyiHU3iGNR+k6+kKydb2hfpr4rxzahhBByBKOeNqD9jcimNJJMm4Gri2rSp8Q"};
+
+      function b64ToBytes(b64) {
+        const bin = atob(b64);
+        const arr = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+        return arr;
+      }
+
+      async function decryptKeyWithQuizAnswer(answer) {
+        const clean = (answer || '').trim();
+        if (!clean) throw new Error('EMPTY');
+        if (!window.crypto || !window.crypto.subtle) throw new Error('NO_SUBTLE');
+        const enc = new TextEncoder();
+        const keyMaterial = await window.crypto.subtle.importKey(
+          'raw',
+          enc.encode(clean),
+          { name: 'PBKDF2' },
+          false,
+          ['deriveKey']
+        );
+        const aesKey = await window.crypto.subtle.deriveKey(
+          {
+            name: 'PBKDF2',
+            salt: b64ToBytes(ENCRYPTED_KEY_BLOB.s),
+            iterations: 100000,
+            hash: 'SHA-256'
+          },
+          keyMaterial,
+          { name: 'AES-GCM', length: 256 },
+          false,
+          ['decrypt']
+        );
+        const plainBuf = await window.crypto.subtle.decrypt(
+          { name: 'AES-GCM', iv: b64ToBytes(ENCRYPTED_KEY_BLOB.i) },
+          aesKey,
+          b64ToBytes(ENCRYPTED_KEY_BLOB.c)
+        );
+        return new TextDecoder().decode(plainBuf);
+      }
+
+      (function importKeyFromUrl() {
+        try {
+          let urlKey = '';
+          const hash = window.location.hash || '';
+          if (hash.includes('key=')) {
+            const hp = new URLSearchParams(hash.replace(/^#/, ''));
+            urlKey = (hp.get('key') || '').trim();
+          }
+          if (!urlKey && window.location.search) {
+            const sp = new URLSearchParams(window.location.search);
+            urlKey = (sp.get('key') || '').trim();
+          }
+          if (urlKey) {
+            localStorage.setItem(GEMINI_KEY_STORAGE, urlKey);
+            if (window.history && window.history.replaceState) {
+              window.history.replaceState(null, '', window.location.pathname);
+            }
+          }
+        } catch (e) {}
+      })();
+
       function refreshTrKeyUI() {
         const hasKey = !!getGeminiKey().trim();
         if (el.setKeyDot) el.setKeyDot.classList.toggle('ready', hasKey);
-        if (el.setKeyBadge) el.setKeyBadge.textContent = hasKey ? '저장됨' : '미등록';
+        if (el.setKeyBadge) el.setKeyBadge.textContent = hasKey ? '인증됨' : '미인증';
         if (el.setApiKeyInput) el.setApiKeyInput.value = hasKey ? getGeminiKey() : '';
       }
       refreshTrKeyUI();
@@ -6029,7 +6136,7 @@
         }
         const apiKey = getGeminiKey().trim();
         if (!apiKey) {
-          openSettingsModal('번역하려면 먼저 Gemini API 키를 입력해 저장해 주세요.', true);
+          openSettingsModal('번역하려면 먼저 퀴즈에 답해 주세요.', true);
           return;
         }
         el.btnTrGo.disabled = true;
@@ -6599,7 +6706,7 @@
         const q = (query || '').trim();
         if (!q) return;
         if (!apiKey) {
-          openSettingsModal('AI 검색을 사용하려면 Gemini API 키를 입력해 저장해 주세요.', true);
+          openSettingsModal('AI 검색을 사용하려면 먼저 퀴즈에 답해 주세요.', true);
           return;
         }
         try {
