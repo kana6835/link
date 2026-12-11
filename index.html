@@ -2416,6 +2416,32 @@
     body.dark-mode .kdetail-hero-sub {
       color: #a5b4fc;
     }
+    .kdetail-word-text {
+      font-size: 16px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    body.dark-mode .kdetail-word-text {
+      color: #f8fafc;
+    }
+    body.dark-mode [data-ai-more-char] {
+      background: #312e81 !important;
+      border-color: #4f46e5 !important;
+      color: #e0e7ff !important;
+    }
+    body.modal-open {
+      position: fixed;
+      left: 0;
+      right: 0;
+      width: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
+    .modal-overlay,
+    .kdetail-body,
+    .modal-body {
+      overscroll-behavior: contain;
+    }
   </style>
 </head>
 <body>
@@ -4772,7 +4798,7 @@
                 <span class="kdetail-lvl-pill">${rw.level}</span>
                 <div>
                   <div class="kana-font" style="font-size:11px; color:#64748b;">${rw.yomi}</div>
-                  <div class="kana-font" style="font-size:16px; font-weight:800; color:#0f172a;">${rw.w}</div>
+                  <div class="kana-font kdetail-word-text">${rw.w}</div>
                 </div>
               </div>
               <div style="font-size:13px; font-weight:600; color:#475569; text-align:right;">${rw.mean}</div>
@@ -4895,7 +4921,7 @@
                 <span class="kdetail-lvl-pill">${rw.level || 'N5'}</span>
                 <div>
                   <div class="kana-font" style="font-size:11px; color:#64748b;">${rw.yomi}</div>
-                  <div class="kana-font" style="font-size:16px; font-weight:800; color:#0f172a;">${rw.w}</div>
+                  <div class="kana-font kdetail-word-text">${rw.w}</div>
                 </div>
               </div>
               <div style="font-size:13px; font-weight:600; color:#475569; text-align:right;">${rw.mean}</div>
@@ -5038,6 +5064,20 @@
         }
       }
 
+      let modalSavedScrollY = 0;
+      function syncModalScrollLock() {
+        const anyOpen = [el.kanjiDetailModal, el.settingsModal, el.chartModal].some((m) => m && !m.classList.contains('hidden'));
+        if (anyOpen && !document.body.classList.contains('modal-open')) {
+          modalSavedScrollY = window.scrollY || window.pageYOffset || 0;
+          document.body.style.top = `-${modalSavedScrollY}px`;
+          document.body.classList.add('modal-open');
+        } else if (!anyOpen && document.body.classList.contains('modal-open')) {
+          document.body.classList.remove('modal-open');
+          document.body.style.top = '';
+          window.scrollTo(0, modalSavedScrollY);
+        }
+      }
+
       function openKanjiDetail(item, focusChar) {
         if (!item) return;
         currentDetailWord = item;
@@ -5091,7 +5131,7 @@
                     <span class="kdetail-lvl-pill">${rw.level || 'N5'}</span>
                     <div>
                       <div class="kana-font" style="font-size:11px; color:#64748b;">${rw.yomi}</div>
-                      <div class="kana-font" style="font-size:16px; font-weight:800; color:#0f172a;">${rw.w}</div>
+                      <div class="kana-font kdetail-word-text">${rw.w}</div>
                     </div>
                   </div>
                   <div style="font-size:13px; font-weight:600; color:#475569; text-align:right;">${rw.mean}</div>
@@ -5115,11 +5155,13 @@
         }
         el.kdetailBody.innerHTML = htmlOut;
         el.kanjiDetailModal.classList.remove('hidden');
+        syncModalScrollLock();
         el.kdetailBody.scrollTop = 0;
       }
 
       function closeKanjiDetail() {
         el.kanjiDetailModal.classList.add('hidden');
+        syncModalScrollLock();
         currentDetailWord = null;
       }
 
@@ -5363,12 +5405,17 @@
         if (el.setResetConfirm) el.setResetConfirm.classList.add('hidden');
         if (el.setStatus) el.setStatus.textContent = '';
         el.settingsModal.classList.remove('hidden');
+        syncModalScrollLock();
       });
       el.btnCloseSettings.addEventListener('click', () => {
         el.settingsModal.classList.add('hidden');
+        syncModalScrollLock();
       });
       el.settingsModal.addEventListener('click', (e) => {
-        if (e.target === el.settingsModal) el.settingsModal.classList.add('hidden');
+        if (e.target === el.settingsModal) {
+          el.settingsModal.classList.add('hidden');
+          syncModalScrollLock();
+        }
       });
       el.setDarkToggle.addEventListener('change', () => {
         state.darkMode = el.setDarkToggle.checked;
@@ -5627,6 +5674,7 @@
           : (['N5', 'N4', 'N3', 'N2'].includes(state.kanjiScope) ? state.kanjiScope : 'N5');
         renderChart();
         el.chartModal.classList.remove('hidden');
+        syncModalScrollLock();
       });
 
       el.chartSwitchBtns.forEach((btn) => {
@@ -6118,12 +6166,14 @@
 
       el.btnCloseChart.addEventListener('click', () => {
         el.chartModal.classList.add('hidden');
+        syncModalScrollLock();
         el.answerInput.focus({ preventScroll: true });
       });
 
       el.chartModal.addEventListener('click', (e) => {
         if (e.target === el.chartModal) {
           el.chartModal.classList.add('hidden');
+          syncModalScrollLock();
           el.answerInput.focus({ preventScroll: true });
         }
       });
