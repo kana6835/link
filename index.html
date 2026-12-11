@@ -2119,6 +2119,217 @@
     .animate-pop {
       animation: popIn 0.2s ease-out;
     }
+
+    /* Settings Modal */
+    .set-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 14px 16px 18px;
+    }
+    .set-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+    }
+    .set-row-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .set-row-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .set-row-sub {
+      font-size: 11px;
+      color: #64748b;
+    }
+    .set-seg {
+      display: inline-flex;
+      background: #e2e8f0;
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .set-seg-btn {
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #475569;
+      cursor: pointer;
+    }
+    .set-seg-btn.active {
+      background: #4f46e5;
+      color: #ffffff;
+    }
+    .set-action-btn {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      color: #0f172a;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .set-action-btn.danger {
+      background: #fff5f5;
+      border-color: #fecaca;
+      color: #dc2626;
+    }
+    .set-confirm-box {
+      padding: 12px;
+      border-radius: 14px;
+      background: #fff5f5;
+      border: 1px solid #fecaca;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 12px;
+      color: #991b1b;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+    .set-confirm-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .set-status {
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: #4f46e5;
+      min-height: 18px;
+    }
+
+    /* Dark Mode */
+    body.dark-mode {
+      background: #0f172a;
+      color: #f1f5f9;
+    }
+    body.dark-mode .header-title,
+    body.dark-mode .prompt-char,
+    body.dark-mode .srch-word-main,
+    body.dark-mode .tr-output-main,
+    body.dark-mode .tr-hist-dst,
+    body.dark-mode .tr-lang-group,
+    body.dark-mode .kdetail-hero-char,
+    body.dark-mode .kdetail-sim-char,
+    body.dark-mode .kdetail-part-char,
+    body.dark-mode .kdetail-mean-text,
+    body.dark-mode .set-row-title {
+      color: #f8fafc;
+    }
+    body.dark-mode .header-sub,
+    body.dark-mode .stat-label,
+    body.dark-mode .tr-hist-src,
+    body.dark-mode .tr-hist-ko,
+    body.dark-mode .srch-ex-ko,
+    body.dark-mode .kdetail-sec-label,
+    body.dark-mode .kdetail-hero-sub,
+    body.dark-mode .set-row-sub,
+    body.dark-mode .example-ko {
+      color: #94a3b8;
+    }
+    body.dark-mode .header-btn,
+    body.dark-mode .stat-card,
+    body.dark-mode .quiz-card,
+    body.dark-mode .translator-card,
+    body.dark-mode .search-card,
+    body.dark-mode .modal-card,
+    body.dark-mode .kdetail-modal-box,
+    body.dark-mode .kdetail-header,
+    body.dark-mode .kdetail-footer,
+    body.dark-mode .mistakes-box {
+      background: #1e293b;
+      border-color: #334155;
+      color: #f1f5f9;
+    }
+    body.dark-mode .tabs,
+    body.dark-mode .seg-bar,
+    body.dark-mode .set-seg {
+      background: #1e293b;
+      border: 1px solid #334155;
+    }
+    body.dark-mode .tab-btn,
+    body.dark-mode .scope-btn,
+    body.dark-mode .set-seg-btn {
+      color: #cbd5e1;
+    }
+    body.dark-mode .tab-btn.active {
+      background: #4f46e5;
+      color: #ffffff;
+    }
+    body.dark-mode .tr-textarea,
+    body.dark-mode .tr-key-box,
+    body.dark-mode .tr-key-input,
+    body.dark-mode .srch-input,
+    body.dark-mode .srch-item,
+    body.dark-mode .srch-ex-row,
+    body.dark-mode .tr-hist-item,
+    body.dark-mode .tr-hist-empty,
+    body.dark-mode .srch-empty,
+    body.dark-mode .kdetail-word-item,
+    body.dark-mode .kdetail-part-box,
+    body.dark-mode .kdetail-sim-card,
+    body.dark-mode .kdetail-story,
+    body.dark-mode .kdetail-hero,
+    body.dark-mode .answer-input,
+    body.dark-mode .choice-btn,
+    body.dark-mode .set-row,
+    body.dark-mode .set-action-btn,
+    body.dark-mode .example-box,
+    body.dark-mode .kanji-meaning-box {
+      background: #0f172a;
+      border-color: #334155;
+      color: #f1f5f9;
+    }
+    body.dark-mode .srch-item.kanji-hit {
+      background: #1e1b4b;
+      border-color: #4338ca;
+    }
+    body.dark-mode .tr-pill-btn,
+    body.dark-mode .tr-key-btn,
+    body.dark-mode .tr-hist-btn,
+    body.dark-mode .srch-mini-btn,
+    body.dark-mode .srch-hist-chip,
+    body.dark-mode .srch-ex-spk,
+    body.dark-mode .kdetail-close-foot,
+    body.dark-mode .mini-btn,
+    body.dark-mode .vocab-ctrl-btn {
+      background: #334155;
+      border-color: #475569;
+      color: #f1f5f9;
+    }
+    body.dark-mode .srch-ex-jp,
+    body.dark-mode .kdetail-word-item div,
+    body.dark-mode .modal-title,
+    body.dark-mode .example-jp {
+      color: #f1f5f9;
+    }
+    body.dark-mode ruby rt {
+      color: #a5b4fc !important;
+    }
+    body.dark-mode .tr-divider,
+    body.dark-mode .tr-history-wrap,
+    body.dark-mode .srch-exs,
+    body.dark-mode .modal-header {
+      border-color: #334155;
+    }
   </style>
 </head>
 <body>
@@ -2131,16 +2342,11 @@
         <p class="header-sub">가나 · 한자 · 어휘 · 조사 마스터</p>
       </div>
       <div class="header-actions">
-        <button id="btn-slow" type="button" title="발음 속도 (보통/느리게)" class="header-btn">
-          <span id="slow-icon">🐢</span>
-          <span id="slow-label">보통</span>
-        </button>
-        <button id="btn-sound" type="button" title="효과음 켜기/끄기" class="header-btn">
-          <span id="sound-icon">🔊</span>
-          <span class="sound-label" id="sound-label">효과음</span>
-        </button>
         <button id="btn-chart" type="button" class="header-btn">
           50음도 표
+        </button>
+        <button id="btn-settings" type="button" class="header-btn" title="설정" aria-label="설정">
+          ⚙️
         </button>
       </div>
     </header>
@@ -2522,6 +2728,63 @@
     </div>
   </div>
 
+  <!-- 설정 Modal -->
+  <div id="settings-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="앱 설정">
+    <div class="modal-card" style="max-width:420px;">
+      <div class="modal-header">
+        <h2 class="modal-title">⚙️ 설정</h2>
+        <button id="btn-close-settings" type="button" class="modal-close" aria-label="닫기">✕</button>
+      </div>
+      <div class="set-list">
+        <div class="set-row">
+          <div class="set-row-info">
+            <span class="set-row-title">🌙 다크 모드</span>
+            <span class="set-row-sub">어두운 화면 테마 적용</span>
+          </div>
+          <label class="tr-polite-wrap">
+            <input id="set-dark-toggle" type="checkbox" class="tr-polite-input hidden" />
+            <span class="tr-switch"></span>
+          </label>
+        </div>
+
+        <div class="set-row">
+          <div class="set-row-info">
+            <span class="set-row-title">🐢 재생 속도</span>
+            <span class="set-row-sub">일본어 발음 읽기 속도</span>
+          </div>
+          <div class="set-seg">
+            <button type="button" class="set-seg-btn active" data-set-speed="normal">보통</button>
+            <button type="button" class="set-seg-btn" data-set-speed="slow">느리게</button>
+          </div>
+        </div>
+
+        <div class="set-row">
+          <div class="set-row-info">
+            <span class="set-row-title">🔊 효과음</span>
+            <span class="set-row-sub">정답·오답 알림 소리</span>
+          </div>
+          <label class="tr-polite-wrap">
+            <input id="set-sound-toggle" type="checkbox" class="tr-polite-input hidden" checked />
+            <span class="tr-switch"></span>
+          </label>
+        </div>
+
+        <button id="btn-set-reload" type="button" class="set-action-btn">🔄 새로고침</button>
+        <button id="btn-set-reset-data" type="button" class="set-action-btn danger">🗑️ 데이터 초기화 (API 키 유지)</button>
+
+        <div id="set-reset-confirm" class="set-confirm-box hidden">
+          <div>학습 점수, 오답노트, 한자 SRS, 번역·검색 기록, AI 한자 캐시를 모두 초기화할까요?<br/>(저장된 Gemini API 키는 지워지지 않습니다)</div>
+          <div class="set-confirm-btns">
+            <button id="btn-set-reset-cancel" type="button" class="set-action-btn">취소</button>
+            <button id="btn-set-reset-ok" type="button" class="set-action-btn danger">초기화 확인</button>
+          </div>
+        </div>
+
+        <div id="set-status" class="set-status"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- 50음도 표 Modal -->
   <div id="chart-modal" class="modal-overlay hidden">
     <div class="modal-card">
@@ -2664,6 +2927,7 @@
         practiceMistakesOnly: false,
         soundEnabled: true,
         slowSpeech: false,
+        darkMode: false,
         autoNext: true,
         showPair: true,
         showExample: true,
@@ -2727,10 +2991,18 @@
         btnNextEx: document.getElementById('btn-next-ex'),
         btnChart: document.getElementById('btn-chart'),
         toggleAutoNext: document.getElementById('toggle-auto-next'),
-        btnSlow: document.getElementById('btn-slow'),
-        slowLabel: document.getElementById('slow-label'),
-        btnSound: document.getElementById('btn-sound'),
-        soundIcon: document.getElementById('sound-icon'),
+        btnSettings: document.getElementById('btn-settings'),
+        settingsModal: document.getElementById('settings-modal'),
+        btnCloseSettings: document.getElementById('btn-close-settings'),
+        setDarkToggle: document.getElementById('set-dark-toggle'),
+        setSpeedBtns: document.querySelectorAll('[data-set-speed]'),
+        setSoundToggle: document.getElementById('set-sound-toggle'),
+        btnSetReload: document.getElementById('btn-set-reload'),
+        btnSetResetData: document.getElementById('btn-set-reset-data'),
+        setResetConfirm: document.getElementById('set-reset-confirm'),
+        btnSetResetCancel: document.getElementById('btn-set-reset-cancel'),
+        btnSetResetOk: document.getElementById('btn-set-reset-ok'),
+        setStatus: document.getElementById('set-status'),
 
         btnCloseChart: document.getElementById('btn-close-chart'),
         chartModal: document.getElementById('chart-modal'),
@@ -2869,6 +3141,7 @@
             kanjiMode: state.kanjiMode,
             soundEnabled: state.soundEnabled,
             slowSpeech: state.slowSpeech,
+            darkMode: state.darkMode,
             autoNext: state.autoNext,
             showPair: state.showPair,
             showExample: state.showExample,
@@ -2890,7 +3163,7 @@
             if (['hiragana', 'katakana', 'mixed'].includes(saved.tab)) {
               state.tab = 'kana';
               state.kanaScriptMode = saved.tab;
-            } else if (['kana', 'kanji', 'vocab', 'translate'].includes(saved.tab)) {
+            } else if (['kana', 'kanji', 'vocab', 'translate', 'search'].includes(saved.tab)) {
               state.tab = saved.tab;
             }
             if (['hiragana', 'katakana', 'mixed'].includes(saved.kanaScriptMode)) state.kanaScriptMode = saved.kanaScriptMode;
@@ -2903,6 +3176,7 @@
             if (typeof saved.vocabShuffle === 'boolean') state.vocabShuffle = saved.vocabShuffle;
             if (typeof saved.soundEnabled === 'boolean') state.soundEnabled = saved.soundEnabled;
             if (typeof saved.slowSpeech === 'boolean') state.slowSpeech = saved.slowSpeech;
+            if (typeof saved.darkMode === 'boolean') state.darkMode = saved.darkMode;
             if (typeof saved.autoNext === 'boolean') state.autoNext = saved.autoNext;
             if (typeof saved.showPair === 'boolean') state.showPair = saved.showPair;
             if (typeof saved.showExample === 'boolean') state.showExample = saved.showExample;
@@ -2913,8 +3187,7 @@
           }
         } catch (e) {}
 
-        el.soundIcon.textContent = state.soundEnabled ? '🔊' : '🔇';
-        applySlowButtonUI();
+        applySettingsModalUI();
         el.toggleAutoNext.checked = state.autoNext;
         el.togglePair.checked = state.showPair;
         el.toggleExample.checked = state.showExample;
@@ -4988,16 +5261,78 @@
         saveSettings();
       });
 
-      el.btnSlow.addEventListener('click', () => {
-        state.slowSpeech = !state.slowSpeech;
-        applySlowButtonUI();
+      function applySettingsModalUI() {
+        document.body.classList.toggle('dark-mode', !!state.darkMode);
+        if (el.setDarkToggle) el.setDarkToggle.checked = !!state.darkMode;
+        if (el.setSoundToggle) el.setSoundToggle.checked = !!state.soundEnabled;
+        if (el.setSpeedBtns) {
+          el.setSpeedBtns.forEach((b) => {
+            b.classList.toggle('active', b.dataset.setSpeed === (state.slowSpeech ? 'slow' : 'normal'));
+          });
+        }
+      }
+
+      el.btnSettings.addEventListener('click', () => {
+        applySettingsModalUI();
+        if (el.setResetConfirm) el.setResetConfirm.classList.add('hidden');
+        if (el.setStatus) el.setStatus.textContent = '';
+        el.settingsModal.classList.remove('hidden');
+      });
+      el.btnCloseSettings.addEventListener('click', () => {
+        el.settingsModal.classList.add('hidden');
+      });
+      el.settingsModal.addEventListener('click', (e) => {
+        if (e.target === el.settingsModal) el.settingsModal.classList.add('hidden');
+      });
+      el.setDarkToggle.addEventListener('change', () => {
+        state.darkMode = el.setDarkToggle.checked;
+        applySettingsModalUI();
         saveSettings();
       });
-
-      el.btnSound.addEventListener('click', () => {
-        state.soundEnabled = !state.soundEnabled;
-        el.soundIcon.textContent = state.soundEnabled ? '🔊' : '🔇';
+      el.setSoundToggle.addEventListener('change', () => {
+        state.soundEnabled = el.setSoundToggle.checked;
         saveSettings();
+      });
+      el.setSpeedBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.slowSpeech = btn.dataset.setSpeed === 'slow';
+          applySettingsModalUI();
+          saveSettings();
+        });
+      });
+      el.btnSetReload.addEventListener('click', () => {
+        window.location.reload();
+      });
+      el.btnSetResetData.addEventListener('click', () => {
+        el.setResetConfirm.classList.remove('hidden');
+        el.setStatus.textContent = '';
+      });
+      el.btnSetResetCancel.addEventListener('click', () => {
+        el.setResetConfirm.classList.add('hidden');
+      });
+      el.btnSetResetOk.addEventListener('click', () => {
+        try {
+          localStorage.removeItem(PROGRESS_KEY);
+          localStorage.removeItem(TR_HISTORY_STORAGE);
+          localStorage.removeItem(SRCH_HISTORY_STORAGE);
+          localStorage.removeItem(SRCH_AI_CACHE_STORAGE);
+          localStorage.removeItem(AI_KANJI_CACHE_KEY);
+        } catch (e) {}
+        state.correct = 0;
+        state.total = 0;
+        state.streak = 0;
+        state.bestStreak = 0;
+        state.mistakes = [];
+        state.kanjiSrs = {};
+        state.practiceMistakesOnly = false;
+        updateStatsUI();
+        renderMistakes();
+        renderTrHistory();
+        renderSrchHistory();
+        renderSearchResults('');
+        if (state.tab !== 'translate' && state.tab !== 'search') pickNextQuestion();
+        el.setResetConfirm.classList.add('hidden');
+        el.setStatus.textContent = '초기화 완료! (Gemini API 키는 유지되었습니다)';
       });
 
       el.btnHint.addEventListener('click', () => {
@@ -5031,13 +5366,7 @@
         el.hintText.classList.add('visible');
       }
 
-      function applySlowButtonUI() {
-        if (!el.btnSlow || !el.slowLabel) return;
-        el.slowLabel.textContent = state.slowSpeech ? '느리게' : '보통';
-        el.btnSlow.style.background = state.slowSpeech ? '#eef2ff' : '#ffffff';
-        el.btnSlow.style.borderColor = state.slowSpeech ? '#6366f1' : '#e2e8f0';
-        el.btnSlow.style.color = state.slowSpeech ? '#4338ca' : '#334155';
-      }
+
 
       function getSpeechRate(kind) {
         if (kind === 'kana') return state.slowSpeech ? 0.45 : 0.62;
