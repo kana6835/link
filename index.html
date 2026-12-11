@@ -108,7 +108,7 @@
     /* Tabs */
     .tabs {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       gap: 6px;
       padding: 6px;
       background: rgba(226, 232, 240, 0.75);
@@ -1687,6 +1687,262 @@
       color: #64748b;
       line-height: 1.4;
     }
+
+    /* Search Tab Card */
+    .search-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 24px;
+      padding: 18px 18px 22px;
+      color: #0f172a;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .srch-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .srch-input-wrap {
+      flex: 1;
+      min-width: 0;
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .srch-input {
+      width: 100%;
+      min-width: 0;
+      padding: 11px 34px 11px 14px;
+      border-radius: 14px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      font-size: 15px;
+      font-weight: 600;
+      color: #0f172a;
+      outline: none;
+      box-sizing: border-box;
+    }
+    .srch-input:focus {
+      border-color: #6366f1;
+      background: #ffffff;
+    }
+    .srch-clear-btn {
+      position: absolute;
+      right: 8px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #e2e8f0;
+      color: #475569;
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .srch-go-btn {
+      flex-shrink: 0;
+      white-space: nowrap;
+      padding: 11px 16px;
+      border-radius: 14px;
+      background: #4f46e5;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.25);
+    }
+    .srch-hist-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .srch-hist-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 800;
+      color: #64748b;
+    }
+    .srch-hist-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .srch-hist-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 8px 5px 11px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      font-size: 13px;
+      font-weight: 700;
+      color: #334155;
+      cursor: pointer;
+    }
+    .srch-hist-chip:active {
+      background: #eef2ff;
+      border-color: #c7d2fe;
+    }
+    .srch-hist-del {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #e2e8f0;
+      color: #64748b;
+      font-size: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .srch-hist-del:hover {
+      background: #fecaca;
+      color: #dc2626;
+    }
+    .srch-results {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .srch-sec-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: #64748b;
+      margin-top: 2px;
+    }
+    .srch-item {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .srch-item.kanji-hit {
+      background: #eef2ff;
+      border-color: #c7d2fe;
+    }
+    .srch-item-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .srch-word-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .srch-word-main {
+      font-size: 22px;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.25;
+    }
+    .srch-word-yomi {
+      font-size: 12px;
+      font-weight: 600;
+      color: #4f46e5;
+    }
+    .srch-word-mean {
+      font-size: 14px;
+      font-weight: 700;
+      color: #334155;
+      margin-top: 2px;
+    }
+    .srch-item-btns {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .srch-mini-btn {
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      color: #334155;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .srch-mini-btn.primary {
+      background: #eef2ff;
+      border-color: #c7d2fe;
+      color: #4338ca;
+    }
+    .srch-exs {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-top: 8px;
+      border-top: 1px solid #e2e8f0;
+    }
+    .srch-ex-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 7px 10px;
+    }
+    .srch-ex-jp {
+      font-size: 13px;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.4;
+    }
+    .srch-ex-ko {
+      font-size: 12px;
+      color: #64748b;
+      margin-top: 1px;
+    }
+    .srch-ex-spk {
+      flex-shrink: 0;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .srch-ai-btn {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 14px;
+      background: #eef2ff;
+      border: 1px solid #c7d2fe;
+      color: #4338ca;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+    .srch-empty {
+      text-align: center;
+      font-size: 13px;
+      color: #94a3b8;
+      padding: 18px 10px;
+      background: #f8fafc;
+      border-radius: 14px;
+      border: 1px dashed #e2e8f0;
+    }
     .tr-mic-btn.listening {
       background: #ef4444;
       border-color: #fee2e2;
@@ -1897,6 +2153,9 @@
       </button>
       <button type="button" data-tab="translate" class="tab-btn">
         번역 <span class="kana-font tab-kana">訳</span>
+      </button>
+      <button type="button" data-tab="search" class="tab-btn">
+        검색 <span class="kana-font tab-kana">検</span>
       </button>
     </nav>
 
@@ -2179,6 +2438,28 @@
           </div>
         </div>
         <div id="tr-history-list" class="tr-history-list"></div>
+      </div>
+    </section>
+
+    <!-- Search Card -->
+    <section id="search-card" class="search-card hidden" aria-label="한자 및 어휘 검색">
+      <div class="srch-bar">
+        <div class="srch-input-wrap">
+          <input id="srch-input" type="search" class="srch-input" enterkeyhint="search" placeholder="한자(午), 일본어(午前), 뜻(오전) 검색" autocomplete="off" />
+          <button id="btn-srch-clear" type="button" class="srch-clear-btn hidden" title="지우기">✕</button>
+        </div>
+        <button id="btn-srch-go" type="button" class="srch-go-btn">검색</button>
+      </div>
+
+      <div id="srch-hist-wrap" class="srch-hist-wrap hidden">
+        <div class="srch-hist-head">
+          <span>최근 검색 기록</span>
+        </div>
+        <div id="srch-hist-chips" class="srch-hist-chips"></div>
+      </div>
+
+      <div id="srch-results" class="srch-results">
+        <div class="srch-empty">한자(예: 午), 일본어 단어, 히라가나 발음, 한국어 뜻으로 검색해 보세요.</div>
       </div>
     </section>
 
@@ -2501,6 +2782,13 @@
         btnTrMic: document.getElementById('btn-tr-mic'),
         trHistoryCount: document.getElementById('tr-history-count'),
         trHistoryList: document.getElementById('tr-history-list'),
+        searchCard: document.getElementById('search-card'),
+        srchInput: document.getElementById('srch-input'),
+        btnSrchClear: document.getElementById('btn-srch-clear'),
+        btnSrchGo: document.getElementById('btn-srch-go'),
+        srchHistWrap: document.getElementById('srch-hist-wrap'),
+        srchHistChips: document.getElementById('srch-hist-chips'),
+        srchResults: document.getElementById('srch-results'),
         btnSpeak: document.getElementById('btn-speak'),
         btnHint: document.getElementById('btn-hint'),
         kanaChar: document.getElementById('kana-char'),
@@ -3849,15 +4137,18 @@
         const isKanjiTab = state.tab === 'kanji';
         const isVocabTab = state.tab === 'vocab';
         const isTranslateTab = state.tab === 'translate';
+        const isSearchTab = state.tab === 'search';
+        const isToolTab = isTranslateTab || isSearchTab;
         const isWordTab = isKanjiTab || isVocabTab;
-        if (el.optionsBar) el.optionsBar.classList.toggle('hidden', isTranslateTab);
-        if (el.quizCard) el.quizCard.classList.toggle('hidden', isTranslateTab);
+        if (el.optionsBar) el.optionsBar.classList.toggle('hidden', isToolTab);
+        if (el.quizCard) el.quizCard.classList.toggle('hidden', isToolTab);
         if (el.translatorCard) el.translatorCard.classList.toggle('hidden', !isTranslateTab);
-        el.kanaScopeGroup.classList.toggle('hidden', isWordTab || isTranslateTab);
-        if (el.scoreboard) el.scoreboard.classList.toggle('hidden', isWordTab || isTranslateTab);
+        if (el.searchCard) el.searchCard.classList.toggle('hidden', !isSearchTab);
+        el.kanaScopeGroup.classList.toggle('hidden', isWordTab || isToolTab);
+        if (el.scoreboard) el.scoreboard.classList.toggle('hidden', isWordTab || isToolTab);
         const resetWrap = document.querySelector('.reset-wrap');
-        if (resetWrap) resetWrap.classList.toggle('hidden', isVocabTab || isTranslateTab);
-        if (el.mistakesSection && (isVocabTab || isTranslateTab)) el.mistakesSection.classList.add('hidden');
+        if (resetWrap) resetWrap.classList.toggle('hidden', isVocabTab || isToolTab);
+        if (el.mistakesSection && (isVocabTab || isToolTab)) el.mistakesSection.classList.add('hidden');
         el.kanjiScopeGroup.classList.toggle('hidden', !isKanjiTab);
         el.vocabScopeGroup.classList.toggle('hidden', !isVocabTab);
         el.togglePairLabel.textContent = isWordTab ? '뜻 보기' : '짝꿍 문자 보기';
@@ -3908,7 +4199,7 @@
       }
 
       function renderMistakes() {
-        if (state.tab === 'vocab' || state.tab === 'translate' || state.mistakes.length === 0) {
+        if (state.tab === 'vocab' || state.tab === 'translate' || state.tab === 'search' || state.mistakes.length === 0) {
           el.mistakesSection.classList.add('hidden');
           return;
         }
@@ -4534,7 +4825,7 @@
           renderTabs();
           renderScope();
           renderMistakes();
-          if (state.tab !== 'translate') pickNextQuestion();
+          if (state.tab !== 'translate' && state.tab !== 'search') pickNextQuestion();
         });
       });
 
@@ -5468,6 +5759,370 @@
         el.translatorCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
 
+      const SRCH_HISTORY_STORAGE = 'kana_kanji_srch_history_v1';
+      const SRCH_AI_CACHE_STORAGE = 'kana_kanji_srch_ai_cache_v1';
+      let currentSearchWords = [];
+      let currentSearchKanjiMap = {};
+
+      function loadSrchHistory() {
+        try {
+          const raw = JSON.parse(localStorage.getItem(SRCH_HISTORY_STORAGE) || '[]');
+          return Array.isArray(raw) ? raw : [];
+        } catch (e) { return []; }
+      }
+      function saveSrchHistory(list) {
+        try {
+          localStorage.setItem(SRCH_HISTORY_STORAGE, JSON.stringify(list.slice(0, 30)));
+        } catch (e) {}
+      }
+      function addSrchHistory(q) {
+        const clean = (q || '').trim();
+        if (!clean) return;
+        const list = loadSrchHistory().filter((x) => x !== clean);
+        list.unshift(clean);
+        saveSrchHistory(list);
+        renderSrchHistory();
+      }
+      function deleteSrchHistory(q) {
+        const list = loadSrchHistory().filter((x) => x !== q);
+        saveSrchHistory(list);
+        renderSrchHistory();
+      }
+      function renderSrchHistory() {
+        const list = loadSrchHistory();
+        if (!el.srchHistWrap || !el.srchHistChips) return;
+        el.srchHistWrap.classList.toggle('hidden', list.length === 0);
+        el.srchHistChips.innerHTML = '';
+        list.forEach((q) => {
+          const chip = document.createElement('div');
+          chip.className = 'srch-hist-chip';
+          chip.dataset.srchHist = q;
+          const lbl = document.createElement('span');
+          lbl.textContent = q;
+          const del = document.createElement('button');
+          del.type = 'button';
+          del.className = 'srch-hist-del';
+          del.dataset.srchDel = q;
+          del.title = '검색 기록 삭제';
+          del.textContent = '✕';
+          chip.appendChild(lbl);
+          chip.appendChild(del);
+          el.srchHistChips.appendChild(chip);
+        });
+      }
+
+      function buildWordSearchPool() {
+        const seen = new Set();
+        const pool = [];
+        const addAll = (arr, fallbackLvl) => {
+          if (!Array.isArray(arr)) return;
+          arr.forEach((item) => {
+            if (!item || !item.w || seen.has(item.w)) return;
+            seen.add(item.w);
+            pool.push({
+              w: item.w,
+              yomi: item.yomi || '',
+              ko: Array.isArray(item.ko) ? item.ko : [],
+              mean: item.mean || '',
+              level: item.level || fallbackLvl,
+              exs: Array.isArray(item.exs) ? item.exs : []
+            });
+          });
+        };
+        addAll(KANJI_WORDS, '한자');
+        if (typeof VOCAB_WORDS !== 'undefined') addAll(VOCAB_WORDS, '어휘');
+        if (typeof BASIC_VOCAB !== 'undefined') addAll(BASIC_VOCAB, '기초');
+        if (typeof VERB_EXPR_WORDS !== 'undefined') addAll(VERB_EXPR_WORDS, '표현');
+        return pool;
+      }
+
+      function createExRowsHtml(exs) {
+        if (!Array.isArray(exs) || !exs.length) return '';
+        const rows = exs.slice(0, 3).map((ex) => {
+          const jp = Array.isArray(ex) ? (ex[0] || '') : (ex.jp || '');
+          const ko = Array.isArray(ex) ? (ex[1] || '') : (ex.ko || '');
+          if (!jp) return '';
+          return `<div class="srch-ex-row">
+            <div>
+              <div class="srch-ex-jp kana-font">${jp}</div>
+              ${ko ? `<div class="srch-ex-ko">${ko}</div>` : ''}
+            </div>
+            <button type="button" class="srch-ex-spk" data-srch-speak="${jp.replace(/"/g, '&quot;')}" title="예문 듣기">🔊</button>
+          </div>`;
+        }).join('');
+        return rows ? `<div class="srch-exs">${rows}</div>` : '';
+      }
+
+      function renderSearchResults(query, aiData) {
+        const q = (query || '').trim();
+        el.srchResults.innerHTML = '';
+        currentSearchWords = [];
+        currentSearchKanjiMap = {};
+
+        if (!q) {
+          el.srchResults.innerHTML = '<div class="srch-empty">한자(예: 午), 일본어 단어, 히라가나 발음, 한국어 뜻으로 검색해 보세요.</div>';
+          return;
+        }
+
+        const qLower = q.toLowerCase();
+        const kanjiMatches = [];
+        const seenKanji = new Set();
+
+        const queryKanjis = q.match(/[一-鿿]/g) || [];
+        queryKanjis.forEach((ch) => {
+          if (!seenKanji.has(ch)) {
+            seenKanji.add(ch);
+            const d = N5_KANJI_DETAILS[ch];
+            kanjiMatches.push({ ch, d });
+          }
+        });
+
+        if (queryKanjis.length === 0) {
+          Object.keys(N5_KANJI_DETAILS).forEach((ch) => {
+            if (kanjiMatches.length >= 6) return;
+            const d = N5_KANJI_DETAILS[ch];
+            const hay = `${d.hun || ''} ${(d.on || []).join(' ')} ${(d.kun || []).join(' ')}`.toLowerCase();
+            if (hay.includes(qLower) && !seenKanji.has(ch)) {
+              seenKanji.add(ch);
+              kanjiMatches.push({ ch, d });
+            }
+          });
+        }
+
+        const pool = buildWordSearchPool();
+        const wordMatches = [];
+        const seenWords = new Set();
+
+        pool.forEach((item) => {
+          const hay = `${item.w} ${item.yomi} ${item.mean} ${item.ko.join(' ')}`.toLowerCase();
+          if (hay.includes(qLower) && !seenWords.has(item.w)) {
+            seenWords.add(item.w);
+            wordMatches.push(item);
+          }
+        });
+
+        // Also include series group words if query matches a series
+        if (typeof findSeriesGroup === 'function') {
+          const grp = findSeriesGroup(q, queryKanjis[0] || null);
+          if (grp && Array.isArray(grp.items)) {
+            grp.items.forEach((gi) => {
+              if (!seenWords.has(gi.w)) {
+                const found = pool.find((p) => p.w === gi.w);
+                seenWords.add(gi.w);
+                wordMatches.push(found || { w: gi.w, yomi: gi.yomi, ko: [], mean: gi.mean, level: gi.level || '세트', exs: [] });
+              }
+            });
+          }
+        }
+
+        if (aiData && Array.isArray(aiData.words)) {
+          aiData.words.forEach((aw) => {
+            if (aw && aw.w && !seenWords.has(aw.w)) {
+              seenWords.add(aw.w);
+              wordMatches.push({
+                w: aw.w,
+                yomi: aw.yomi || '',
+                ko: [],
+                mean: aw.mean || '',
+                level: 'AI',
+                exs: Array.isArray(aw.exs) ? aw.exs : []
+              });
+            }
+          });
+        }
+
+        wordMatches.sort((a, b) => {
+          const aExact = a.w === q || a.yomi === q ? 0 : 1;
+          const bExact = b.w === q || b.yomi === q ? 0 : 1;
+          return aExact - bExact;
+        });
+
+        let htmlOut = '';
+
+        if (kanjiMatches.length) {
+          htmlOut += `<div class="srch-sec-label">한자 정보 (${kanjiMatches.length})</div>`;
+          kanjiMatches.forEach((km) => {
+            const ch = km.ch;
+            const d = km.d;
+            const yomiStr = d ? [...(d.on || []), ...(d.kun || [])].slice(0, 4).join(' · ') : '';
+            const hunStr = d ? d.hun : '미등록 한자 (상세보기에서 AI 조회 가능)';
+            const speakVal = d ? ((d.kun && d.kun[0]) || (d.on && d.on[0]) || ch) : ch;
+            currentSearchKanjiMap[ch] = { w: ch, yomi: speakVal, mean: d ? d.hun : '', level: d ? '한자' : 'AI 조회' };
+            htmlOut += `<div class="srch-item kanji-hit">
+              <div class="srch-item-top">
+                <div class="srch-word-wrap">
+                  <span class="kdetail-lvl-pill">한자</span>
+                  <div>
+                    <div class="srch-word-main kana-font">${ch}</div>
+                    ${yomiStr ? `<div class="srch-word-yomi kana-font">${yomiStr}</div>` : ''}
+                    <div class="srch-word-mean">${hunStr}</div>
+                  </div>
+                </div>
+                <div class="srch-item-btns">
+                  <button type="button" class="srch-mini-btn" data-srch-speak="${speakVal}">🔊</button>
+                  <button type="button" class="srch-mini-btn primary" data-srch-kanji="${ch}">📖 상세보기</button>
+                </div>
+              </div>
+            </div>`;
+          });
+        }
+
+        const displayWords = wordMatches.slice(0, 30);
+        if (displayWords.length) {
+          htmlOut += `<div class="srch-sec-label">관련 어휘 및 예문 (${wordMatches.length}개${wordMatches.length > 30 ? ' 중 상위 30개' : ''})</div>`;
+          displayWords.forEach((item, idx) => {
+            currentSearchWords.push(item);
+            const hasKanji = /[一-鿿]/.test(item.w);
+            htmlOut += `<div class="srch-item">
+              <div class="srch-item-top">
+                <div class="srch-word-wrap">
+                  <span class="kdetail-lvl-pill">${item.level || '어휘'}</span>
+                  <div>
+                    ${item.yomi ? `<div class="srch-word-yomi kana-font">${item.yomi}</div>` : ''}
+                    <div class="srch-word-main kana-font">${item.w}</div>
+                    <div class="srch-word-mean">${item.mean}</div>
+                  </div>
+                </div>
+                <div class="srch-item-btns">
+                  <button type="button" class="srch-mini-btn" data-srch-speak="${item.yomi || item.w}">🔊</button>
+                  ${hasKanji ? `<button type="button" class="srch-mini-btn primary" data-srch-word-idx="${idx}">📖 상세보기</button>` : ''}
+                </div>
+              </div>
+              ${createExRowsHtml(item.exs)}
+            </div>`;
+          });
+        } else {
+          htmlOut += `<div class="srch-empty">'${q}'에 대한 내장 어휘가 없습니다.</div>`;
+        }
+
+        if (getGeminiKey().trim() && !aiData) {
+          htmlOut += `<button type="button" class="srch-ai-btn" data-srch-ai="${q.replace(/"/g, '&quot;')}">✨ AI로 '${q}' 관련 어휘·예문 더 찾기</button>`;
+        } else if (!getGeminiKey().trim() && displayWords.length === 0) {
+          htmlOut += `<div class="srch-empty">번역 탭(⚙)에 Gemini API 키를 저장하면 N2 밖의 한자·어휘도 바로 검색됩니다.</div>`;
+        }
+
+        el.srchResults.innerHTML = htmlOut;
+      }
+
+      async function fetchAiSearchWords(query, btnEl) {
+        const apiKey = getGeminiKey().trim();
+        const q = (query || '').trim();
+        if (!apiKey || !q) return;
+        try {
+          const cached = JSON.parse(localStorage.getItem(SRCH_AI_CACHE_STORAGE) || '{}');
+          if (cached[q]) {
+            renderSearchResults(q, cached[q]);
+            return;
+          }
+        } catch (e) {}
+        if (btnEl) {
+          btnEl.disabled = true;
+          btnEl.textContent = `✨ AI로 '${q}' 관련 어휘·예문 검색 중...`;
+        }
+        const prompt = `Japanese JLPT study search for query "${q}". Provide 6 to 8 useful Japanese vocabulary words matching or containing "${q}", each with 2 natural Japanese example sentences and Korean translations. Return ONLY valid JSON: {"words":[{"w":"Japanese word","yomi":"hiragana","mean":"Korean meaning","exs":[["Japanese sentence","Korean translation"]]}]}`;
+        try {
+          const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }],
+              generationConfig: { responseMimeType: 'application/json', temperature: 0.25 }
+            })
+          });
+          if (!resp.ok) throw new Error('API error');
+          const data = await resp.json();
+          const rawText = data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
+          const parsed = rawText ? JSON.parse(rawText) : null;
+          if (parsed && Array.isArray(parsed.words)) {
+            try {
+              const cached = JSON.parse(localStorage.getItem(SRCH_AI_CACHE_STORAGE) || '{}');
+              cached[q] = parsed;
+              localStorage.setItem(SRCH_AI_CACHE_STORAGE, JSON.stringify(cached));
+            } catch (e) {}
+            renderSearchResults(q, parsed);
+          } else if (btnEl) {
+            btnEl.disabled = false;
+            btnEl.textContent = '검색 결과를 찾지 못했습니다.';
+          }
+        } catch (e) {
+          if (btnEl) {
+            btnEl.disabled = false;
+            btnEl.textContent = '⚠️ AI 검색 실패 (잠시 후 다시 시도)';
+          }
+        }
+      }
+
+      function runAppSearch(queryText) {
+        const q = (queryText !== undefined ? queryText : el.srchInput.value).trim();
+        el.srchInput.value = q;
+        el.btnSrchClear.classList.toggle('hidden', !q);
+        if (!q) {
+          renderSearchResults('');
+          return;
+        }
+        addSrchHistory(q);
+        let cachedAi = null;
+        try {
+          const cache = JSON.parse(localStorage.getItem(SRCH_AI_CACHE_STORAGE) || '{}');
+          if (cache[q]) cachedAi = cache[q];
+        } catch (e) {}
+        renderSearchResults(q, cachedAi);
+      }
+
+      el.btnSrchGo.addEventListener('click', () => runAppSearch());
+      el.srchInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.isComposing) {
+          e.preventDefault();
+          runAppSearch();
+        }
+      });
+      el.srchInput.addEventListener('input', () => {
+        el.btnSrchClear.classList.toggle('hidden', !el.srchInput.value.trim());
+      });
+      el.btnSrchClear.addEventListener('click', () => {
+        el.srchInput.value = '';
+        el.btnSrchClear.classList.add('hidden');
+        renderSearchResults('');
+        el.srchInput.focus();
+      });
+      el.srchHistChips.addEventListener('click', (e) => {
+        const delBtn = e.target.closest('[data-srch-del]');
+        if (delBtn) {
+          e.stopPropagation();
+          deleteSrchHistory(delBtn.dataset.srchDel);
+          return;
+        }
+        const chip = e.target.closest('[data-srch-hist]');
+        if (chip) {
+          runAppSearch(chip.dataset.srchHist);
+        }
+      });
+      el.srchResults.addEventListener('click', (e) => {
+        const spkBtn = e.target.closest('[data-srch-speak]');
+        if (spkBtn) {
+          speakJapanese(spkBtn.dataset.srchSpeak, getSpeechRate('sentence'));
+          return;
+        }
+        const kanjiBtn = e.target.closest('[data-srch-kanji]');
+        if (kanjiBtn) {
+          const ch = kanjiBtn.dataset.srchKanji;
+          const item = currentSearchKanjiMap[ch] || { w: ch, yomi: '', mean: '', level: '한자' };
+          openKanjiDetail(item, ch);
+          return;
+        }
+        const wordBtn = e.target.closest('[data-srch-word-idx]');
+        if (wordBtn) {
+          const item = currentSearchWords[Number(wordBtn.dataset.srchWordIdx)];
+          if (item) openKanjiDetail(item);
+          return;
+        }
+        const aiBtn = e.target.closest('[data-srch-ai]');
+        if (aiBtn) {
+          fetchAiSearchWords(aiBtn.dataset.srchAi, aiBtn);
+        }
+      });
+
+      renderSrchHistory();
       renderTrHistory();
       loadSettings();
       loadProgress();
