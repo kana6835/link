@@ -4992,7 +4992,7 @@
       async function fetchMoreAiWords(ch, item, btnEl) {
         const apiKey = getGeminiKey().trim();
         if (!apiKey) {
-          openSettingsModal('AI 활용단어를 불러오려면 먼저 퀴즈에 답해 주세요.', true);
+          openSettingsModal('AI 활용단어를 불러오려면 먼저 퀴즈에 답해 주세요.', true, () => fetchMoreAiWords(ch, item, btnEl));
           return;
         }
         if (!ch) return;
@@ -5435,7 +5435,10 @@
         }
       }
 
-      function openSettingsModal(statusMsg, focusQuizInput) {
+      let pendingAuthAction = null;
+
+      function openSettingsModal(statusMsg, focusQuizInput, onSuccessRetry) {
+        pendingAuthAction = typeof onSuccessRetry === 'function' ? onSuccessRetry : null;
         applySettingsModalUI();
         refreshTrKeyUI();
         if (el.setResetConfirm) el.setResetConfirm.classList.add('hidden');
@@ -5445,6 +5448,21 @@
         if (focusQuizInput && el.setQuizInput) {
           setTimeout(() => el.setQuizInput.focus(), 60);
         }
+      }
+
+      function finishAuthSuccess() {
+        if (pendingAuthAction) {
+          const retryFn = pendingAuthAction;
+          pendingAuthAction = null;
+          el.settingsModal.classList.add('hidden');
+          syncModalScrollLock();
+          retryFn();
+          return;
+        }
+        el.setStatus.textContent = '인증 완료! AI 기능이 활성화되었습니다.';
+        setTimeout(() => {
+          if (el.setStatus.textContent === '인증 완료! AI 기능이 활성화되었습니다.') el.setStatus.textContent = '';
+        }, 2200);
       }
 
       async function handleQuizUnlock() {
@@ -5458,10 +5476,7 @@
           const decrypted = await decryptKeyWithQuizAnswer(ans);
           setGeminiKey(decrypted);
           el.setQuizInput.value = '';
-          el.setStatus.textContent = '인증 완료! AI 기능이 활성화되었습니다.';
-          setTimeout(() => {
-            if (el.setStatus.textContent === '인증 완료! AI 기능이 활성화되었습니다.') el.setStatus.textContent = '';
-          }, 2200);
+          finishAuthSuccess();
         } catch (err) {
           if (err && err.message === 'NO_SUBTLE') {
             el.setStatus.textContent = 'HTTPS 환경(GitHub Pages 등)에서만 퀴즈 인증을 사용할 수 있습니다.';
@@ -5490,8 +5505,7 @@
           return;
         }
         setGeminiKey(val);
-        el.setStatus.textContent = 'API 키가 저장되었습니다!';
-        setTimeout(() => { if (el.setStatus.textContent === 'API 키가 저장되었습니다!') el.setStatus.textContent = ''; }, 2000);
+        finishAuthSuccess();
       });
       el.btnSetKeyDel.addEventListener('click', () => {
         setGeminiKey('');
@@ -5499,11 +5513,13 @@
         el.setStatus.textContent = 'AI 인증이 해제되었습니다.';
       });
       el.btnCloseSettings.addEventListener('click', () => {
+        pendingAuthAction = null;
         el.settingsModal.classList.add('hidden');
         syncModalScrollLock();
       });
       el.settingsModal.addEventListener('click', (e) => {
         if (e.target === el.settingsModal) {
+          pendingAuthAction = null;
           el.settingsModal.classList.add('hidden');
           syncModalScrollLock();
         }
@@ -6136,7 +6152,7 @@
         }
         const apiKey = getGeminiKey().trim();
         if (!apiKey) {
-          openSettingsModal('번역하려면 먼저 퀴즈에 답해 주세요.', true);
+          openSettingsModal('번역하려면 먼저 퀴즈에 답해 주세요.', true, () => runGeminiTranslate());
           return;
         }
         el.btnTrGo.disabled = true;
@@ -6706,7 +6722,7 @@
         const q = (query || '').trim();
         if (!q) return;
         if (!apiKey) {
-          openSettingsModal('AI 검색을 사용하려면 먼저 퀴즈에 답해 주세요.', true);
+          openSettingsModal('AI 검색을 사용하려면 먼저 퀴즈에 답해 주세요.', true, () => fetchAiSearchWords(q, btnEl));
           return;
         }
         try {
