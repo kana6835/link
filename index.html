@@ -2721,7 +2721,23 @@
       box-shadow: 0 2px 6px rgba(79, 70, 229, 0.25);
     }
     .fav-play-all-btn.playing {
+      background: #d97706;
+      box-shadow: 0 2px 6px rgba(217, 119, 6, 0.25);
+    }
+    .fav-play-all-btn.paused {
+      background: #16a34a;
+      box-shadow: 0 2px 6px rgba(22, 163, 74, 0.25);
+    }
+    .fav-stop-btn {
+      padding: 9px 12px;
+      border-radius: 12px;
       background: #dc2626;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
       box-shadow: 0 2px 6px rgba(220, 38, 38, 0.25);
     }
     .fav-play-all-btn:disabled {
@@ -3501,6 +3517,7 @@
           <div class="fav-controls-row">
             <div style="display:flex; align-items:center; gap:6px;">
               <button id="btn-fav-play-all" type="button" class="fav-play-all-btn">▶ 재생</button>
+              <button id="btn-fav-stop" type="button" class="fav-stop-btn hidden" title="정지하고 처음으로">⏹ 정지</button>
               <button id="btn-fav-oled" type="button" class="fav-oled-btn hidden" title="OLED 번인 방지 절전 화면">🖤 절전</button>
             </div>
             <label class="tr-polite-wrap" style="font-size:13px; font-weight:700;">
@@ -3746,6 +3763,7 @@
         favModalTitle: document.getElementById('fav-modal-title'),
         btnCloseFavorites: document.getElementById('btn-close-favorites'),
         btnFavPlayAll: document.getElementById('btn-fav-play-all'),
+        btnFavStop: document.getElementById('btn-fav-stop'),
         favLoopToggle: document.getElementById('fav-loop-toggle'),
         favRangeStart: document.getElementById('fav-range-start'),
         favRangeEnd: document.getElementById('fav-range-end'),
@@ -7534,6 +7552,7 @@
       const FAV_STORAGE = 'kana_kanji_fav_sentences_v1';
       const FAV_LOOP_STORAGE = 'kana_kanji_fav_loop_v1';
       const FAV_RANGE_STORAGE = 'kana_kanji_fav_range_v1';
+      let activeChunkKeys = [];
       function loadSavedFavRanges() {
         try {
           const raw = localStorage.getItem(FAV_RANGE_STORAGE);
@@ -7548,10 +7567,10 @@
         const en = el.favRangeEnd ? el.favRangeEnd.value.trim() : '';
         try {
           const map = loadSavedFavRanges();
-          if (!s && !en) {
+          if (!s && !en && (!activeChunkKeys || !activeChunkKeys.length)) {
             delete map[activePlaylistId];
           } else {
-            map[activePlaylistId] = { start: s, end: en };
+            map[activePlaylistId] = { start: s, end: en, chunks: activeChunkKeys.slice() };
           }
           localStorage.setItem(FAV_RANGE_STORAGE, JSON.stringify(map));
         } catch (e) {}
@@ -7559,7 +7578,8 @@
       function restoreActiveFavRange(total) {
         const map = loadSavedFavRanges();
         const saved = map && map[activePlaylistId];
-        if (!saved || (!saved.start && !saved.end)) {
+        activeChunkKeys = saved && Array.isArray(saved.chunks) ? saved.chunks.filter((k) => /^\d+-\d+$/.test(k)) : [];
+        if (!saved || (!saved.start && !saved.end && !activeChunkKeys.length)) {
           if (el.favRangeStart) el.favRangeStart.value = '';
           if (el.favRangeEnd) el.favRangeEnd.value = '';
           return;
@@ -7984,12 +8004,60 @@
           : '🎧 일 2회 → 한 1회 → 일 1회';
       }
 
+      let favIsPaused = false;
+      let favStepCancel = null;
+      let favPauseResolver = null;
+      let favJumpPos = null;
+      let favActivePlayIndices = [];
+      let favCurrentItemIndex = 0;
+
+      function waitIfPaused(sessionId) {
+        if (!favIsPaused || sessionId !== favPlaySessionId) return Promise.resolve(sessionId === favPlaySessionId);
+        return new Promise((resolve) => {
+          favPauseResolver = () => {
+            favPauseResolver = null;
+            resolve(sessionId === favPlaySessionId);
+          };
+        });
+      }
+
+      function pauseFavPlayback() {
+        if (!favIsPlaying || favIsPaused) return;
+        favIsPaused = true;
+        if (el.btnFavPlayAll) {
+          el.btnFavPlayAll.classList.remove('playing');
+          el.btnFavPlayAll.classList.add('paused');
+          el.btnFavPlayAll.textContent = '▶ 이어듣기';
+        }
+        if (el.favPlayStatus) {
+          el.favPlayStatus.textContent = `⏸ 일시정지 (#${favCurrentItemIndex + 1} · 다시 누르면 이어듣기)`;
+        }
+        if (favStepCancel) favStepCancel();
+      }
+
+      function resumeFavPlayback() {
+        if (!favIsPlaying || !favIsPaused) return;
+        favIsPaused = false;
+        if (el.btnFavPlayAll) {
+          el.btnFavPlayAll.classList.remove('paused');
+          el.btnFavPlayAll.classList.add('playing');
+          el.btnFavPlayAll.textContent = '⏸ 일시정지';
+        }
+        if (favPauseResolver) favPauseResolver();
+      }
+
       function stopFavPlayback() {
         favPlaySessionId++;
         favIsPlaying = false;
+        favIsPaused = false;
+        favJumpPos = null;
+        favActivePlayIndices = [];
+        if (favStepCancel) favStepCancel();
+        if (favPauseResolver) favPauseResolver();
         releaseFavWakeLock();
         exitOledSaver();
         if (el.favList) el.favList.classList.remove('is-playing');
+        if (el.btnFavStop) el.btnFavStop.classList.add('hidden');
         if (el.btnFavOled) el.btnFavOled.classList.add('hidden');
         if (el.favRangeStart) el.favRangeStart.disabled = false;
         if (el.favRangeEnd) el.favRangeEnd.disabled = false;
@@ -7998,7 +8066,7 @@
           try { window.speechSynthesis.cancel(); } catch (e) {}
         }
         if (el.btnFavPlayAll) {
-          el.btnFavPlayAll.classList.remove('playing');
+          el.btnFavPlayAll.classList.remove('playing', 'paused');
           el.btnFavPlayAll.textContent = '▶ 재생';
         }
         if (el.favPlayStatus) {
@@ -8011,7 +8079,22 @@
 
       function sleepFav(ms, sessionId) {
         return new Promise((resolve) => {
-          setTimeout(() => resolve(sessionId === favPlaySessionId), ms);
+          if (sessionId !== favPlaySessionId) {
+            resolve(false);
+            return;
+          }
+          let done = false;
+          let timer = null;
+          const finish = (val) => {
+            if (done) return;
+            done = true;
+            if (timer) clearTimeout(timer);
+            if (favStepCancel === cancelStep) favStepCancel = null;
+            resolve(val);
+          };
+          const cancelStep = () => finish('interrupted');
+          favStepCancel = cancelStep;
+          timer = setTimeout(() => finish(sessionId === favPlaySessionId), ms);
         });
       }
 
@@ -8022,13 +8105,20 @@
             return;
           }
           let done = false;
-          const finish = () => {
+          let fallbackTimer = null;
+          const finish = (val) => {
             if (done) return;
             done = true;
-            clearTimeout(fallbackTimer);
-            resolve(sessionId === favPlaySessionId);
+            if (fallbackTimer) clearTimeout(fallbackTimer);
+            if (favStepCancel === cancelStep) favStepCancel = null;
+            resolve(val);
           };
-          const fallbackTimer = setTimeout(finish, Math.max(3200, text.length * 320));
+          const cancelStep = () => {
+            try { window.speechSynthesis.cancel(); } catch (e) {}
+            finish('interrupted');
+          };
+          favStepCancel = cancelStep;
+          fallbackTimer = setTimeout(() => finish(sessionId === favPlaySessionId), Math.max(3200, text.length * 320));
           try {
             window.speechSynthesis.cancel();
             const u = new SpeechSynthesisUtterance(text);
@@ -8039,31 +8129,71 @@
               const jaVoice = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('ja'));
               if (jaVoice) u.voice = jaVoice;
             }
-            u.onend = finish;
-            u.onerror = finish;
+            u.onend = () => finish(sessionId === favPlaySessionId);
+            u.onerror = () => finish(sessionId === favPlaySessionId);
             window.speechSynthesis.speak(u);
           } catch (e) {
-            finish();
+            finish(sessionId === favPlaySessionId);
           }
         });
       }
 
+      function getFavPlayPlan(total) {
+        if (activeChunkKeys && activeChunkKeys.length > 0) {
+          const idxSet = new Set();
+          activeChunkKeys.forEach((k) => {
+            const parts = k.split('-');
+            const s = Math.max(1, Math.min(total, parseInt(parts[0], 10) || 1));
+            const e = Math.max(1, Math.min(total, parseInt(parts[1], 10) || total));
+            for (let n = Math.min(s, e); n <= Math.max(s, e); n++) {
+              idxSet.add(n - 1);
+            }
+          });
+          const indices = Array.from(idxSet).sort((a, b) => a - b);
+          if (indices.length > 0) {
+            const label = indices.length === total
+              ? ''
+              : (activeChunkKeys.length === 1 ? `[#${indices[0] + 1}~#${indices[indices.length - 1] + 1}] ` : `[구간 ${activeChunkKeys.length}개] `);
+            return { indices, rangeLabel: label };
+          }
+        }
+        const rawS = el.favRangeStart ? parseInt(el.favRangeStart.value, 10) : NaN;
+        const rawE = el.favRangeEnd ? parseInt(el.favRangeEnd.value, 10) : NaN;
+        let s = Number.isFinite(rawS) ? Math.max(1, Math.min(total, rawS)) : 1;
+        let e = Number.isFinite(rawE) ? Math.max(1, Math.min(total, rawE)) : total;
+        if (s > e) {
+          const tmp = s; s = e; e = tmp;
+        }
+        const indices = [];
+        for (let i = s - 1; i <= e - 1; i++) indices.push(i);
+        const rangeLabel = (s === 1 && e === total) ? '' : `[#${s}~#${e}] `;
+        return { indices, rangeLabel };
+      }
+
       async function startFavPlayback() {
-        const list = loadFavSentences();
+        const list = getActivePlaylistItems();
         if (!list.length) return;
         if (favIsPlaying) {
-          stopFavPlayback();
+          if (favIsPaused) {
+            resumeFavPlayback();
+          } else {
+            pauseFavPlayback();
+          }
           return;
         }
         const sessionId = ++favPlaySessionId;
         favIsPlaying = true;
+        favIsPaused = false;
+        favJumpPos = null;
         requestFavWakeLock();
         if (el.favList) el.favList.classList.add('is-playing');
+        if (el.btnFavStop) el.btnFavStop.classList.remove('hidden');
         if (el.btnFavOled) el.btnFavOled.classList.remove('hidden');
         exitOledSaver();
         if (el.btnFavPlayAll) {
+          el.btnFavPlayAll.classList.remove('paused');
           el.btnFavPlayAll.classList.add('playing');
-          el.btnFavPlayAll.textContent = '⏹ 정지';
+          el.btnFavPlayAll.textContent = '⏸ 일시정지';
         }
         const jaRate = typeof getSpeechRate === 'function' ? getSpeechRate('sentence') : 0.95;
 
@@ -8071,25 +8201,27 @@
         if (el.favRangeEnd) el.favRangeEnd.disabled = true;
         if (el.btnFavRangeAll) el.btnFavRangeAll.disabled = true;
 
-        function getFavPlayRange(total) {
-          const rawS = el.favRangeStart ? parseInt(el.favRangeStart.value, 10) : NaN;
-          const rawE = el.favRangeEnd ? parseInt(el.favRangeEnd.value, 10) : NaN;
-          let s = Number.isFinite(rawS) ? Math.max(1, Math.min(total, rawS)) : 1;
-          let e = Number.isFinite(rawE) ? Math.max(1, Math.min(total, rawE)) : total;
-          if (s > e) {
-            const tmp = s; s = e; e = tmp;
-          }
-          return { startIdx: s - 1, endIdx: e - 1, startNum: s, endNum: e };
-        }
-
         do {
           const currentList = getActivePlaylistItems();
           if (!currentList.length || sessionId !== favPlaySessionId) break;
-          const { startIdx, endIdx, startNum, endNum } = getFavPlayRange(currentList.length);
-          const rangeLabel = (startNum === 1 && endNum === currentList.length) ? '' : `[#${startNum}~#${endNum}] `;
-          for (let i = startIdx; i <= endIdx; i++) {
+          const { indices, rangeLabel } = getFavPlayPlan(currentList.length);
+          favActivePlayIndices = indices;
+          if (!indices.length) break;
+
+          for (let pos = 0; pos < indices.length; pos++) {
             if (sessionId !== favPlaySessionId) break;
+            if (favIsPaused) {
+              if (!(await waitIfPaused(sessionId))) break;
+            }
+            if (favJumpPos !== null) {
+              pos = Math.max(0, Math.min(indices.length - 1, favJumpPos));
+              favJumpPos = null;
+            }
+            const i = indices[pos];
+            favCurrentItemIndex = i;
             const item = currentList[i];
+            if (!item) continue;
+
             if (el.favList) {
               el.favList.querySelectorAll('.fav-item-card').forEach((card, idx) => {
                 card.classList.toggle('playing', idx === i);
@@ -8097,38 +8229,68 @@
               });
             }
 
+            const handleInterrupt = async () => {
+              if (sessionId !== favPlaySessionId) return 'stop';
+              if (favIsPaused) {
+                if (!(await waitIfPaused(sessionId))) return 'stop';
+              }
+              if (favJumpPos !== null) {
+                pos = favJumpPos - 1;
+                favJumpPos = null;
+                return 'jump';
+              }
+              pos--;
+              return 'replay';
+            };
+
             const st1 = `${rangeLabel}#${i + 1}/${currentList.length} 재생 중 · 일본어 (1/2)`;
             if (el.favPlayStatus) el.favPlayStatus.textContent = st1;
             updateOledContent(st1, item);
-            if (!(await speakUtteranceAsync(item.yomi || item.ja, 'ja-JP', jaRate, sessionId))) break;
-            if (!(await sleepFav(550, sessionId))) break;
+            let r = await speakUtteranceAsync(item.yomi || item.ja, 'ja-JP', jaRate, sessionId);
+            if (r !== true) { const act = await handleInterrupt(); if (act === 'stop') break; continue; }
+
+            r = await sleepFav(550, sessionId);
+            if (r !== true) { const act = await handleInterrupt(); if (act === 'stop') break; continue; }
 
             const st2 = `${rangeLabel}#${i + 1}/${currentList.length} 재생 중 · 일본어 (2/2)`;
             if (el.favPlayStatus) el.favPlayStatus.textContent = st2;
             updateOledContent(st2, item);
-            if (!(await speakUtteranceAsync(item.yomi || item.ja, 'ja-JP', jaRate, sessionId))) break;
+            r = await speakUtteranceAsync(item.yomi || item.ja, 'ja-JP', jaRate, sessionId);
+            if (r !== true) { const act = await handleInterrupt(); if (act === 'stop') break; continue; }
 
             if (item.ko) {
-              if (!(await sleepFav(650, sessionId))) break;
+              r = await sleepFav(650, sessionId);
+              if (r !== true) { const act = await handleInterrupt(); if (act === 'stop') break; continue; }
               const st3 = `${rangeLabel}#${i + 1}/${currentList.length} 재생 중 · 한국어 뜻`;
               if (el.favPlayStatus) el.favPlayStatus.textContent = st3;
               updateOledContent(st3, item);
-              if (!(await speakUtteranceAsync(item.ko, 'ko-KR', 0.98, sessionId))) break;
+              r = await speakUtteranceAsync(item.ko, 'ko-KR', 0.98, sessionId);
+              if (r !== true) { const act = await handleInterrupt(); if (act === 'stop') break; continue; }
             }
 
-            if (!(await sleepFav(650, sessionId))) break;
+            r = await sleepFav(650, sessionId);
+            if (r !== true) { const act = await handleInterrupt(); if (act === 'stop') break; continue; }
+
             const st4 = `${rangeLabel}#${i + 1}/${currentList.length} 재생 중 · 일본어 마무리`;
             if (el.favPlayStatus) el.favPlayStatus.textContent = st4;
             updateOledContent(st4, item);
-            if (!(await speakUtteranceAsync(item.yomi || item.ja, 'ja-JP', jaRate, sessionId))) break;
+            r = await speakUtteranceAsync(item.yomi || item.ja, 'ja-JP', jaRate, sessionId);
+            if (r !== true) { const act = await handleInterrupt(); if (act === 'stop') break; continue; }
 
-            if (i < endIdx) {
-              if (!(await sleepFav(1050, sessionId))) break;
+            if (pos < indices.length - 1) {
+              r = await sleepFav(1050, sessionId);
+              if (r !== true) { const act = await handleInterrupt(); if (act === 'stop') break; continue; }
             }
           }
           if (sessionId !== favPlaySessionId) break;
           if (el.favLoopToggle && el.favLoopToggle.checked) {
-            if (!(await sleepFav(1200, sessionId))) break;
+            const rLoop = await sleepFav(1200, sessionId);
+            if (rLoop === 'interrupted') {
+              if (sessionId !== favPlaySessionId) break;
+              if (favIsPaused && !(await waitIfPaused(sessionId))) break;
+            } else if (!rLoop) {
+              break;
+            }
           }
         } while (sessionId === favPlaySessionId && el.favLoopToggle && el.favLoopToggle.checked && getActivePlaylistItems().length > 0);
 
@@ -8155,10 +8317,21 @@
         });
       }
 
+      function getChunkSizeForActive(total) {
+        if (activePlaylistId === 'favorites') {
+          if (total < 10) return 0;
+          if (total <= 19) return 5;
+          if (total <= 49) return 10;
+          if (total <= 99) return 25;
+          return 50;
+        }
+        const pack = getActivePack();
+        return pack && pack.chunkSize ? pack.chunkSize : 0;
+      }
+
       function renderFavChunkBar(total) {
         if (!el.favChunkBar) return;
-        const pack = getActivePack();
-        const chunkSize = pack && pack.chunkSize ? pack.chunkSize : 0;
+        const chunkSize = getChunkSizeForActive(total);
         if (!chunkSize || total <= chunkSize) {
           el.favChunkBar.classList.add('hidden');
           el.favChunkBar.innerHTML = '';
@@ -8171,9 +8344,13 @@
 
         for (let s = 1; s <= total; s += chunkSize) {
           const e = Math.min(total, s + chunkSize - 1);
+          const key = `${s}-${e}`;
+          const isActive = activeChunkKeys.length > 0
+            ? activeChunkKeys.includes(key)
+            : (String(curS) === String(s) && String(curE) === String(e));
           const chip = document.createElement('button');
           chip.type = 'button';
-          chip.className = 'fav-chunk-chip' + (String(curS) === String(s) && String(curE) === String(e) ? ' active' : '');
+          chip.className = 'fav-chunk-chip' + (isActive ? ' active' : '');
           chip.dataset.chunkStart = String(s);
           chip.dataset.chunkEnd = String(e);
           chip.textContent = `${s}~${e}`;
@@ -8319,9 +8496,11 @@
         });
       }
       if (el.btnFavPlayAll) el.btnFavPlayAll.addEventListener('click', startFavPlayback);
+      if (el.btnFavStop) el.btnFavStop.addEventListener('click', stopFavPlayback);
       if (el.btnFavRangeAll) {
         el.btnFavRangeAll.addEventListener('click', () => {
           if (favIsPlaying) return;
+          activeChunkKeys = [];
           if (el.favRangeStart) el.favRangeStart.value = '';
           if (el.favRangeEnd) el.favRangeEnd.value = '';
           saveActiveFavRange();
@@ -8331,6 +8510,7 @@
       [el.favRangeStart, el.favRangeEnd].forEach((inp) => {
         if (!inp) return;
         const onRangeEdit = () => {
+          activeChunkKeys = [];
           saveActiveFavRange();
           renderFavChunkBar(getActivePlaylistItems().length);
         };
@@ -8382,11 +8562,28 @@
           if (!chip) return;
           const s = chip.dataset.chunkStart || '';
           const en = chip.dataset.chunkEnd || '';
-          if (el.favRangeStart) el.favRangeStart.value = s;
-          if (el.favRangeEnd) el.favRangeEnd.value = en;
+          const key = `${s}-${en}`;
+          const idx = activeChunkKeys.indexOf(key);
+          let added = false;
+          if (idx >= 0) {
+            activeChunkKeys.splice(idx, 1);
+          } else {
+            activeChunkKeys.push(key);
+            added = true;
+          }
+          activeChunkKeys.sort((a, b) => parseInt(a, 10) - parseInt(b, 10));
+          if (activeChunkKeys.length === 0) {
+            if (el.favRangeStart) el.favRangeStart.value = '';
+            if (el.favRangeEnd) el.favRangeEnd.value = '';
+          } else {
+            const mins = Math.min(...activeChunkKeys.map((k) => parseInt(k.split('-')[0], 10)));
+            const maxe = Math.max(...activeChunkKeys.map((k) => parseInt(k.split('-')[1], 10)));
+            if (el.favRangeStart) el.favRangeStart.value = String(mins);
+            if (el.favRangeEnd) el.favRangeEnd.value = String(maxe);
+          }
           saveActiveFavRange();
           renderFavChunkBar(getActivePlaylistItems().length);
-          if (s && el.favList) {
+          if (added && s && el.favList) {
             const targetCard = el.favList.querySelectorAll('.fav-item-card')[Number(s) - 1];
             if (targetCard) targetCard.scrollIntoView({ block: 'start', behavior: 'smooth' });
           }
@@ -8394,10 +8591,24 @@
       }
       if (el.favList) {
         el.favList.addEventListener('click', (e) => {
+          const jumpToActiveIdx = (itemIdx) => {
+            if (!favIsPlaying) return false;
+            const jumpPos = favActivePlayIndices.indexOf(itemIdx);
+            if (jumpPos === -1) return false;
+            favJumpPos = jumpPos;
+            if (favIsPaused) {
+              resumeFavPlayback();
+            } else if (favStepCancel) {
+              favStepCancel();
+            }
+            return true;
+          };
           const spk = e.target.closest('[data-fav-speak]');
           if (spk) {
+            const itemIdx = Number(spk.dataset.favSpeak);
+            if (jumpToActiveIdx(itemIdx)) return;
             const list = getActivePlaylistItems();
-            const item = list[Number(spk.dataset.favSpeak)];
+            const item = list[itemIdx];
             if (item) {
               stopFavPlayback();
               speakJapanese(item.yomi || item.ja, getSpeechRate('sentence'));
@@ -8424,6 +8635,14 @@
             updateFavButtonsUI();
             renderFavoritesList();
             if (typeof renderTrHistory === 'function') renderTrHistory();
+            return;
+          }
+          if (favIsPlaying) {
+            const card = e.target.closest('.fav-item-card');
+            if (card) {
+              const spkBtn = card.querySelector('[data-fav-speak]');
+              if (spkBtn) jumpToActiveIdx(Number(spkBtn.dataset.favSpeak));
+            }
           }
         });
       }
