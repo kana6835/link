@@ -2528,6 +2528,197 @@
       border-color: #92400e;
       color: #fde68a;
     }
+    .header-btn.fav-hdr-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-weight: 700;
+    }
+    .header-btn.fav-hdr-btn.has-favs {
+      background: #fefce8;
+      color: #b45309;
+      border-color: #fde68a;
+    }
+    body.dark-mode .header-btn.fav-hdr-btn.has-favs {
+      background: #422006;
+      color: #fde047;
+      border-color: #854d0e;
+    }
+    .fav-star-btn,
+    .example-fav-btn,
+    .tr-pill-btn.fav-btn,
+    .srch-ex-fav,
+    .tr-hist-btn.fav {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.12s, background 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .example-fav-btn {
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #64748b;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .example-fav-btn.active {
+      background: #fefce8;
+      color: #d97706;
+      border-color: #fcd34d;
+    }
+    .tr-pill-btn.fav-btn.active,
+    .srch-ex-fav.active,
+    .tr-hist-btn.fav.active {
+      background: #fefce8;
+      color: #d97706;
+      border-color: #fcd34d;
+    }
+    .srch-ex-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .srch-ex-fav {
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      color: #64748b;
+      font-size: 14px;
+    }
+    body.dark-mode .example-fav-btn,
+    body.dark-mode .srch-ex-fav {
+      background: #1e293b;
+      border-color: #334155;
+      color: #94a3b8;
+    }
+    body.dark-mode .example-fav-btn.active,
+    body.dark-mode .tr-pill-btn.fav-btn.active,
+    body.dark-mode .srch-ex-fav.active,
+    body.dark-mode .tr-hist-btn.fav.active {
+      background: #422006;
+      border-color: #a16207;
+      color: #fde047;
+    }
+    .fav-controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      margin-bottom: 10px;
+    }
+    .fav-play-all-btn {
+      padding: 9px 16px;
+      border-radius: 12px;
+      background: #4f46e5;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .fav-play-all-btn.playing {
+      background: #dc2626;
+    }
+    .fav-play-all-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .fav-play-status {
+      font-size: 12px;
+      color: #64748b;
+      margin-bottom: 10px;
+      min-height: 18px;
+      font-weight: 600;
+    }
+    .fav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 54vh;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .fav-item-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 12px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .fav-item-card.playing {
+      border-color: #4f46e5;
+      background: #eef2ff;
+    }
+    .fav-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .fav-item-num {
+      font-size: 11px;
+      font-weight: 700;
+      color: #4f46e5;
+      background: #eef2ff;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .fav-item-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .fav-item-ja {
+      font-size: 16px;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.7;
+    }
+    .fav-item-ko {
+      font-size: 13px;
+      color: #475569;
+      line-height: 1.45;
+    }
+    body.dark-mode .fav-controls-bar {
+      background: #1e293b;
+      border-color: #334155;
+    }
+    body.dark-mode .fav-play-status {
+      color: #94a3b8;
+    }
+    body.dark-mode .fav-item-card {
+      background: #0f172a;
+      border-color: #334155;
+    }
+    body.dark-mode .fav-item-card.playing {
+      background: #1e1b4b;
+      border-color: #6366f1;
+    }
+    body.dark-mode .fav-item-num {
+      background: #312e81;
+      color: #c7d2fe;
+    }
+    body.dark-mode .fav-item-ja {
+      color: #f8fafc;
+    }
+    body.dark-mode .fav-item-ko {
+      color: #cbd5e1;
+    }
   </style>
 </head>
 <body>
@@ -2541,7 +2732,10 @@
       </div>
       <div class="header-actions">
         <button id="btn-install-app" type="button" class="header-btn install-btn" title="홈 화면 앱 설치">
-          📲 앱 설치
+          📲 앱
+        </button>
+        <button id="btn-favorites" type="button" class="header-btn fav-hdr-btn" title="즐겨찾기 예문">
+          ☆ <span id="fav-hdr-count" class="hidden">0</span>
         </button>
         <button id="btn-chart" type="button" class="header-btn">
           50음도 표
@@ -2719,6 +2913,7 @@
             <button id="btn-speak-ex" type="button" class="example-speak-btn" title="예문 전체 듣기">🔊 듣기</button>
             <button id="btn-speak-ex-mic" type="button" class="example-mic-btn" title="예문 따라 말하기">🎤 말하기</button>
             <button id="btn-next-ex" type="button" class="example-next-btn" title="다른 예문 보기">🔄 다른 예문</button>
+            <button id="btn-fav-ex" type="button" class="example-fav-btn" title="예문 즐겨찾기">☆</button>
           </div>
         </div>
         <div id="hint-text" class="hint-text">힌트: あ행</div>
@@ -2810,6 +3005,7 @@
           <div class="tr-icon-group">
             <button id="btn-tr-speak-out" type="button" class="tr-pill-btn" title="번역문 듣기">🔊</button>
             <button id="btn-tr-copy-out" type="button" class="tr-pill-btn" title="번역문 복사">📋</button>
+            <button id="btn-tr-fav-out" type="button" class="tr-pill-btn fav-btn" title="번역문 즐겨찾기">☆</button>
           </div>
           <label id="tr-polite-label" class="tr-polite-wrap">
             <span>높임말</span>
@@ -3007,6 +3203,26 @@
         <button id="btn-install-reload" type="button" class="set-action-btn">🔄 새로고침</button>
       </div>
       <div id="install-copy-status" class="set-status"></div>
+    </div>
+  </div>
+
+  <!-- 즐겨찾기 예문 Modal -->
+  <div id="favorites-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="즐겨찾기 예문">
+    <div class="modal-card" style="max-width:460px;">
+      <div class="modal-header">
+        <h2 class="modal-title" id="fav-modal-title">⭐ 즐겨찾기 예문</h2>
+        <button id="btn-close-favorites" type="button" class="modal-close" aria-label="닫기">✕</button>
+      </div>
+      <div class="fav-controls-bar">
+        <button id="btn-fav-play-all" type="button" class="fav-play-all-btn">▶ 전체듣기</button>
+        <label class="tr-polite-wrap" style="font-size:13px; font-weight:700;">
+          <span>🔁 무한루프</span>
+          <input id="fav-loop-toggle" type="checkbox" class="tr-polite-input hidden" />
+          <span class="tr-switch"></span>
+        </label>
+      </div>
+      <div id="fav-play-status" class="fav-play-status">재생 순서: 일본어 2회 → 한국어 1회 → 일본어 1회</div>
+      <div id="fav-list" class="fav-list"></div>
     </div>
   </div>
 
@@ -3216,6 +3432,17 @@
         btnNextEx: document.getElementById('btn-next-ex'),
         btnChart: document.getElementById('btn-chart'),
         toggleAutoNext: document.getElementById('toggle-auto-next'),
+        btnFavorites: document.getElementById('btn-favorites'),
+        favHdrCount: document.getElementById('fav-hdr-count'),
+        favoritesModal: document.getElementById('favorites-modal'),
+        favModalTitle: document.getElementById('fav-modal-title'),
+        btnCloseFavorites: document.getElementById('btn-close-favorites'),
+        btnFavPlayAll: document.getElementById('btn-fav-play-all'),
+        favLoopToggle: document.getElementById('fav-loop-toggle'),
+        favPlayStatus: document.getElementById('fav-play-status'),
+        favList: document.getElementById('fav-list'),
+        btnFavEx: document.getElementById('btn-fav-ex'),
+        btnTrFavOut: document.getElementById('btn-tr-fav-out'),
         btnInstallApp: document.getElementById('btn-install-app'),
         btnSetInstall: document.getElementById('btn-set-install'),
         installGuideModal: document.getElementById('install-guide-modal'),
@@ -4264,6 +4491,7 @@
         el.exampleKanjiPeek.innerHTML = '';
         el.exampleKoText.classList.toggle('hidden', !state.showExampleKo || !pair[1]);
         el.exampleBox.classList.toggle('hidden', !state.showExample || !pair[0]);
+        if (typeof updateFavButtonsUI === 'function') updateFavButtonsUI();
       }
 
       function renderQuestion() {
@@ -5191,7 +5419,7 @@
 
       let modalSavedScrollY = 0;
       function syncModalScrollLock() {
-        const anyOpen = [el.kanjiDetailModal, el.settingsModal, el.chartModal, el.installGuideModal].some((m) => m && !m.classList.contains('hidden'));
+        const anyOpen = [el.kanjiDetailModal, el.settingsModal, el.chartModal, el.installGuideModal, el.favoritesModal].some((m) => m && !m.classList.contains('hidden'));
         if (anyOpen && !document.body.classList.contains('modal-open')) {
           modalSavedScrollY = window.scrollY || window.pageYOffset || 0;
           document.body.style.top = `-${modalSavedScrollY}px`;
@@ -5646,6 +5874,7 @@
           localStorage.removeItem(TR_HISTORY_STORAGE);
           localStorage.removeItem(SRCH_HISTORY_STORAGE);
           localStorage.removeItem(SRCH_AI_CACHE_STORAGE);
+          localStorage.removeItem(FAV_STORAGE);
           localStorage.removeItem(AI_KANJI_CACHE_KEY);
         } catch (e) {}
         state.correct = 0;
@@ -6197,6 +6426,15 @@
           delBtn.dataset.histDel = item.id;
           delBtn.title = '이 기록 삭제';
           delBtn.textContent = '✕';
+          const histJa = item.dir === 'ko-ja' ? (item.translated || '') : (item.src || '');
+          const histKo = item.dir === 'ko-ja' ? (item.src || '') : (item.translated || '');
+          const favBtn = document.createElement('button');
+          favBtn.type = 'button';
+          favBtn.className = 'tr-hist-btn fav' + (isFavSentence(histJa, histKo) ? ' active' : '');
+          favBtn.dataset.histFav = item.id;
+          favBtn.title = '즐겨찾기';
+          favBtn.textContent = isFavSentence(histJa, histKo) ? '★' : '☆';
+          actions.appendChild(favBtn);
           actions.appendChild(spkBtn);
           actions.appendChild(delBtn);
 
@@ -6423,6 +6661,17 @@
         if (delBtn) {
           e.stopPropagation();
           deleteTrHistoryItem(delBtn.dataset.histDel);
+          return;
+        }
+        const favBtn = e.target.closest('[data-hist-fav]');
+        if (favBtn) {
+          e.stopPropagation();
+          const item = loadTrHistory().find((x) => String(x.id) === String(favBtn.dataset.histFav));
+          if (item) {
+            const ja = item.dir === 'ko-ja' ? (item.translated || '') : (item.src || '');
+            const ko = item.dir === 'ko-ja' ? (item.src || '') : (item.translated || '');
+            toggleFavSentence(ja, ko);
+          }
           return;
         }
         const spkBtn = e.target.closest('[data-hist-speak]');
@@ -6652,7 +6901,10 @@
               <div class="srch-ex-jp kana-font">${tmp.innerHTML}</div>
               ${ko ? `<div class="srch-ex-ko">${ko}</div>` : ''}
             </div>
-            <button type="button" class="srch-ex-spk" data-srch-speak="${plainJp.replace(/"/g, '&quot;')}" title="예문 듣기">🔊</button>
+            <div class="srch-ex-actions">
+              <button type="button" class="srch-ex-fav${isFavSentence(plainJp, ko) ? ' active' : ''}" data-fav-ja="${escapeHtml(plainJp)}" data-fav-ko="${escapeHtml(ko)}" title="예문 즐겨찾기">${isFavSentence(plainJp, ko) ? '★' : '☆'}</button>
+              <button type="button" class="srch-ex-spk" data-srch-speak="${plainJp.replace(/"/g, '&quot;')}" title="예문 듣기">🔊</button>
+            </div>
           </div>`;
         }).join('');
         return rows ? `<div class="srch-exs">${rows}</div>` : '';
@@ -6924,6 +7176,15 @@
           });
           return;
         }
+        const favExBtn = e.target.closest('.srch-ex-fav');
+        if (favExBtn) {
+          e.stopPropagation();
+          toggleFavSentence(favExBtn.dataset.favJa || '', favExBtn.dataset.favKo || '');
+          const active = isFavSentence(favExBtn.dataset.favJa || '', favExBtn.dataset.favKo || '');
+          favExBtn.classList.toggle('active', active);
+          favExBtn.textContent = active ? '★' : '☆';
+          return;
+        }
         const spkBtn = e.target.closest('[data-srch-speak]');
         if (spkBtn) {
           speakJapanese(spkBtn.dataset.srchSpeak, getSpeechRate('sentence'));
@@ -6957,6 +7218,344 @@
       updateStatsUI();
       renderMistakes();
       pickNextQuestion();
+      const FAV_STORAGE = 'kana_kanji_fav_sentences_v1';
+      let favPlaySessionId = 0;
+      let favIsPlaying = false;
+
+      function loadFavSentences() {
+        try {
+          const raw = localStorage.getItem(FAV_STORAGE);
+          const arr = raw ? JSON.parse(raw) : [];
+          return Array.isArray(arr) ? arr : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function saveFavSentences(list) {
+        try {
+          localStorage.setItem(FAV_STORAGE, JSON.stringify(list));
+        } catch (e) {}
+      }
+
+      function makeFavId(ja, ko) {
+        return (ja || '').trim() + '||' + (ko || '').trim();
+      }
+
+      function isFavSentence(ja, ko) {
+        const cleanJa = (ja || '').trim();
+        if (!cleanJa) return false;
+        const id = makeFavId(cleanJa, ko);
+        return loadFavSentences().some((x) => x.id === id || (x.ja === cleanJa && (x.ko || '') === (ko || '').trim()));
+      }
+
+      function toggleFavSentence(ja, ko) {
+        const cleanJa = (ja || '').trim();
+        const cleanKo = (ko || '').trim();
+        if (!cleanJa) return false;
+        const id = makeFavId(cleanJa, cleanKo);
+        let list = loadFavSentences();
+        const idx = list.findIndex((x) => x.id === id || (x.ja === cleanJa && (x.ko || '') === cleanKo));
+        let added = false;
+        if (idx >= 0) {
+          list.splice(idx, 1);
+        } else {
+          list.unshift({ id, ja: cleanJa, ko: cleanKo, ts: Date.now() });
+          added = true;
+        }
+        saveFavSentences(list);
+        updateFavButtonsUI();
+        if (el.favoritesModal && !el.favoritesModal.classList.contains('hidden')) {
+          renderFavoritesList();
+        }
+        if (typeof renderTrHistory === 'function') renderTrHistory();
+        return added;
+      }
+
+      function getCurrentTranslatorFavPair() {
+        const src = (el.trInput && el.trInput.value ? el.trInput.value : '').trim();
+        const dst = (trLastPlain || '').trim();
+        if (!dst) return { ja: '', ko: '' };
+        return trDirection === 'ko-ja' ? { ja: dst, ko: src } : { ja: src, ko: dst };
+      }
+
+      function updateFavButtonsUI() {
+        const list = loadFavSentences();
+        if (el.btnFavorites) {
+          el.btnFavorites.classList.toggle('has-favs', list.length > 0);
+          el.btnFavorites.firstChild.textContent = list.length > 0 ? '★ ' : '☆ ';
+        }
+        if (el.favHdrCount) {
+          el.favHdrCount.textContent = String(list.length);
+          el.favHdrCount.classList.toggle('hidden', list.length === 0);
+        }
+        if (el.btnFavEx) {
+          const exs = typeof getCurrentExamples === 'function' ? getCurrentExamples() : [];
+          const pair = exs.length ? exs[state.currentExIndex % exs.length] : null;
+          const active = pair && pair[0] ? isFavSentence(pair[0], pair[1] || '') : false;
+          el.btnFavEx.classList.toggle('active', active);
+          el.btnFavEx.textContent = active ? '★' : '☆';
+        }
+        if (el.btnTrFavOut) {
+          const { ja, ko } = getCurrentTranslatorFavPair();
+          const active = ja ? isFavSentence(ja, ko) : false;
+          el.btnTrFavOut.classList.toggle('active', active);
+          el.btnTrFavOut.textContent = active ? '★' : '☆';
+        }
+      }
+
+      function stopFavPlayback() {
+        favPlaySessionId++;
+        favIsPlaying = false;
+        if ('speechSynthesis' in window) {
+          try { window.speechSynthesis.cancel(); } catch (e) {}
+        }
+        if (el.btnFavPlayAll) {
+          el.btnFavPlayAll.classList.remove('playing');
+          el.btnFavPlayAll.textContent = '▶ 전체듣기';
+        }
+        if (el.favPlayStatus) {
+          el.favPlayStatus.textContent = '재생 순서: 일본어 2회 → 한국어 1회 → 일본어 1회';
+        }
+        if (el.favList) {
+          el.favList.querySelectorAll('.fav-item-card.playing').forEach((c) => c.classList.remove('playing'));
+        }
+      }
+
+      function sleepFav(ms, sessionId) {
+        return new Promise((resolve) => {
+          setTimeout(() => resolve(sessionId === favPlaySessionId), ms);
+        });
+      }
+
+      function speakUtteranceAsync(text, lang, rate, sessionId) {
+        return new Promise((resolve) => {
+          if (sessionId !== favPlaySessionId || !text || !('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
+            resolve(sessionId === favPlaySessionId);
+            return;
+          }
+          let done = false;
+          const finish = () => {
+            if (done) return;
+            done = true;
+            clearTimeout(fallbackTimer);
+            resolve(sessionId === favPlaySessionId);
+          };
+          const fallbackTimer = setTimeout(finish, Math.max(3200, text.length * 320));
+          try {
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = lang;
+            u.rate = rate;
+            if (lang === 'ja-JP') {
+              const voices = window.speechSynthesis.getVoices() || [];
+              const jaVoice = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('ja'));
+              if (jaVoice) u.voice = jaVoice;
+            }
+            u.onend = finish;
+            u.onerror = finish;
+            window.speechSynthesis.speak(u);
+          } catch (e) {
+            finish();
+          }
+        });
+      }
+
+      async function startFavPlayback() {
+        const list = loadFavSentences();
+        if (!list.length) return;
+        if (favIsPlaying) {
+          stopFavPlayback();
+          return;
+        }
+        const sessionId = ++favPlaySessionId;
+        favIsPlaying = true;
+        if (el.btnFavPlayAll) {
+          el.btnFavPlayAll.classList.add('playing');
+          el.btnFavPlayAll.textContent = '⏹ 정지';
+        }
+        const jaRate = typeof getSpeechRate === 'function' ? getSpeechRate('sentence') : 0.95;
+
+        do {
+          const currentList = loadFavSentences();
+          if (!currentList.length || sessionId !== favPlaySessionId) break;
+          for (let i = 0; i < currentList.length; i++) {
+            if (sessionId !== favPlaySessionId) break;
+            const item = currentList[i];
+            if (el.favList) {
+              el.favList.querySelectorAll('.fav-item-card').forEach((card, idx) => {
+                card.classList.toggle('playing', idx === i);
+                if (idx === i) card.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+              });
+            }
+
+            if (el.favPlayStatus) el.favPlayStatus.textContent = `${i + 1}/${currentList.length} 재생 중 · 일본어 (1/2)`;
+            if (!(await speakUtteranceAsync(item.ja, 'ja-JP', jaRate, sessionId))) break;
+            if (!(await sleepFav(550, sessionId))) break;
+
+            if (el.favPlayStatus) el.favPlayStatus.textContent = `${i + 1}/${currentList.length} 재생 중 · 일본어 (2/2)`;
+            if (!(await speakUtteranceAsync(item.ja, 'ja-JP', jaRate, sessionId))) break;
+
+            if (item.ko) {
+              if (!(await sleepFav(650, sessionId))) break;
+              if (el.favPlayStatus) el.favPlayStatus.textContent = `${i + 1}/${currentList.length} 재생 중 · 한국어 뜻`;
+              if (!(await speakUtteranceAsync(item.ko, 'ko-KR', 0.98, sessionId))) break;
+            }
+
+            if (!(await sleepFav(650, sessionId))) break;
+            if (el.favPlayStatus) el.favPlayStatus.textContent = `${i + 1}/${currentList.length} 재생 중 · 일본어 마무리`;
+            if (!(await speakUtteranceAsync(item.ja, 'ja-JP', jaRate, sessionId))) break;
+
+            if (i < currentList.length - 1) {
+              if (!(await sleepFav(1050, sessionId))) break;
+            }
+          }
+          if (sessionId !== favPlaySessionId) break;
+          if (el.favLoopToggle && el.favLoopToggle.checked) {
+            if (!(await sleepFav(1200, sessionId))) break;
+          }
+        } while (sessionId === favPlaySessionId && el.favLoopToggle && el.favLoopToggle.checked && loadFavSentences().length > 0);
+
+        if (sessionId === favPlaySessionId) {
+          stopFavPlayback();
+        }
+      }
+
+      function renderFavoritesList() {
+        if (!el.favList) return;
+        const list = loadFavSentences();
+        if (el.favModalTitle) {
+          el.favModalTitle.textContent = `⭐ 즐겨찾기 예문 (${list.length})`;
+        }
+        if (el.btnFavPlayAll) {
+          el.btnFavPlayAll.disabled = list.length === 0;
+        }
+        el.favList.innerHTML = '';
+        if (!list.length) {
+          const empty = document.createElement('div');
+          empty.className = 'tr-hist-empty';
+          empty.textContent = '즐겨찾기한 예문이 없습니다. 예문이나 번역 결과 옆의 ☆ 별표를 눌러 추가해 보세요.';
+          el.favList.appendChild(empty);
+          return;
+        }
+        list.forEach((item, idx) => {
+          const card = document.createElement('div');
+          card.className = 'fav-item-card';
+
+          const top = document.createElement('div');
+          top.className = 'fav-item-top';
+          const num = document.createElement('span');
+          num.className = 'fav-item-num';
+          num.textContent = `#${idx + 1}`;
+
+          const actions = document.createElement('div');
+          actions.className = 'fav-item-actions';
+
+          const spkBtn = document.createElement('button');
+          spkBtn.type = 'button';
+          spkBtn.className = 'tr-hist-btn';
+          spkBtn.dataset.favSpeak = String(idx);
+          spkBtn.title = '일본어 듣기';
+          spkBtn.textContent = '🔊';
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'tr-hist-btn fav active';
+          delBtn.dataset.favRemove = item.id;
+          delBtn.title = '즐겨찾기 해제';
+          delBtn.textContent = '★';
+
+          actions.appendChild(spkBtn);
+          actions.appendChild(delBtn);
+          top.appendChild(num);
+          top.appendChild(actions);
+
+          const jaEl = document.createElement('div');
+          jaEl.className = 'fav-item-ja kana-font';
+          const rubyHtml = typeof addFuriganaToSentence === 'function' ? addFuriganaToSentence(item.ja) : item.ja;
+          jaEl.appendChild(sanitizeRubyHtml(rubyHtml));
+
+          card.appendChild(top);
+          card.appendChild(jaEl);
+          if (item.ko) {
+            const koEl = document.createElement('div');
+            koEl.className = 'fav-item-ko';
+            koEl.textContent = item.ko;
+            card.appendChild(koEl);
+          }
+          el.favList.appendChild(card);
+        });
+      }
+
+      function openFavoritesModal() {
+        renderFavoritesList();
+        if (el.favoritesModal) {
+          el.favoritesModal.classList.remove('hidden');
+          syncModalScrollLock();
+        }
+      }
+
+      function closeFavoritesModal() {
+        stopFavPlayback();
+        if (el.favoritesModal) {
+          el.favoritesModal.classList.add('hidden');
+          syncModalScrollLock();
+        }
+      }
+
+      if (el.btnFavorites) el.btnFavorites.addEventListener('click', openFavoritesModal);
+      if (el.btnCloseFavorites) el.btnCloseFavorites.addEventListener('click', closeFavoritesModal);
+      if (el.favoritesModal) {
+        el.favoritesModal.addEventListener('click', (e) => {
+          if (e.target === el.favoritesModal) closeFavoritesModal();
+        });
+      }
+      if (el.btnFavPlayAll) el.btnFavPlayAll.addEventListener('click', startFavPlayback);
+      if (el.favList) {
+        el.favList.addEventListener('click', (e) => {
+          const spk = e.target.closest('[data-fav-speak]');
+          if (spk) {
+            const list = loadFavSentences();
+            const item = list[Number(spk.dataset.favSpeak)];
+            if (item) {
+              stopFavPlayback();
+              speakJapanese(item.ja, getSpeechRate('sentence'));
+            }
+            return;
+          }
+          const rem = e.target.closest('[data-fav-remove]');
+          if (rem) {
+            const list = loadFavSentences();
+            const next = list.filter((x) => x.id !== rem.dataset.favRemove);
+            saveFavSentences(next);
+            updateFavButtonsUI();
+            renderFavoritesList();
+            if (typeof renderTrHistory === 'function') renderTrHistory();
+          }
+        });
+      }
+      if (el.btnFavEx) {
+        el.btnFavEx.addEventListener('click', () => {
+          const exs = typeof getCurrentExamples === 'function' ? getCurrentExamples() : [];
+          if (!exs.length) return;
+          const pair = exs[state.currentExIndex % exs.length];
+          if (pair && pair[0]) {
+            toggleFavSentence(pair[0], pair[1] || '');
+          }
+        });
+      }
+      if (el.btnTrFavOut) {
+        el.btnTrFavOut.addEventListener('click', () => {
+          const { ja, ko } = getCurrentTranslatorFavPair();
+          if (!ja) {
+            if (el.trStatus) el.trStatus.textContent = '먼저 문장을 번역해 주세요.';
+            return;
+          }
+          toggleFavSentence(ja, ko);
+        });
+      }
+      updateFavButtonsUI();
+
       let deferredInstallPrompt = null;
       function isStandaloneMode() {
         return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
