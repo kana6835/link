@@ -3043,6 +3043,7 @@
     body.dark-mode .fav-item-ko {
       color: #cbd5e1;
     }
+    #kanji-detail-modal { z-index: 65; }
   </style>
 </head>
 <body>
@@ -5552,6 +5553,101 @@
         return results;
       }
 
+      const AI_WORD_EX_CACHE_KEY = 'kana_kanji_ai_word_exs_v1';
+      const aiDetailInFlight = new Set();
+
+      function loadAiWordExCache() {
+        try {
+          const raw = localStorage.getItem(AI_WORD_EX_CACHE_KEY);
+          const parsed = raw ? JSON.parse(raw) : {};
+          return parsed && typeof parsed === 'object' ? parsed : {};
+        } catch (e) {
+          return {};
+        }
+      }
+
+      function collectDetailExamples(ch, item) {
+        const out = [];
+        const seen = new Set();
+        const pushEx = (ex) => {
+          const jp = Array.isArray(ex) ? (ex[0] || '') : (ex && ex.jp ? ex.jp : '');
+          const ko = Array.isArray(ex) ? (ex[1] || '') : (ex && ex.ko ? ex.ko : '');
+          if (!jp) return;
+          const key = stripRubyTags(jp).trim();
+          if (!key || seen.has(key)) return;
+          seen.add(key);
+          out.push([jp, ko]);
+        };
+        if (item && Array.isArray(item.exs)) {
+          item.exs.forEach(pushEx);
+        }
+        if (item && item.w) {
+          const exactK = KANJI_WORDS.find((k) => k.w === item.w);
+          if (exactK && Array.isArray(exactK.exs)) exactK.exs.forEach(pushEx);
+          if (typeof VOCAB_WORDS !== 'undefined') {
+            const exactV = VOCAB_WORDS.find((v) => v.w === item.w);
+            if (exactV && Array.isArray(exactV.exs)) exactV.exs.forEach(pushEx);
+          }
+          const wordCache = loadAiWordExCache();
+          if (Array.isArray(wordCache[item.w])) {
+            wordCache[item.w].forEach(pushEx);
+          }
+        }
+        if (ch) {
+          const d = N5_KANJI_DETAILS[ch];
+          if (d && Array.isArray(d.aiExs)) {
+            d.aiExs.forEach(pushEx);
+          }
+          if (out.length < 4) {
+            for (const k of KANJI_WORDS) {
+              if (out.length >= 4) break;
+              if (k.w && k.w.includes(ch) && Array.isArray(k.exs)) {
+                k.exs.slice(0, 2).forEach(pushEx);
+              }
+            }
+          }
+        }
+        return out.slice(0, 6);
+      }
+
+      async function fetchAiWordExamples(item) {
+        const apiKey = getGeminiKey().trim();
+        if (!apiKey || !item || !item.w) return;
+        const w = item.w;
+        const cache = loadAiWordExCache();
+        if (Array.isArray(cache[w]) && cache[w].length) return;
+        const flightKey = 'word:' + w;
+        if (aiDetailInFlight.has(flightKey)) return;
+        aiDetailInFlight.add(flightKey);
+        const prompt = `For Japanese word "${w}" (${item.yomi || ''}, meaning: "${item.mean || ''}"), provide 3 natural JLPT-appropriate Japanese example sentences (wrap kanji words in <ruby>漢字<rt>ひらがな</rt></ruby>) and natural Korean translations. Return ONLY valid JSON: {"exs":[["Japanese sentence","Korean translation"]]}`;
+        try {
+          const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }],
+              generationConfig: { responseMimeType: 'application/json', temperature: 0.25 }
+            })
+          });
+          if (!resp.ok) return;
+          const data = await resp.json();
+          const rawText = data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
+          const parsed = rawText ? JSON.parse(rawText) : null;
+          const exs = parsed && Array.isArray(parsed.exs) ? parsed.exs.slice(0, 4) : [];
+          if (exs.length) {
+            const nextCache = loadAiWordExCache();
+            nextCache[w] = exs;
+            try { localStorage.setItem(AI_WORD_EX_CACHE_KEY, JSON.stringify(nextCache)); } catch (e) {}
+            if (!el.kanjiDetailModal.classList.contains('hidden') && currentDetailWord && currentDetailWord.w === w) {
+              openKanjiDetail(currentDetailWord);
+            }
+          }
+        } catch (e) {
+        } finally {
+          aiDetailInFlight.delete(flightKey);
+        }
+      }
+
       function renderSingleCharDetail(ch, item) {
         const d = N5_KANJI_DETAILS[ch];
         const extra = typeof EXTRA_KANJI_LOOKUP !== 'undefined' ? EXTRA_KANJI_LOOKUP[ch] : null;
@@ -5653,6 +5749,14 @@
           </div>`;
         }
 
+        const detailExs = collectDetailExamples(ch, item);
+        if (detailExs.length) {
+          htmlOut += `<div class="kdetail-section">
+            <div class="kdetail-sec-label">관련 예문 (${detailExs.length}개 · ☆로 즐겨찾기)</div>
+            ${createExRowsHtml(detailExs, item || { w: ch, yomi: '' })}
+          </div>`;
+        }
+
         if (d && d.sim && d.sim.length) {
           const simCards = d.sim.map(([sChar, sHun]) => `
             <div class="kdetail-sim-card" data-sim-char="${sChar}" data-sim-hun="${sHun}">
@@ -5685,15 +5789,18 @@
           return;
         }
         if (!ch) return;
+        const flightKey = 'more:' + ch;
+        if (!btnEl && aiDetailInFlight.has(flightKey)) return;
+        aiDetailInFlight.add(flightKey);
         if (btnEl) {
           btnEl.disabled = true;
-          btnEl.textContent = `✨ '${ch}' 활용단어 불러오는 중...`;
+          btnEl.textContent = `✨ '${ch}' 활용단어·예문 불러오는 중...`;
         }
         const existing = findRelatedWords(ch, item ? item.w : ch).map((x) => x.w);
         if (N5_KANJI_DETAILS[ch] && Array.isArray(N5_KANJI_DETAILS[ch].aiWords)) {
           N5_KANJI_DETAILS[ch].aiWords.forEach((x) => existing.push(x.w));
         }
-        const prompt = `For Japanese kanji "${ch}" (context word: "${item ? item.w : ch}"), provide 8 to 10 common JLPT Japanese vocabulary words or related series words containing "${ch}" (avoid repeating: ${existing.slice(0, 15).join(', ')}). Return ONLY valid JSON: {"words":[{"w":"Japanese word","yomi":"hiragana","mean":"Korean meaning"}]}`;
+        const prompt = `For Japanese kanji "${ch}" (context word: "${item ? item.w : ch}"), provide 6 to 8 common JLPT vocabulary words containing "${ch}" (avoid repeating: ${existing.slice(0, 15).join(', ')}) AND 3 natural example sentences using "${ch}" (wrap kanji words in <ruby>漢字<rt>ひらがな</rt></ruby>) with Korean translations. Return ONLY valid JSON: {"words":[{"w":"Japanese word","yomi":"hiragana","mean":"Korean meaning"}],"exs":[["Japanese sentence","Korean translation"]]}`;
         try {
           const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`, {
             method: 'POST',
@@ -5708,11 +5815,22 @@
           const rawText = data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
           const parsed = rawText ? JSON.parse(rawText) : null;
           const newWords = parsed && Array.isArray(parsed.words) ? parsed.words.filter((w) => w && w.w) : [];
-          if (newWords.length && N5_KANJI_DETAILS[ch]) {
+          const newExs = parsed && Array.isArray(parsed.exs) ? parsed.exs.slice(0, 4) : [];
+          if ((newWords.length || newExs.length) && N5_KANJI_DETAILS[ch]) {
             const cur = Array.isArray(N5_KANJI_DETAILS[ch].aiWords) ? N5_KANJI_DETAILS[ch].aiWords : [];
             const seen = new Set(cur.map((x) => x.w));
             newWords.forEach((w) => { if (!seen.has(w.w)) { seen.add(w.w); cur.push(w); } });
             N5_KANJI_DETAILS[ch].aiWords = cur;
+            if (newExs.length) {
+              const curEx = Array.isArray(N5_KANJI_DETAILS[ch].aiExs) ? N5_KANJI_DETAILS[ch].aiExs : [];
+              const seenEx = new Set(curEx.map((ex) => stripRubyTags(Array.isArray(ex) ? (ex[0] || '') : (ex.jp || ''))));
+              newExs.forEach((ex) => {
+                const jp = Array.isArray(ex) ? (ex[0] || '') : (ex.jp || '');
+                const key = stripRubyTags(jp);
+                if (key && !seenEx.has(key)) { seenEx.add(key); curEx.push(ex); }
+              });
+              N5_KANJI_DETAILS[ch].aiExs = curEx.slice(0, 5);
+            }
             try {
               const cache = JSON.parse(localStorage.getItem(AI_KANJI_CACHE_KEY) || '{}');
               cache[ch] = N5_KANJI_DETAILS[ch];
@@ -5730,13 +5848,15 @@
             btnEl.disabled = false;
             btnEl.textContent = '⚠️ 불러오기 실패 (다시 시도)';
           }
+        } finally {
+          aiDetailInFlight.delete(flightKey);
         }
       }
 
       async function fetchAiKanjiDetail(ch, item, focusChar) {
         const apiKey = getGeminiKey().trim();
         if (!apiKey || !ch || N5_KANJI_DETAILS[ch]) return;
-        const prompt = `Japanese kanji "${ch}" (context word: "${item ? item.w : ch}"). Return ONLY valid JSON for a Korean learner: {"hun":"Korean hun-eum e.g. 사내 남","on":["hiragana onyomi"],"kun":["hiragana kunyomi"],"parts":[["radical_or_part","Korean meaning"]],"story":"1-sentence Korean mnemonic story using parts","sim":[["similar_kanji","Korean hun-eum"]],"words":[{"w":"Japanese word","yomi":"hiragana","mean":"Korean meaning"}]}`;
+        const prompt = `Japanese kanji "${ch}" (context word: "${item ? item.w : ch}"). Return ONLY valid JSON for a Korean learner: {"hun":"Korean hun-eum e.g. 사내 남","on":["hiragana onyomi"],"kun":["hiragana kunyomi"],"parts":[["radical_or_part","Korean meaning"]],"story":"1-sentence Korean mnemonic story using parts","sim":[["similar_kanji","Korean hun-eum"]],"words":[{"w":"Japanese word","yomi":"hiragana","mean":"Korean meaning"}],"exs":[["Japanese sentence with <ruby>漢字<rt>ひらがな</rt></ruby>","Korean translation"]]}`;
         try {
           const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`, {
             method: 'POST',
@@ -5771,7 +5891,8 @@
             parts: Array.isArray(parsed.parts) ? parsed.parts.slice(0, 4) : [],
             story: parsed.story ? String(parsed.story) : '',
             sim: Array.isArray(parsed.sim) ? parsed.sim.slice(0, 3) : [],
-            aiWords: Array.isArray(parsed.words) ? parsed.words.slice(0, 5) : []
+            aiWords: Array.isArray(parsed.words) ? parsed.words.slice(0, 5) : [],
+            aiExs: Array.isArray(parsed.exs) ? parsed.exs.slice(0, 4) : []
           };
           N5_KANJI_DETAILS[ch] = entry;
           try {
@@ -5868,13 +5989,33 @@
           }
         }
 
+        if (!targetChar && kanjiChars.length > 1) {
+          const wordExs = collectDetailExamples(null, item);
+          if (wordExs.length) {
+            htmlOut = htmlOut.replace(
+              '<div class="kdetail-section">\n            <div class="kdetail-sec-label">구성 한자',
+              `<div class="kdetail-section"><div class="kdetail-sec-label">관련 예문 (${wordExs.length}개 · ☆로 즐겨찾기)</div>${createExRowsHtml(wordExs, item)}</div><div class="kdetail-section">\n            <div class="kdetail-sec-label">구성 한자`
+            );
+          }
+        }
+
+        const hasKey = !!getGeminiKey().trim();
         const missingChar = targetChar ? (!N5_KANJI_DETAILS[targetChar] ? targetChar : null) : kanjiChars.find((c) => !N5_KANJI_DETAILS[c]);
         if (missingChar) {
-          if (getGeminiKey().trim()) {
-            htmlOut = `<div id="kdetail-ai-status" style="background:#eef2ff; border:1px solid #c7d2fe; color:#4338ca; border-radius:12px; padding:10px 14px; font-size:13px; font-weight:700; text-align:center;">✨ AI로 '${missingChar}' 상세 정보 불러오는 중...</div>` + htmlOut;
+          if (hasKey) {
+            htmlOut = `<div id="kdetail-ai-status" style="background:#eef2ff; border:1px solid #c7d2fe; color:#4338ca; border-radius:12px; padding:10px 14px; font-size:13px; font-weight:700; text-align:center;">✨ AI로 '${missingChar}' 상세 정보·예문 불러오는 중...</div>` + htmlOut;
             fetchAiKanjiDetail(missingChar, item, focusChar);
           } else {
             htmlOut = `<div id="kdetail-ai-status" style="background:#f8fafc; border:1px solid #e2e8f0; color:#64748b; border-radius:12px; padding:10px 14px; font-size:12px; font-weight:600; text-align:center;">상단 ⚙️ 설정에서 퀴즈를 풀면 미등록 한자 '${missingChar}'도 자동 조회됩니다.</div>` + htmlOut;
+          }
+        } else if (hasKey) {
+          if (targetChar && N5_KANJI_DETAILS[targetChar]) {
+            const td = N5_KANJI_DETAILS[targetChar];
+            if (!Array.isArray(td.aiWords) || !td.aiWords.length || !Array.isArray(td.aiExs) || !td.aiExs.length) {
+              fetchMoreAiWords(targetChar, item, null);
+            }
+          } else if (!targetChar && kanjiChars.length > 1 && collectDetailExamples(null, item).length === 0) {
+            fetchAiWordExamples(item);
           }
         }
         el.kdetailBody.innerHTML = htmlOut;
@@ -6502,6 +6643,21 @@
         if (currentDetailWord) speakJapanese(currentDetailWord.yomi || currentDetailWord.w, getSpeechRate('word'));
       });
       el.kdetailBody.addEventListener('click', (e) => {
+        const exFavEl = e.target.closest('[data-fav-ja]');
+        if (exFavEl) {
+          const added = toggleFavSentence(exFavEl.dataset.favJa, exFavEl.dataset.favKo || '');
+          exFavEl.classList.toggle('active', added);
+          exFavEl.textContent = added ? '★' : '☆';
+          if (el.favoritesModal && !el.favoritesModal.classList.contains('hidden')) {
+            renderFavoritesList();
+          }
+          return;
+        }
+        const exSpkEl = e.target.closest('[data-srch-speak]');
+        if (exSpkEl) {
+          speakJapanese(exSpkEl.dataset.srchSpeak, getSpeechRate('sentence'));
+          return;
+        }
         const aiMoreEl = e.target.closest('[data-ai-more-char]');
         if (aiMoreEl) {
           fetchMoreAiWords(aiMoreEl.dataset.aiMoreChar, currentDetailWord, aiMoreEl);
@@ -7260,7 +7416,7 @@
 
       function createExRowsHtml(exs, item) {
         if (!Array.isArray(exs) || !exs.length) return '';
-        const rows = exs.slice(0, 3).map((ex) => {
+        const rows = exs.slice(0, 5).map((ex) => {
           const rawJp = Array.isArray(ex) ? (ex[0] || '') : (ex.jp || '');
           const ko = Array.isArray(ex) ? (ex[1] || '') : (ex.ko || '');
           if (!rawJp) return '';
@@ -7424,11 +7580,28 @@
           htmlOut += `<div class="srch-empty">'${q}'에 대한 내장 어휘가 없습니다.</div>`;
         }
 
+        let autoAiCached = null;
+        if (!aiData && getGeminiKey().trim()) {
+          try {
+            const cached = JSON.parse(localStorage.getItem(SRCH_AI_CACHE_STORAGE) || '{}');
+            if (cached && cached[q]) autoAiCached = cached[q];
+          } catch (e) {}
+          if (autoAiCached) {
+            renderSearchResults(q, autoAiCached);
+            return;
+          }
+        }
+
         if (!aiData) {
           htmlOut += `<button type="button" class="srch-ai-btn" data-srch-ai="${q.replace(/"/g, '&quot;')}">✨ AI로 '${q}' 관련 어휘·예문 더 찾기</button>`;
         }
 
         el.srchResults.innerHTML = htmlOut;
+
+        if (!aiData && getGeminiKey().trim()) {
+          const autoBtn = el.srchResults.querySelector('[data-srch-ai]');
+          if (autoBtn) fetchAiSearchWords(q, autoBtn);
+        }
       }
 
       async function fetchAiSearchWords(query, btnEl) {
@@ -8474,15 +8647,27 @@
           const jaEl = document.createElement('div');
           jaEl.className = 'fav-item-ja kana-font';
           if (item.isPackItem) {
+            const hasKanji = /[\u4e00-\u9fff]/.test(item.ja || '');
+            let node;
             if (item.yomi && item.yomi !== item.ja) {
-              const ruby = document.createElement('ruby');
-              ruby.textContent = item.ja;
+              node = document.createElement('ruby');
+              node.textContent = item.ja;
               const rt = document.createElement('rt');
               rt.textContent = item.yomi;
-              ruby.appendChild(rt);
-              jaEl.appendChild(ruby);
+              node.appendChild(rt);
             } else {
-              jaEl.textContent = item.ja;
+              node = document.createTextNode(item.ja);
+            }
+            if (hasKanji) {
+              const span = document.createElement('span');
+              span.className = 'tr-kanji-link';
+              span.dataset.kanji = item.ja;
+              span.dataset.yomi = item.yomi || '';
+              span.dataset.mean = item.ko || '';
+              span.appendChild(node);
+              jaEl.appendChild(span);
+            } else {
+              jaEl.appendChild(node);
             }
           } else {
             const rubyHtml = typeof addFuriganaToSentence === 'function' ? addFuriganaToSentence(item.ja) : item.ja;
@@ -8683,6 +8868,27 @@
               const spkBtn = card.querySelector('[data-fav-speak]');
               if (spkBtn) jumpToActiveIdx(Number(spkBtn.dataset.favSpeak));
             }
+            return;
+          }
+          const kanjiTarget = e.target.closest('.tr-kanji-link');
+          if (kanjiTarget) {
+            const kw = kanjiTarget.dataset.kanji || '';
+            const yomi = kanjiTarget.dataset.yomi || '';
+            const meanHint = kanjiTarget.dataset.mean || '';
+            const exact = KANJI_WORDS.find((k) => k.w === kw) || (typeof VOCAB_WORDS !== 'undefined' ? VOCAB_WORDS.find((v) => v.w === kw) : null);
+            if (exact) {
+              openKanjiDetail(exact);
+              return;
+            }
+            const ch = (kw.match(/[\u4e00-\u9fff]/) || [''])[0];
+            const extra = typeof EXTRA_KANJI_LOOKUP !== 'undefined' ? (EXTRA_KANJI_LOOKUP[kw] || EXTRA_KANJI_LOOKUP[ch]) : null;
+            const d = N5_KANJI_DETAILS[ch];
+            openKanjiDetail({
+              w: kw,
+              yomi: yomi || (extra ? extra.yomi : '') || (d ? (d.kun[0] || d.on[0] || '') : ''),
+              mean: meanHint || (extra ? extra.mean : '') || (d ? d.hun : ''),
+              level: d ? '한자' : '단어 한자'
+            });
           }
         });
       }
