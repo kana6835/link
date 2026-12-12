@@ -73,26 +73,28 @@
     }
     .header-sub {
       margin: 2px 0 0;
-      font-size: 13px;
+      font-size: 11px;
       color: #64748b;
+      white-space: nowrap;
     }
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-shrink: 0;
     }
     .header-btn {
-      padding: 8px 12px;
-      border-radius: 12px;
+      padding: 7px 10px;
+      border-radius: 11px;
       border: 1px solid #e2e8f0;
       background: #ffffff;
-      font-size: 13px;
-      font-weight: 500;
+      font-size: 12px;
+      font-weight: 600;
       color: #334155;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 4px;
+      white-space: nowrap;
       box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
     }
     .header-btn:active {
@@ -2605,17 +2607,30 @@
       border-color: #a16207;
       color: #fde047;
     }
+    .fav-modal-body {
+      padding: 14px 18px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow: hidden;
+      flex: 1;
+      min-height: 0;
+    }
     .fav-controls-bar {
       display: flex;
-      flex-wrap: wrap;
+      flex-direction: column;
+      gap: 9px;
+      padding: 12px 14px;
+      background: linear-gradient(135deg, #eef2ff 0%, #f8fafc 100%);
+      border: 1px solid #c7d2fe;
+      border-radius: 16px;
+      flex-shrink: 0;
+    }
+    .fav-controls-row {
+      display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 10px 12px;
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 14px;
-      margin-bottom: 10px;
     }
     .fav-play-all-btn {
       padding: 9px 16px;
@@ -2627,42 +2642,49 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.25);
     }
     .fav-play-all-btn.playing {
       background: #dc2626;
+      box-shadow: 0 2px 6px rgba(220, 38, 38, 0.25);
     }
     .fav-play-all-btn:disabled {
       opacity: 0.45;
       cursor: not-allowed;
+      box-shadow: none;
     }
     .fav-play-status {
       font-size: 12px;
-      color: #64748b;
-      margin-bottom: 10px;
-      min-height: 18px;
+      color: #4338ca;
       font-weight: 600;
+      padding-top: 6px;
+      border-top: 1px dashed #c7d2fe;
+      line-height: 1.4;
     }
     .fav-list {
       display: flex;
       flex-direction: column;
       gap: 10px;
-      max-height: 54vh;
       overflow-y: auto;
       padding-right: 2px;
+      flex: 1;
+      min-height: 0;
     }
     .fav-item-card {
-      background: #ffffff;
+      background: #f8fafc;
       border: 1px solid #e2e8f0;
-      border-radius: 14px;
-      padding: 12px 13px;
+      border-radius: 16px;
+      padding: 13px 14px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      transition: border-color 0.15s, background 0.15s;
+      gap: 7px;
+      transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
     }
     .fav-item-card.playing {
       border-color: #4f46e5;
+      border-left: 4px solid #4f46e5;
       background: #eef2ff;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.12);
     }
     .fav-item-top {
       display: flex;
@@ -2674,8 +2696,8 @@
       font-size: 11px;
       font-weight: 700;
       color: #4f46e5;
-      background: #eef2ff;
-      padding: 2px 8px;
+      background: #e0e7ff;
+      padding: 3px 9px;
       border-radius: 999px;
     }
     .fav-item-actions {
@@ -2687,7 +2709,8 @@
       font-size: 16px;
       font-weight: 700;
       color: #0f172a;
-      line-height: 1.7;
+      line-height: 1.9;
+      word-break: keep-all;
     }
     .fav-item-ko {
       font-size: 13px;
@@ -2695,19 +2718,21 @@
       line-height: 1.45;
     }
     body.dark-mode .fav-controls-bar {
-      background: #1e293b;
-      border-color: #334155;
+      background: linear-gradient(135deg, #1e1b4b 0%, #1e293b 100%);
+      border-color: #4338ca;
     }
     body.dark-mode .fav-play-status {
-      color: #94a3b8;
+      color: #c7d2fe;
+      border-top-color: #3730a3;
     }
     body.dark-mode .fav-item-card {
-      background: #0f172a;
+      background: #1e293b;
       border-color: #334155;
     }
     body.dark-mode .fav-item-card.playing {
       background: #1e1b4b;
       border-color: #6366f1;
+      border-left: 4px solid #818cf8;
     }
     body.dark-mode .fav-item-num {
       background: #312e81;
@@ -3213,16 +3238,20 @@
         <h2 class="modal-title" id="fav-modal-title">⭐ 즐겨찾기 예문</h2>
         <button id="btn-close-favorites" type="button" class="modal-close" aria-label="닫기">✕</button>
       </div>
-      <div class="fav-controls-bar">
-        <button id="btn-fav-play-all" type="button" class="fav-play-all-btn">▶ 전체듣기</button>
-        <label class="tr-polite-wrap" style="font-size:13px; font-weight:700;">
-          <span>🔁 무한루프</span>
-          <input id="fav-loop-toggle" type="checkbox" class="tr-polite-input hidden" />
-          <span class="tr-switch"></span>
-        </label>
+      <div class="fav-modal-body">
+        <div class="fav-controls-bar">
+          <div class="fav-controls-row">
+            <button id="btn-fav-play-all" type="button" class="fav-play-all-btn">▶ 전체듣기</button>
+            <label class="tr-polite-wrap" style="font-size:13px; font-weight:700;">
+              <span>🔁 무한루프</span>
+              <input id="fav-loop-toggle" type="checkbox" class="tr-polite-input hidden" />
+              <span class="tr-switch"></span>
+            </label>
+          </div>
+          <div id="fav-play-status" class="fav-play-status">🎧 일본어 2회 → 한국어 1회 → 일본어 1회</div>
+        </div>
+        <div id="fav-list" class="fav-list"></div>
       </div>
-      <div id="fav-play-status" class="fav-play-status">재생 순서: 일본어 2회 → 한국어 1회 → 일본어 1회</div>
-      <div id="fav-list" class="fav-list"></div>
     </div>
   </div>
 
@@ -7315,7 +7344,7 @@
           el.btnFavPlayAll.textContent = '▶ 전체듣기';
         }
         if (el.favPlayStatus) {
-          el.favPlayStatus.textContent = '재생 순서: 일본어 2회 → 한국어 1회 → 일본어 1회';
+          el.favPlayStatus.textContent = '🎧 일본어 2회 → 한국어 1회 → 일본어 1회';
         }
         if (el.favList) {
           el.favList.querySelectorAll('.fav-item-card.playing').forEach((c) => c.classList.remove('playing'));
