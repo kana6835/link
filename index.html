@@ -7325,6 +7325,32 @@
       const FAV_STORAGE = 'kana_kanji_fav_sentences_v1';
       let favPlaySessionId = 0;
       let favIsPlaying = false;
+      let favWakeLock = null;
+
+      async function requestFavWakeLock() {
+        if (!('wakeLock' in navigator) || !navigator.wakeLock || !navigator.wakeLock.request) return;
+        try {
+          if (favWakeLock) return;
+          favWakeLock = await navigator.wakeLock.request('screen');
+          favWakeLock.addEventListener('release', () => {
+            favWakeLock = null;
+          });
+        } catch (e) {}
+      }
+
+      function releaseFavWakeLock() {
+        if (favWakeLock) {
+          const sentinel = favWakeLock;
+          favWakeLock = null;
+          try { sentinel.release().catch(() => {}); } catch (e) {}
+        }
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && favIsPlaying) {
+          requestFavWakeLock();
+        }
+      });
 
       function loadFavSentences() {
         try {
@@ -7624,6 +7650,7 @@
       function stopFavPlayback() {
         favPlaySessionId++;
         favIsPlaying = false;
+        releaseFavWakeLock();
         if ('speechSynthesis' in window) {
           try { window.speechSynthesis.cancel(); } catch (e) {}
         }
@@ -7687,6 +7714,7 @@
         }
         const sessionId = ++favPlaySessionId;
         favIsPlaying = true;
+        requestFavWakeLock();
         if (el.btnFavPlayAll) {
           el.btnFavPlayAll.classList.add('playing');
           el.btnFavPlayAll.textContent = '⏹ 정지';
