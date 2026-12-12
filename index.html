@@ -7344,7 +7344,72 @@
         let activeCard = null;
         let startX = 0;
         let startY = 0;
+        let lastY = 0;
+        let originY = 0;
         let isDragging = false;
+
+        function startPress(card, clientX, clientY) {
+          if (favIsPlaying) return;
+          if (!card || el.favList.querySelectorAll('.fav-item-card').length < 2) return;
+          cleanupDrag(false);
+          activeCard = card;
+          startX = clientX;
+          startY = clientY;
+          lastY = clientY;
+          originY = clientY;
+
+          pressTimer = setTimeout(() => {
+            if (!activeCard || favIsPlaying) return;
+            isDragging = true;
+            originY = lastY;
+            activeCard.classList.add('dragging');
+            activeCard.style.position = 'relative';
+            activeCard.style.zIndex = '10';
+            activeCard.style.transition = 'none';
+            activeCard.style.transform = 'translateY(0px) scale(1.02)';
+            el.favList.classList.add('reordering');
+            if (navigator.vibrate) {
+              try { navigator.vibrate(25); } catch (err) {}
+            }
+          }, 280);
+        }
+
+        function movePress(clientX, clientY, preventFn) {
+          if (!activeCard) return;
+          lastY = clientY;
+          if (!isDragging) {
+            if (Math.abs(clientX - startX) > 10 || Math.abs(clientY - startY) > 10) {
+              cleanupDrag(false);
+            }
+            return;
+          }
+          if (preventFn) preventFn();
+
+          const cards = Array.from(el.favList.querySelectorAll('.fav-item-card'));
+          for (const other of cards) {
+            if (other === activeCard) continue;
+            const rect = other.getBoundingClientRect();
+            const midY = rect.top + rect.height / 2;
+            const activeIdx = cards.indexOf(activeCard);
+            const otherIdx = cards.indexOf(other);
+            if (otherIdx < activeIdx && clientY < midY) {
+              const oldTop = activeCard.getBoundingClientRect().top;
+              el.favList.insertBefore(activeCard, other);
+              const newTop = activeCard.getBoundingClientRect().top;
+              originY += (newTop - oldTop);
+              break;
+            }
+            if (otherIdx > activeIdx && clientY > midY) {
+              const oldTop = activeCard.getBoundingClientRect().top;
+              el.favList.insertBefore(activeCard, other.nextSibling);
+              const newTop = activeCard.getBoundingClientRect().top;
+              originY += (newTop - oldTop);
+              break;
+            }
+          }
+          const dy = clientY - originY;
+          activeCard.style.transform = 'translateY(' + dy + 'px) scale(1.02)';
+        }
 
         function cleanupDrag(commit) {
           if (pressTimer) {
@@ -7353,6 +7418,10 @@
           }
           if (activeCard) {
             activeCard.classList.remove('dragging');
+            activeCard.style.position = '';
+            activeCard.style.zIndex = '';
+            activeCard.style.transition = '';
+            activeCard.style.transform = '';
             activeCard = null;
           }
           el.favList.classList.remove('reordering');
@@ -7369,59 +7438,38 @@
           isDragging = false;
         }
 
-        el.favList.addEventListener('pointerdown', (e) => {
-          if (favIsPlaying) return;
-          if (e.button !== undefined && e.button !== 0) return;
+        // Touch events (Android & iOS): passive: false on touchmove prevents browser scroll hijack mid-drag
+        el.favList.addEventListener('touchstart', (e) => {
+          if (e.touches.length !== 1) return;
           if (e.target.closest('button, a, input, label')) return;
           const card = e.target.closest('.fav-item-card');
-          if (!card || el.favList.querySelectorAll('.fav-item-card').length < 2) return;
+          const t = e.touches[0];
+          startPress(card, t.clientX, t.clientY);
+        }, { passive: true });
 
-          cleanupDrag(false);
-          activeCard = card;
-          startX = e.clientX;
-          startY = e.clientY;
+        el.favList.addEventListener('touchmove', (e) => {
+          if (!activeCard || e.touches.length !== 1) return;
+          const t = e.touches[0];
+          movePress(t.clientX, t.clientY, () => e.preventDefault());
+        }, { passive: false });
 
-          pressTimer = setTimeout(() => {
-            if (!activeCard || favIsPlaying) return;
-            isDragging = true;
-            activeCard.classList.add('dragging');
-            el.favList.classList.add('reordering');
-            try { activeCard.setPointerCapture(e.pointerId); } catch (err) {}
-            if (navigator.vibrate) {
-              try { navigator.vibrate(25); } catch (err) {}
-            }
-          }, 300);
+        el.favList.addEventListener('touchend', () => cleanupDrag(true));
+        el.favList.addEventListener('touchcancel', () => cleanupDrag(false));
+
+        // Desktop mouse support
+        el.favList.addEventListener('mousedown', (e) => {
+          if (e.button !== 0) return;
+          if (e.target.closest('button, a, input, label')) return;
+          const card = e.target.closest('.fav-item-card');
+          startPress(card, e.clientX, e.clientY);
         });
-
-        el.favList.addEventListener('pointermove', (e) => {
+        window.addEventListener('mousemove', (e) => {
           if (!activeCard) return;
-          if (!isDragging) {
-            if (Math.abs(e.clientX - startX) > 10 || Math.abs(e.clientY - startY) > 10) {
-              cleanupDrag(false);
-            }
-            return;
-          }
-          e.preventDefault();
-          const cards = Array.from(el.favList.querySelectorAll('.fav-item-card'));
-          for (const other of cards) {
-            if (other === activeCard) continue;
-            const rect = other.getBoundingClientRect();
-            const midY = rect.top + rect.height / 2;
-            const activeIdx = cards.indexOf(activeCard);
-            const otherIdx = cards.indexOf(other);
-            if (otherIdx < activeIdx && e.clientY < midY) {
-              el.favList.insertBefore(activeCard, other);
-              break;
-            }
-            if (otherIdx > activeIdx && e.clientY > midY) {
-              el.favList.insertBefore(activeCard, other.nextSibling);
-              break;
-            }
-          }
+          movePress(e.clientX, e.clientY, () => e.preventDefault());
         });
-
-        el.favList.addEventListener('pointerup', () => cleanupDrag(true));
-        el.favList.addEventListener('pointercancel', () => cleanupDrag(false));
+        window.addEventListener('mouseup', () => {
+          if (activeCard) cleanupDrag(true);
+        });
       })();
 
       if (el.btnFavEx) {
