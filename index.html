@@ -2716,16 +2716,57 @@
       background: #334155;
       color: #e2e8f0;
     }
-    .fav-drag-placeholder {
-      border: 2px dashed #a5b4fc;
-      border-radius: 16px;
-      background: rgba(99, 102, 241, 0.08);
-      box-sizing: border-box;
+    .fav-drop-line {
+      height: 3px;
+      background: #4f46e5;
+      border-radius: 999px;
+      position: relative;
+      margin: 0 4px;
+      flex-shrink: 0;
+      pointer-events: none;
+      box-shadow: 0 0 8px rgba(79, 70, 229, 0.45);
+    }
+    .fav-drop-line::before,
+    .fav-drop-line::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #4f46e5;
+      transform: translateY(-50%);
+    }
+    .fav-drop-line::before { left: -2px; }
+    .fav-drop-line::after { right: -2px; }
+    body.dark-mode .fav-drop-line,
+    body.dark-mode .fav-drop-line::before,
+    body.dark-mode .fav-drop-line::after {
+      background: #818cf8;
+    }
+    .fav-list.reordering .fav-item-card {
+      flex-direction: row;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 11px;
+    }
+    .fav-list.reordering .fav-item-top {
       flex-shrink: 0;
     }
-    body.dark-mode .fav-drag-placeholder {
-      border-color: #6366f1;
-      background: rgba(99, 102, 241, 0.16);
+    .fav-list.reordering .fav-item-actions,
+    .fav-list.reordering .fav-item-ko,
+    .fav-list.reordering .fav-item-ja rt {
+      display: none;
+    }
+    .fav-list.reordering .fav-item-ja {
+      font-size: 14px;
+      line-height: 1.35;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+      min-width: 0;
     }
     .fav-list.reordering {
       touch-action: none;
@@ -7376,6 +7417,7 @@
         let placeholder = null;
         let startX = 0;
         let startY = 0;
+        let lastClientY = 0;
         let floatStartTop = 0;
         let isDragging = false;
 
@@ -7386,29 +7428,31 @@
           activeCard = card;
           startX = clientX;
           startY = clientY;
+          lastClientY = clientY;
+
 
           pressTimer = setTimeout(() => {
             if (!activeCard || favIsPlaying) return;
             isDragging = true;
+            el.favList.classList.add('reordering');
             const rect = activeCard.getBoundingClientRect();
-            floatStartTop = rect.top;
+            const listRect = el.favList.getBoundingClientRect();
+            floatStartTop = Math.max(listRect.top, Math.min(listRect.bottom - rect.height, lastClientY - rect.height / 2));
+            startY = lastClientY;
 
             placeholder = document.createElement('div');
-            placeholder.className = 'fav-drag-placeholder';
-            placeholder.style.height = rect.height + 'px';
+            placeholder.className = 'fav-drop-line';
             el.favList.insertBefore(placeholder, activeCard.nextSibling);
 
             activeCard.classList.add('dragging');
             activeCard.style.position = 'fixed';
             activeCard.style.left = rect.left + 'px';
-            activeCard.style.top = rect.top + 'px';
+            activeCard.style.top = floatStartTop + 'px';
             activeCard.style.width = rect.width + 'px';
             activeCard.style.margin = '0';
             activeCard.style.zIndex = '9999';
             activeCard.style.pointerEvents = 'none';
             activeCard.style.transition = 'none';
-
-            el.favList.classList.add('reordering');
             if (navigator.vibrate) {
               try { navigator.vibrate(25); } catch (err) {}
             }
@@ -7417,6 +7461,7 @@
 
         function movePress(clientX, clientY, preventFn) {
           if (!activeCard) return;
+          lastClientY = clientY;
           if (!isDragging) {
             if (Math.abs(clientX - startX) > 10 || Math.abs(clientY - startY) > 10) {
               cleanupDrag(false);
