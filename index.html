@@ -3451,7 +3451,7 @@
           <div id="fav-oled-ja" class="fav-oled-ja kana-font"></div>
           <div id="fav-oled-ko" class="fav-oled-ko"></div>
         </div>
-        <div class="fav-oled-hint">화면을 터치하면 돌아갑니다</div>
+        <div id="fav-oled-hint" class="fav-oled-hint">화면을 두 번 빠르게 터치하면 돌아갑니다</div>
       </div>
     </div>
   </div>
@@ -3681,6 +3681,7 @@
         favOledStep: document.getElementById('fav-oled-step'),
         favOledJa: document.getElementById('fav-oled-ja'),
         favOledKo: document.getElementById('fav-oled-ko'),
+        favOledHint: document.getElementById('fav-oled-hint'),
         btnFavEx: document.getElementById('btn-fav-ex'),
         btnTrFavOut: document.getElementById('btn-tr-fav-out'),
         btnInstallApp: document.getElementById('btn-install-app'),
@@ -8105,7 +8106,30 @@
         });
       }
       if (el.btnFavOled) el.btnFavOled.addEventListener('click', enterOledSaver);
-      if (el.favOledSaver) el.favOledSaver.addEventListener('click', () => exitOledSaver(true));
+      let oledLastTapTs = 0;
+      let oledHintTimer = null;
+      if (el.favOledSaver) {
+        el.favOledSaver.addEventListener('click', () => {
+          const now = Date.now();
+          if (now - oledLastTapTs <= 400) {
+            oledLastTapTs = 0;
+            if (oledHintTimer) {
+              clearTimeout(oledHintTimer);
+              oledHintTimer = null;
+            }
+            if (el.favOledHint) el.favOledHint.textContent = '화면을 두 번 빠르게 터치하면 돌아갑니다';
+            exitOledSaver();
+          } else {
+            oledLastTapTs = now;
+            if (el.favOledHint) el.favOledHint.textContent = '한 번 더 터치하면 절전이 해제됩니다';
+            if (oledHintTimer) clearTimeout(oledHintTimer);
+            oledHintTimer = setTimeout(() => {
+              oledLastTapTs = 0;
+              if (el.favOledHint) el.favOledHint.textContent = '화면을 두 번 빠르게 터치하면 돌아갑니다';
+            }, 1200);
+          }
+        });
+      }
       if (el.favList) {
         el.favList.addEventListener('click', (e) => {
           const spk = e.target.closest('[data-fav-speak]');
