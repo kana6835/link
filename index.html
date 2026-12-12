@@ -8490,9 +8490,14 @@
             r = await speakUtteranceAsync(item.yomi || item.ja, 'ja-JP', jaRate, sessionId);
             if (r !== true) { const act = await handleInterrupt(); if (act === 'stop') break; continue; }
 
-            if (pos < indices.length - 1) {
+            const detailOpen = el.kanjiDetailModal && !el.kanjiDetailModal.classList.contains('hidden');
+            if (pos < indices.length - 1 || detailOpen) {
               r = await sleepFav(1050, sessionId);
               if (r !== true) { const act = await handleInterrupt(); if (act === 'stop') break; continue; }
+            }
+            if (el.kanjiDetailModal && !el.kanjiDetailModal.classList.contains('hidden')) {
+              pos--;
+              continue;
             }
           }
           if (sessionId !== favPlaySessionId) break;
@@ -8862,16 +8867,18 @@
             if (typeof renderTrHistory === 'function') renderTrHistory();
             return;
           }
-          if (favIsPlaying) {
-            const card = e.target.closest('.fav-item-card');
-            if (card) {
-              const spkBtn = card.querySelector('[data-fav-speak]');
-              if (spkBtn) jumpToActiveIdx(Number(spkBtn.dataset.favSpeak));
-            }
-            return;
-          }
           const kanjiTarget = e.target.closest('.tr-kanji-link');
           if (kanjiTarget) {
+            if (favIsPlaying) {
+              const card = kanjiTarget.closest('.fav-item-card');
+              const spkBtn = card ? card.querySelector('[data-fav-speak]') : null;
+              const itemIdx = spkBtn ? Number(spkBtn.dataset.favSpeak) : -1;
+              if (itemIdx >= 0) {
+                if (!jumpToActiveIdx(itemIdx) && !favIsPaused) {
+                  pauseFavPlayback();
+                }
+              }
+            }
             const kw = kanjiTarget.dataset.kanji || '';
             const yomi = kanjiTarget.dataset.yomi || '';
             const meanHint = kanjiTarget.dataset.mean || '';
@@ -8889,6 +8896,14 @@
               mean: meanHint || (extra ? extra.mean : '') || (d ? d.hun : ''),
               level: d ? '한자' : '단어 한자'
             });
+            return;
+          }
+          if (favIsPlaying) {
+            const card = e.target.closest('.fav-item-card');
+            if (card) {
+              const spkBtn = card.querySelector('[data-fav-speak]');
+              if (spkBtn) jumpToActiveIdx(Number(spkBtn.dataset.favSpeak));
+            }
           }
         });
       }
