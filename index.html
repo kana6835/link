@@ -5675,7 +5675,15 @@
             nextCache[w] = exs;
             try { localStorage.setItem(AI_WORD_EX_CACHE_KEY, JSON.stringify(nextCache)); } catch (e) {}
             if (!el.kanjiDetailModal.classList.contains('hidden') && currentDetailWord && currentDetailWord.w === w) {
-              openKanjiDetail(currentDetailWord);
+              const st = document.getElementById('kdetail-ai-status');
+              if (st) st.remove();
+              const secHtml = `<div class="kdetail-section" id="kdetail-word-exs-sec"><div class="kdetail-sec-label">관련 예문 (${exs.length}개 · ☆로 즐겨찾기)</div>${createExRowsHtml(exs, item)}</div>`;
+              const existingSec = document.getElementById('kdetail-word-exs-sec');
+              if (existingSec) {
+                existingSec.outerHTML = secHtml;
+              } else {
+                el.kdetailBody.insertAdjacentHTML('beforeend', secHtml);
+              }
             }
           }
         } catch (e) {
@@ -5697,7 +5705,7 @@
         htmlOut += `<div class="kdetail-section">
           <div class="kdetail-sec-label">의미</div>
           <div class="kdetail-mean-text">${d ? d.hun : ''}${item && item.mean ? (d ? ' · ' + item.mean : item.mean) : ''}</div>
-        </div>`;
+        </div><div class="kdetail-char-extra" data-char-extra="${ch}">`;
 
         if (d) {
           const onChips = d.on.length
@@ -5765,7 +5773,7 @@
             }
           });
         }
-        const aiMoreBtn = `<button type="button" data-ai-more-char="${ch}" style="margin-top:8px; width:100%; padding:9px 12px; border-radius:12px; background:#eef2ff; border:1px solid #c7d2fe; color:#4338ca; font-size:12px; font-weight:700; cursor:pointer;">✨ AI로 '${ch}' 활용단어 더 불러오기</button>`;
+        const aiMoreBtn = `<button type="button" data-ai-more-char="${ch}" style="margin-top:8px; width:100%; padding:9px 12px; border-radius:12px; background:#eef2ff; border:1px solid #c7d2fe; color:#4338ca; font-size:12px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:8px;">✨ AI로 '${ch}' 활용단어 더 불러오기</button>`;
         if (relWords.length || aiMoreBtn) {
           const rows = relWords.map((rw) => `
             <div class="kdetail-word-item" data-speak="${rw.yomi || rw.w}">
@@ -5778,17 +5786,17 @@
               </div>
               <div style="font-size:13px; font-weight:600; color:#475569; text-align:right;">${rw.mean}</div>
             </div>`).join('');
-          htmlOut += `<div class="kdetail-section">
-            <div class="kdetail-sec-label">활용 단어 (${relWords.length}개 · 터치하면 발음)</div>
-            <div class="kdetail-words">${rows}</div>
+          htmlOut += `<div class="kdetail-section" id="kdetail-words-sec">
+            <div class="kdetail-sec-label" id="kdetail-words-label">활용 단어 (${relWords.length}개 · 터치하면 발음)</div>
+            <div class="kdetail-words" id="kdetail-words-list">${rows}</div>
             ${aiMoreBtn}
           </div>`;
         }
 
         const detailExs = collectDetailExamples(ch, item);
         if (detailExs.length) {
-          htmlOut += `<div class="kdetail-section">
-            <div class="kdetail-sec-label">관련 예문 (${detailExs.length}개 · ☆로 즐겨찾기)</div>
+          htmlOut += `<div class="kdetail-section" id="kdetail-exs-sec">
+            <div class="kdetail-sec-label" id="kdetail-exs-label">관련 예문 (${detailExs.length}개 · ☆로 즐겨찾기)</div>
             ${createExRowsHtml(detailExs, item || { w: ch, yomi: '' })}
           </div>`;
         }
@@ -5805,6 +5813,7 @@
           </div>`;
         }
 
+        htmlOut += '</div>';
         return htmlOut;
       }
 
@@ -5854,16 +5863,19 @@
           const newExs = parsed && Array.isArray(parsed.exs) ? parsed.exs.slice(0, 4) : [];
           if ((newWords.length || newExs.length) && N5_KANJI_DETAILS[ch]) {
             const cur = Array.isArray(N5_KANJI_DETAILS[ch].aiWords) ? N5_KANJI_DETAILS[ch].aiWords : [];
-            const seen = new Set(cur.map((x) => x.w));
-            newWords.forEach((w) => { if (!seen.has(w.w)) { seen.add(w.w); cur.push(w); } });
+            const existingRel = new Set(findRelatedWords(ch, item ? item.w : ch).map((x) => x.w));
+            const seen = new Set([...cur.map((x) => x.w), ...existingRel]);
+            const addedWords = [];
+            newWords.forEach((w) => { if (!seen.has(w.w)) { seen.add(w.w); cur.push(w); addedWords.push(w); } });
             N5_KANJI_DETAILS[ch].aiWords = cur;
+            const addedExs = [];
             if (newExs.length) {
               const curEx = Array.isArray(N5_KANJI_DETAILS[ch].aiExs) ? N5_KANJI_DETAILS[ch].aiExs : [];
               const seenEx = new Set(curEx.map((ex) => stripRubyTags(Array.isArray(ex) ? (ex[0] || '') : (ex.jp || ''))));
               newExs.forEach((ex) => {
                 const jp = Array.isArray(ex) ? (ex[0] || '') : (ex.jp || '');
                 const key = stripRubyTags(jp);
-                if (key && !seenEx.has(key)) { seenEx.add(key); curEx.push(ex); }
+                if (key && !seenEx.has(key)) { seenEx.add(key); curEx.push(ex); addedExs.push(ex); }
               });
               N5_KANJI_DETAILS[ch].aiExs = curEx.slice(0, 5);
             }
@@ -5873,7 +5885,57 @@
               localStorage.setItem(AI_KANJI_CACHE_KEY, JSON.stringify(cache));
             } catch (e) {}
             if (!el.kanjiDetailModal.classList.contains('hidden') && currentDetailWord) {
-              openKanjiDetail(currentDetailWord, ch);
+              const st = document.getElementById('kdetail-ai-status');
+              if (st) st.remove();
+              const wordsList = document.getElementById('kdetail-words-list');
+              if (wordsList && addedWords.length) {
+                const addRows = addedWords.map((rw) => `
+                  <div class="kdetail-word-item" data-speak="${rw.yomi || rw.w}">
+                    <div class="kdetail-word-left">
+                      <span class="kdetail-lvl-pill">AI</span>
+                      <div>
+                        <div class="kana-font" style="font-size:11px; color:#64748b;">${rw.yomi || ''}</div>
+                        <div class="kana-font kdetail-word-text">${rw.w}</div>
+                      </div>
+                    </div>
+                    <div style="font-size:13px; font-weight:600; color:#475569; text-align:right;">${rw.mean || ''}</div>
+                  </div>`).join('');
+                wordsList.insertAdjacentHTML('beforeend', addRows);
+                const wLabel = document.getElementById('kdetail-words-label');
+                if (wLabel) {
+                  const totalW = wordsList.querySelectorAll('.kdetail-word-item').length;
+                  wLabel.textContent = `활용 단어 (${totalW}개 · 터치하면 발음)`;
+                }
+              }
+              if (addedExs.length) {
+                const exsSec = document.getElementById('kdetail-exs-sec');
+                const exRows = createExRowsHtml(addedExs, item || { w: ch, yomi: '' });
+                if (exsSec) {
+                  const exWrap = exsSec.querySelector('.kdetail-exs, .srch-exs');
+                  if (exWrap) {
+                    const tmp = document.createElement('div');
+                    tmp.innerHTML = exRows;
+                    const innerWrap = tmp.firstElementChild;
+                    if (innerWrap) exWrap.insertAdjacentHTML('beforeend', innerWrap.innerHTML);
+                  } else {
+                    exsSec.insertAdjacentHTML('beforeend', exRows);
+                  }
+                  const exLabel = document.getElementById('kdetail-exs-label');
+                  if (exLabel) {
+                    const cnt = exsSec.querySelectorAll('.ex-row, .srch-ex-row, .kdetail-ex-item').length;
+                    if (cnt) exLabel.textContent = `관련 예문 (${cnt}개 · ☆로 즐겨찾기)`;
+                  }
+                } else {
+                  const targetSec = document.getElementById('kdetail-words-sec');
+                  const newSecHtml = `<div class="kdetail-section" id="kdetail-exs-sec"><div class="kdetail-sec-label" id="kdetail-exs-label">관련 예문 (${addedExs.length}개 · ☆로 즐겨찾기)</div>${exRows}</div>`;
+                  if (targetSec) targetSec.insertAdjacentHTML('afterend', newSecHtml);
+                  else el.kdetailBody.insertAdjacentHTML('beforeend', newSecHtml);
+                }
+              }
+              if (btnEl) {
+                btnEl.disabled = false;
+                btnEl.textContent = `✨ AI로 '${ch}' 활용단어 더 불러오기`;
+              }
             }
           } else if (btnEl) {
             btnEl.disabled = false;
@@ -5937,7 +5999,21 @@
             localStorage.setItem(AI_KANJI_CACHE_KEY, JSON.stringify(cache));
           } catch (e) {}
           if (!el.kanjiDetailModal.classList.contains('hidden') && currentDetailWord === item) {
-            openKanjiDetail(item, focusChar);
+            const st = document.getElementById('kdetail-ai-status');
+            if (st) st.remove();
+            const curExtra = el.kdetailBody.querySelector(`[data-char-extra="${ch}"]`);
+            if (curExtra) {
+              const tmp = document.createElement('div');
+              tmp.innerHTML = renderSingleCharDetail(ch, item);
+              const nextExtra = tmp.querySelector(`[data-char-extra="${ch}"]`);
+              if (nextExtra) {
+                curExtra.outerHTML = nextExtra.outerHTML;
+              } else {
+                openKanjiDetail(item, focusChar);
+              }
+            } else {
+              openKanjiDetail(item, focusChar);
+            }
           }
         } catch (e) {
           const st = document.getElementById('kdetail-ai-status');
@@ -6044,20 +6120,20 @@
         const missingChar = targetChar ? (!N5_KANJI_DETAILS[targetChar] ? targetChar : null) : kanjiChars.find((c) => !N5_KANJI_DETAILS[c]);
         if (missingChar) {
           if (hasKey) {
-            htmlOut = `<div id="kdetail-ai-status" class="ai-loading-banner"><span class="ai-spin"></span><span>AI로 '${missingChar}' 상세 정보·예문 불러오는 중...</span></div>` + htmlOut;
+            htmlOut += `<div id="kdetail-ai-status" class="ai-loading-banner"><span class="ai-spin"></span><span>AI로 '${missingChar}' 상세 정보·예문 불러오는 중...</span></div>`;
             fetchAiKanjiDetail(missingChar, item, focusChar);
           } else {
-            htmlOut = `<div id="kdetail-ai-status" style="background:#f8fafc; border:1px solid #e2e8f0; color:#64748b; border-radius:12px; padding:10px 14px; font-size:12px; font-weight:600; text-align:center;">상단 ⚙️ 설정에서 퀴즈를 풀면 미등록 한자 '${missingChar}'도 자동 조회됩니다.</div>` + htmlOut;
+            htmlOut += `<div id="kdetail-ai-status" style="background:#f8fafc; border:1px solid #e2e8f0; color:#64748b; border-radius:12px; padding:10px 14px; font-size:12px; font-weight:600; text-align:center;">상단 ⚙️ 설정에서 퀴즈를 풀면 미등록 한자 '${missingChar}'도 자동 조회됩니다.</div>`;
           }
         } else if (hasKey) {
           if (targetChar && N5_KANJI_DETAILS[targetChar]) {
             const td = N5_KANJI_DETAILS[targetChar];
             if (!Array.isArray(td.aiWords) || !td.aiWords.length || !Array.isArray(td.aiExs) || !td.aiExs.length) {
-              htmlOut = `<div id="kdetail-ai-status" class="ai-loading-banner"><span class="ai-spin"></span><span>AI로 '${targetChar}' 관련 단어·예문 불러오는 중...</span></div>` + htmlOut;
+              htmlOut += `<div id="kdetail-ai-status" class="ai-loading-banner"><span class="ai-spin"></span><span>AI로 '${targetChar}' 관련 단어·예문 불러오는 중...</span></div>`;
               fetchMoreAiWords(targetChar, item, null);
             }
           } else if (!targetChar && kanjiChars.length > 1 && collectDetailExamples(null, item).length === 0) {
-            htmlOut = `<div id="kdetail-ai-status" class="ai-loading-banner"><span class="ai-spin"></span><span>AI로 '${item.w}' 관련 예문 불러오는 중...</span></div>` + htmlOut;
+            htmlOut += `<div id="kdetail-ai-status" class="ai-loading-banner"><span class="ai-spin"></span><span>AI로 '${item.w}' 관련 예문 불러오는 중...</span></div>`;
             fetchAiWordExamples(item);
           }
         }
@@ -7494,7 +7570,6 @@
 
       function renderSearchResults(query, aiData) {
         const q = (query || '').trim();
-        el.srchResults.innerHTML = '';
         currentSearchWords = [];
         currentSearchKanjiMap = {};
 
@@ -7709,7 +7784,53 @@
               cached[q] = parsed;
               localStorage.setItem(SRCH_AI_CACHE_STORAGE, JSON.stringify(cached));
             } catch (e) {}
-            renderSearchResults(q, parsed);
+            if ((el.srchInput.value || '').trim() === q && btnEl && btnEl.isConnected) {
+              const seenW = new Set(currentSearchWords.map((x) => x.w));
+              const aiItems = [];
+              parsed.words.forEach((aw) => {
+                if (aw && aw.w && !seenW.has(aw.w)) {
+                  seenW.add(aw.w);
+                  aiItems.push({
+                    w: aw.w,
+                    yomi: aw.yomi || '',
+                    ko: [],
+                    mean: aw.mean || '',
+                    level: 'AI',
+                    exs: Array.isArray(aw.exs) ? aw.exs : []
+                  });
+                }
+              });
+              if (aiItems.length) {
+                let aiHtml = `<div class="srch-sec-label">✨ AI 추천 어휘 및 예문 (${aiItems.length}개)</div>`;
+                aiItems.forEach((item) => {
+                  const idx = currentSearchWords.length;
+                  currentSearchWords.push(item);
+                  const hasKanji = /[一-鿿]/.test(item.w);
+                  aiHtml += `<div class="srch-item">
+                    <div class="srch-item-top">
+                      <div class="srch-word-wrap">
+                        <span class="kdetail-lvl-pill">AI</span>
+                        <div>
+                          ${item.yomi ? `<div class="srch-word-yomi kana-font">${item.yomi}</div>` : ''}
+                          <div class="srch-word-main kana-font">${item.w}</div>
+                          <div class="srch-word-mean">${item.mean}</div>
+                        </div>
+                      </div>
+                      <div class="srch-item-btns">
+                        <button type="button" class="srch-mini-btn" data-srch-speak="${item.yomi || item.w}">🔊</button>
+                        ${hasKanji ? `<button type="button" class="srch-mini-btn primary" data-srch-word-idx="${idx}">📖 상세보기</button>` : ''}
+                      </div>
+                    </div>
+                    ${createExRowsHtml(item.exs, item)}
+                  </div>`;
+                });
+                btnEl.outerHTML = aiHtml;
+              } else {
+                btnEl.remove();
+              }
+            } else {
+              renderSearchResults(q, parsed);
+            }
           } else if (btnEl) {
             btnEl.disabled = false;
             btnEl.textContent = '검색 결과를 찾지 못했습니다.';
