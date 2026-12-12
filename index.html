@@ -2653,6 +2653,51 @@
       cursor: not-allowed;
       box-shadow: none;
     }
+    .fav-range-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+    }
+    .fav-range-input {
+      width: 52px;
+      padding: 5px 6px;
+      border-radius: 9px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+    }
+    .fav-range-input:disabled {
+      opacity: 0.55;
+    }
+    .fav-range-reset {
+      margin-left: auto;
+      padding: 5px 9px;
+      border-radius: 9px;
+      border: 1px solid #c7d2fe;
+      background: #ffffff;
+      color: #4338ca;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    body.dark-mode .fav-range-row {
+      color: #cbd5e1;
+    }
+    body.dark-mode .fav-range-input {
+      background: #0f172a;
+      border-color: #334155;
+      color: #f8fafc;
+    }
+    body.dark-mode .fav-range-reset {
+      background: #0f172a;
+      border-color: #4338ca;
+      color: #c7d2fe;
+    }
     .fav-play-status {
       font-size: 12px;
       color: #4338ca;
@@ -3387,6 +3432,14 @@
               <span class="tr-switch"></span>
             </label>
           </div>
+          <div class="fav-range-row">
+            <span>구간</span>
+            <input id="fav-range-start" type="number" min="1" inputmode="numeric" class="fav-range-input" placeholder="1" aria-label="시작 번호" />
+            <span>~</span>
+            <input id="fav-range-end" type="number" min="1" inputmode="numeric" class="fav-range-input" placeholder="끝" aria-label="끝 번호" />
+            <span>번</span>
+            <button id="btn-fav-range-all" type="button" class="fav-range-reset">전체</button>
+          </div>
           <div id="fav-play-status" class="fav-play-status">🎧 일 2회 → 한 1회 → 일 1회 · 꾹 눌러 순서 변경</div>
         </div>
         <div id="fav-list" class="fav-list"></div>
@@ -3616,6 +3669,9 @@
         btnCloseFavorites: document.getElementById('btn-close-favorites'),
         btnFavPlayAll: document.getElementById('btn-fav-play-all'),
         favLoopToggle: document.getElementById('fav-loop-toggle'),
+        favRangeStart: document.getElementById('fav-range-start'),
+        favRangeEnd: document.getElementById('fav-range-end'),
+        btnFavRangeAll: document.getElementById('btn-fav-range-all'),
         favPlayStatus: document.getElementById('fav-play-status'),
         favList: document.getElementById('fav-list'),
         favDropIndicator: document.getElementById('fav-drop-indicator'),
@@ -7773,6 +7829,9 @@
         exitOledSaver();
         if (el.favList) el.favList.classList.remove('is-playing');
         if (el.btnFavOled) el.btnFavOled.classList.add('hidden');
+        if (el.favRangeStart) el.favRangeStart.disabled = false;
+        if (el.favRangeEnd) el.favRangeEnd.disabled = false;
+        if (el.btnFavRangeAll) el.btnFavRangeAll.disabled = false;
         if ('speechSynthesis' in window) {
           try { window.speechSynthesis.cancel(); } catch (e) {}
         }
@@ -7846,10 +7905,27 @@
         }
         const jaRate = typeof getSpeechRate === 'function' ? getSpeechRate('sentence') : 0.95;
 
+        if (el.favRangeStart) el.favRangeStart.disabled = true;
+        if (el.favRangeEnd) el.favRangeEnd.disabled = true;
+        if (el.btnFavRangeAll) el.btnFavRangeAll.disabled = true;
+
+        function getFavPlayRange(total) {
+          const rawS = el.favRangeStart ? parseInt(el.favRangeStart.value, 10) : NaN;
+          const rawE = el.favRangeEnd ? parseInt(el.favRangeEnd.value, 10) : NaN;
+          let s = Number.isFinite(rawS) ? Math.max(1, Math.min(total, rawS)) : 1;
+          let e = Number.isFinite(rawE) ? Math.max(1, Math.min(total, rawE)) : total;
+          if (s > e) {
+            const tmp = s; s = e; e = tmp;
+          }
+          return { startIdx: s - 1, endIdx: e - 1, startNum: s, endNum: e };
+        }
+
         do {
           const currentList = loadFavSentences();
           if (!currentList.length || sessionId !== favPlaySessionId) break;
-          for (let i = 0; i < currentList.length; i++) {
+          const { startIdx, endIdx, startNum, endNum } = getFavPlayRange(currentList.length);
+          const rangeLabel = (startNum === 1 && endNum === currentList.length) ? '' : `[#${startNum}~#${endNum}] `;
+          for (let i = startIdx; i <= endIdx; i++) {
             if (sessionId !== favPlaySessionId) break;
             const item = currentList[i];
             if (el.favList) {
@@ -7859,32 +7935,32 @@
               });
             }
 
-            const st1 = `${i + 1}/${currentList.length} 재생 중 · 일본어 (1/2)`;
+            const st1 = `${rangeLabel}#${i + 1}/${currentList.length} 재생 중 · 일본어 (1/2)`;
             if (el.favPlayStatus) el.favPlayStatus.textContent = st1;
             updateOledContent(st1, item);
             if (!(await speakUtteranceAsync(item.ja, 'ja-JP', jaRate, sessionId))) break;
             if (!(await sleepFav(550, sessionId))) break;
 
-            const st2 = `${i + 1}/${currentList.length} 재생 중 · 일본어 (2/2)`;
+            const st2 = `${rangeLabel}#${i + 1}/${currentList.length} 재생 중 · 일본어 (2/2)`;
             if (el.favPlayStatus) el.favPlayStatus.textContent = st2;
             updateOledContent(st2, item);
             if (!(await speakUtteranceAsync(item.ja, 'ja-JP', jaRate, sessionId))) break;
 
             if (item.ko) {
               if (!(await sleepFav(650, sessionId))) break;
-              const st3 = `${i + 1}/${currentList.length} 재생 중 · 한국어 뜻`;
+              const st3 = `${rangeLabel}#${i + 1}/${currentList.length} 재생 중 · 한국어 뜻`;
               if (el.favPlayStatus) el.favPlayStatus.textContent = st3;
               updateOledContent(st3, item);
               if (!(await speakUtteranceAsync(item.ko, 'ko-KR', 0.98, sessionId))) break;
             }
 
             if (!(await sleepFav(650, sessionId))) break;
-            const st4 = `${i + 1}/${currentList.length} 재생 중 · 일본어 마무리`;
+            const st4 = `${rangeLabel}#${i + 1}/${currentList.length} 재생 중 · 일본어 마무리`;
             if (el.favPlayStatus) el.favPlayStatus.textContent = st4;
             updateOledContent(st4, item);
             if (!(await speakUtteranceAsync(item.ja, 'ja-JP', jaRate, sessionId))) break;
 
-            if (i < currentList.length - 1) {
+            if (i < endIdx) {
               if (!(await sleepFav(1050, sessionId))) break;
             }
           }
@@ -7907,6 +7983,13 @@
         }
         if (el.btnFavPlayAll) {
           el.btnFavPlayAll.disabled = list.length === 0;
+        }
+        if (el.favRangeStart) {
+          el.favRangeStart.max = String(Math.max(1, list.length));
+        }
+        if (el.favRangeEnd) {
+          el.favRangeEnd.max = String(Math.max(1, list.length));
+          el.favRangeEnd.placeholder = list.length ? String(list.length) : '끝';
         }
         el.favList.innerHTML = '';
         if (!list.length) {
@@ -7990,6 +8073,13 @@
         });
       }
       if (el.btnFavPlayAll) el.btnFavPlayAll.addEventListener('click', startFavPlayback);
+      if (el.btnFavRangeAll) {
+        el.btnFavRangeAll.addEventListener('click', () => {
+          if (favIsPlaying) return;
+          if (el.favRangeStart) el.favRangeStart.value = '';
+          if (el.favRangeEnd) el.favRangeEnd.value = '';
+        });
+      }
       if (el.btnFavOled) el.btnFavOled.addEventListener('click', enterOledSaver);
       if (el.favOledSaver) el.favOledSaver.addEventListener('click', () => exitOledSaver(true));
       if (el.favList) {
