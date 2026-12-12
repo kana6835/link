@@ -1942,6 +1942,42 @@
       font-weight: 700;
       cursor: pointer;
       text-align: center;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .ai-loading-banner {
+      background: #eef2ff;
+      border: 1px solid #c7d2fe;
+      color: #4338ca;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    body.dark .ai-loading-banner,
+    body.dark .srch-ai-btn {
+      background: rgba(79, 70, 229, 0.18);
+      border-color: rgba(129, 140, 248, 0.35);
+      color: #c7d2fe;
+    }
+    .ai-spin {
+      width: 14px;
+      height: 14px;
+      border: 2px solid currentColor;
+      border-right-color: transparent;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+      animation: aiSpin 0.75s linear infinite;
+    }
+    @keyframes aiSpin {
+      to { transform: rotate(360deg); }
     }
     .srch-empty {
       text-align: center;
@@ -5794,7 +5830,7 @@
         aiDetailInFlight.add(flightKey);
         if (btnEl) {
           btnEl.disabled = true;
-          btnEl.textContent = `✨ '${ch}' 활용단어·예문 불러오는 중...`;
+          btnEl.innerHTML = `<span class="ai-spin"></span><span>'${ch}' 활용단어·예문 불러오는 중...</span>`;
         }
         const existing = findRelatedWords(ch, item ? item.w : ch).map((x) => x.w);
         if (N5_KANJI_DETAILS[ch] && Array.isArray(N5_KANJI_DETAILS[ch].aiWords)) {
@@ -5923,9 +5959,14 @@
         }
       }
 
+      let currentDetailFocusChar = null;
       function openKanjiDetail(item, focusChar) {
         if (!item) return;
+        const nextFocus = focusChar || null;
+        const isSameDetailRefresh = !el.kanjiDetailModal.classList.contains('hidden') && currentDetailWord === item && currentDetailFocusChar === nextFocus;
+        const prevDetailScrollTop = isSameDetailRefresh ? el.kdetailBody.scrollTop : 0;
         currentDetailWord = item;
+        currentDetailFocusChar = nextFocus;
         const kanjiChars = (item.w || '').match(/[\u4e00-\u9fff]/g) || [];
         const targetChar = focusChar || (kanjiChars.length === 1 ? kanjiChars[0] : null);
         el.kdetailLevelPill.textContent = item.level || '한자';
@@ -6003,7 +6044,7 @@
         const missingChar = targetChar ? (!N5_KANJI_DETAILS[targetChar] ? targetChar : null) : kanjiChars.find((c) => !N5_KANJI_DETAILS[c]);
         if (missingChar) {
           if (hasKey) {
-            htmlOut = `<div id="kdetail-ai-status" style="background:#eef2ff; border:1px solid #c7d2fe; color:#4338ca; border-radius:12px; padding:10px 14px; font-size:13px; font-weight:700; text-align:center;">✨ AI로 '${missingChar}' 상세 정보·예문 불러오는 중...</div>` + htmlOut;
+            htmlOut = `<div id="kdetail-ai-status" class="ai-loading-banner"><span class="ai-spin"></span><span>AI로 '${missingChar}' 상세 정보·예문 불러오는 중...</span></div>` + htmlOut;
             fetchAiKanjiDetail(missingChar, item, focusChar);
           } else {
             htmlOut = `<div id="kdetail-ai-status" style="background:#f8fafc; border:1px solid #e2e8f0; color:#64748b; border-radius:12px; padding:10px 14px; font-size:12px; font-weight:600; text-align:center;">상단 ⚙️ 설정에서 퀴즈를 풀면 미등록 한자 '${missingChar}'도 자동 조회됩니다.</div>` + htmlOut;
@@ -6012,16 +6053,18 @@
           if (targetChar && N5_KANJI_DETAILS[targetChar]) {
             const td = N5_KANJI_DETAILS[targetChar];
             if (!Array.isArray(td.aiWords) || !td.aiWords.length || !Array.isArray(td.aiExs) || !td.aiExs.length) {
+              htmlOut = `<div id="kdetail-ai-status" class="ai-loading-banner"><span class="ai-spin"></span><span>AI로 '${targetChar}' 관련 단어·예문 불러오는 중...</span></div>` + htmlOut;
               fetchMoreAiWords(targetChar, item, null);
             }
           } else if (!targetChar && kanjiChars.length > 1 && collectDetailExamples(null, item).length === 0) {
+            htmlOut = `<div id="kdetail-ai-status" class="ai-loading-banner"><span class="ai-spin"></span><span>AI로 '${item.w}' 관련 예문 불러오는 중...</span></div>` + htmlOut;
             fetchAiWordExamples(item);
           }
         }
         el.kdetailBody.innerHTML = htmlOut;
         el.kanjiDetailModal.classList.remove('hidden');
         syncModalScrollLock();
-        el.kdetailBody.scrollTop = 0;
+        el.kdetailBody.scrollTop = prevDetailScrollTop;
       }
 
       function closeKanjiDetail() {
@@ -6030,6 +6073,7 @@
         el.kanjiDetailModal.classList.add('hidden');
         syncModalScrollLock();
         currentDetailWord = null;
+        currentDetailFocusChar = null;
         if (shouldResume) {
           resumeFavPlayback();
         }
@@ -7606,7 +7650,19 @@
           htmlOut += `<button type="button" class="srch-ai-btn" data-srch-ai="${q.replace(/"/g, '&quot;')}">✨ AI로 '${q}' 관련 어휘·예문 더 찾기</button>`;
         }
 
+        const isSameSearchAiUpdate = !!(aiData && window._lastSrchQuery === q);
+        const prevWinScrollY = isSameSearchAiUpdate ? (window.scrollY || window.pageYOffset || 0) : 0;
+        const prevBoxScrollTop = isSameSearchAiUpdate ? el.srchResults.scrollTop : 0;
+        window._lastSrchQuery = q;
+
         el.srchResults.innerHTML = htmlOut;
+
+        if (isSameSearchAiUpdate) {
+          el.srchResults.scrollTop = prevBoxScrollTop;
+          if (Math.abs((window.scrollY || window.pageYOffset || 0) - prevWinScrollY) > 2) {
+            window.scrollTo(0, prevWinScrollY);
+          }
+        }
 
         if (!aiData && getGeminiKey().trim()) {
           const autoBtn = el.srchResults.querySelector('[data-srch-ai]');
@@ -7631,7 +7687,7 @@
         } catch (e) {}
         if (btnEl) {
           btnEl.disabled = true;
-          btnEl.textContent = `✨ AI로 '${q}' 관련 어휘·예문 검색 중...`;
+          btnEl.innerHTML = `<span class="ai-spin"></span><span>AI로 '${q}' 관련 어휘·예문 검색 중...</span>`;
         }
         const prompt = `Japanese JLPT study search for query "${q}". Provide 6 to 8 useful Japanese vocabulary words matching or containing "${q}", each with 2 natural Japanese example sentences (wrap EVERY kanji word in <ruby>漢字<rt>ひらがな</rt></ruby>) and Korean translations. Return ONLY valid JSON: {"words":[{"w":"Japanese word","yomi":"hiragana","mean":"Korean meaning","exs":[["Japanese sentence with <ruby>漢字<rt>ひらがな</rt></ruby>","Korean translation"]]}]}`;
         try {
@@ -7976,7 +8032,7 @@
       }
 
       function updateFavButtonsUI() {
-        const list = getActivePlaylistItems();
+        const list = loadFavSentences();
         if (el.btnFavorites) {
           el.btnFavorites.classList.toggle('has-favs', list.length > 0);
           el.btnFavorites.firstChild.textContent = list.length > 0 ? '★ ' : '☆ ';
@@ -7985,7 +8041,22 @@
           el.favHdrCount.textContent = String(list.length);
           el.favHdrCount.classList.toggle('hidden', list.length === 0);
         }
-        (function setupFavReorder() {
+        if (el.btnFavEx) {
+          const exs = typeof getCurrentExamples === 'function' ? getCurrentExamples() : [];
+          const pair = exs.length ? exs[state.currentExIndex % exs.length] : null;
+          const active = pair && pair[0] ? isFavSentence(pair[0], pair[1] || '') : false;
+          el.btnFavEx.classList.toggle('active', active);
+          el.btnFavEx.textContent = active ? '★' : '☆';
+        }
+        if (el.btnTrFavOut) {
+          const { ja, ko } = getCurrentTranslatorFavPair();
+          const active = ja ? isFavSentence(ja, ko) : false;
+          el.btnTrFavOut.classList.toggle('active', active);
+          el.btnTrFavOut.textContent = active ? '★' : '☆';
+        }
+      }
+
+      (function setupFavReorder() {
         if (!el.favList) return;
         let pressTimer = null;
         let activeCard = null;
@@ -8197,21 +8268,6 @@
           if (activeCard) cleanupDrag(true);
         });
       })();
-
-      if (el.btnFavEx) {
-          const exs = typeof getCurrentExamples === 'function' ? getCurrentExamples() : [];
-          const pair = exs.length ? exs[state.currentExIndex % exs.length] : null;
-          const active = pair && pair[0] ? isFavSentence(pair[0], pair[1] || '') : false;
-          el.btnFavEx.classList.toggle('active', active);
-          el.btnFavEx.textContent = active ? '★' : '☆';
-        }
-        if (el.btnTrFavOut) {
-          const { ja, ko } = getCurrentTranslatorFavPair();
-          const active = ja ? isFavSentence(ja, ko) : false;
-          el.btnTrFavOut.classList.toggle('active', active);
-          el.btnTrFavOut.textContent = active ? '★' : '☆';
-        }
-      }
 
       function getIdleFavStatusText() {
         return activePlaylistId === 'favorites'
