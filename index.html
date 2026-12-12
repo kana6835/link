@@ -7436,16 +7436,13 @@
         el.favOledSaver.classList.remove('hidden');
       }
 
-      function exitOledSaver(reschedule) {
+      function exitOledSaver() {
         if (favOledAutoTimer) {
           clearTimeout(favOledAutoTimer);
           favOledAutoTimer = null;
         }
         if (el.favOledSaver) {
           el.favOledSaver.classList.add('hidden');
-        }
-        if (reschedule && favIsPlaying) {
-          favOledAutoTimer = setTimeout(enterOledSaver, 15000);
         }
       }
 
@@ -7773,7 +7770,7 @@
         favPlaySessionId++;
         favIsPlaying = false;
         releaseFavWakeLock();
-        exitOledSaver(false);
+        exitOledSaver();
         if (el.favList) el.favList.classList.remove('is-playing');
         if (el.btnFavOled) el.btnFavOled.classList.add('hidden');
         if ('speechSynthesis' in window) {
@@ -7842,7 +7839,7 @@
         requestFavWakeLock();
         if (el.favList) el.favList.classList.add('is-playing');
         if (el.btnFavOled) el.btnFavOled.classList.remove('hidden');
-        exitOledSaver(true);
+        exitOledSaver();
         if (el.btnFavPlayAll) {
           el.btnFavPlayAll.classList.add('playing');
           el.btnFavPlayAll.textContent = '⏹ 정지';
