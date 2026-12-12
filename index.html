@@ -6116,6 +6116,7 @@
           localStorage.removeItem(SRCH_HISTORY_STORAGE);
           localStorage.removeItem(SRCH_AI_CACHE_STORAGE);
           localStorage.removeItem(FAV_STORAGE);
+          localStorage.removeItem(FAV_LOOP_STORAGE);
           localStorage.removeItem(AI_KANJI_CACHE_KEY);
         } catch (e) {}
         state.correct = 0;
@@ -7460,6 +7461,7 @@
       renderMistakes();
       pickNextQuestion();
       const FAV_STORAGE = 'kana_kanji_fav_sentences_v1';
+      const FAV_LOOP_STORAGE = 'kana_kanji_fav_loop_v1';
       let favPlaySessionId = 0;
       let favIsPlaying = false;
       let favWakeLock = null;
@@ -8095,6 +8097,16 @@
       if (el.favoritesModal) {
         el.favoritesModal.addEventListener('click', (e) => {
           if (e.target === el.favoritesModal) closeFavoritesModal();
+        });
+      }
+      if (el.favLoopToggle) {
+        try {
+          el.favLoopToggle.checked = localStorage.getItem(FAV_LOOP_STORAGE) === '1';
+        } catch (e) {}
+        el.favLoopToggle.addEventListener('change', () => {
+          try {
+            localStorage.setItem(FAV_LOOP_STORAGE, el.favLoopToggle.checked ? '1' : '0');
+          } catch (e) {}
         });
       }
       if (el.btnFavPlayAll) el.btnFavPlayAll.addEventListener('click', startFavPlayback);
