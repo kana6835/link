@@ -2716,15 +2716,14 @@
       background: #334155;
       color: #e2e8f0;
     }
-    .fav-drop-line {
+    .fav-drop-indicator {
+      position: fixed;
       height: 0;
       border-top: 2px dashed #4f46e5;
-      position: relative;
-      margin: 2px 6px;
-      flex-shrink: 0;
       pointer-events: none;
+      z-index: 9998;
     }
-    body.dark-mode .fav-drop-line {
+    body.dark-mode .fav-drop-indicator {
       border-top-color: #818cf8;
     }
     .fav-list.reordering .fav-item-card {
@@ -3326,6 +3325,7 @@
         </div>
         <div id="fav-list" class="fav-list"></div>
       </div>
+      <div id="fav-drop-indicator" class="fav-drop-indicator hidden"></div>
     </div>
   </div>
 
@@ -3544,6 +3544,7 @@
         favLoopToggle: document.getElementById('fav-loop-toggle'),
         favPlayStatus: document.getElementById('fav-play-status'),
         favList: document.getElementById('fav-list'),
+        favDropIndicator: document.getElementById('fav-drop-indicator'),
         btnFavEx: document.getElementById('btn-fav-ex'),
         btnTrFavOut: document.getElementById('btn-tr-fav-out'),
         btnInstallApp: document.getElementById('btn-install-app'),
@@ -7396,7 +7397,7 @@
         if (!el.favList) return;
         let pressTimer = null;
         let activeCard = null;
-        let placeholder = null;
+        let dropTargetCard = null;
         let startX = 0;
         let startY = 0;
         let lastClientY = 0;
@@ -7405,28 +7406,35 @@
         let autoScrollRaf = null;
         let usingTouch = false;
 
-        function removeAllDropLines() {
-          el.favList.querySelectorAll('.fav-drop-line').forEach((n) => n.remove());
-        }
-
-        function updateDropLine(clientY) {
-          if (!placeholder || !isDragging) return;
+        function updateDropIndicator(clientY) {
+          if (!isDragging || !el.favDropIndicator) return;
+          const listRect = el.favList.getBoundingClientRect();
           const cards = Array.from(el.favList.querySelectorAll('.fav-item-card:not(.dragging)'));
-          let inserted = false;
+          if (!cards.length) {
+            el.favDropIndicator.classList.add('hidden');
+            return;
+          }
+          let target = null;
+          let lineTop = listRect.top;
           for (const other of cards) {
             const rect = other.getBoundingClientRect();
             const midY = rect.top + rect.height / 2;
             if (clientY < midY) {
-              if (placeholder.nextElementSibling !== other) {
-                el.favList.insertBefore(placeholder, other);
-              }
-              inserted = true;
+              target = other;
+              lineTop = rect.top - 5;
               break;
             }
           }
-          if (!inserted && el.favList.lastElementChild !== placeholder) {
-            el.favList.appendChild(placeholder);
+          if (!target) {
+            const lastRect = cards[cards.length - 1].getBoundingClientRect();
+            lineTop = lastRect.bottom + 5;
           }
+          dropTargetCard = target;
+          lineTop = Math.max(listRect.top + 1, Math.min(listRect.bottom - 2, lineTop));
+          el.favDropIndicator.style.left = (listRect.left + 6) + 'px';
+          el.favDropIndicator.style.width = Math.max(40, listRect.width - 12) + 'px';
+          el.favDropIndicator.style.top = lineTop + 'px';
+          el.favDropIndicator.classList.remove('hidden');
         }
 
         function startAutoScroll() {
@@ -7448,7 +7456,7 @@
               const prev = el.favList.scrollTop;
               el.favList.scrollTop += delta;
               if (el.favList.scrollTop !== prev) {
-                updateDropLine(lastClientY);
+                updateDropIndicator(lastClientY);
               }
             }
             autoScrollRaf = requestAnimationFrame(step);
@@ -7476,17 +7484,12 @@
             pressTimer = null;
             if (!activeCard || favIsPlaying || isDragging) return;
             isDragging = true;
-            removeAllDropLines();
 
             el.favList.classList.add('reordering');
             const rect = activeCard.getBoundingClientRect();
             const listRect = el.favList.getBoundingClientRect();
             floatStartTop = Math.max(listRect.top, Math.min(listRect.bottom - rect.height, lastClientY - rect.height / 2));
             startY = lastClientY;
-
-            placeholder = document.createElement('div');
-            placeholder.className = 'fav-drop-line';
-            el.favList.insertBefore(placeholder, activeCard.nextSibling);
 
             activeCard.classList.add('dragging');
             activeCard.style.position = 'fixed';
@@ -7498,6 +7501,7 @@
             activeCard.style.pointerEvents = 'none';
             activeCard.style.transition = 'none';
 
+            updateDropIndicator(lastClientY);
             if (navigator.vibrate) {
               try { navigator.vibrate(25); } catch (err) {}
             }
@@ -7522,7 +7526,7 @@
           const nextTop = Math.max(minTop, Math.min(maxTop, floatStartTop + (clientY - startY)));
           activeCard.style.top = nextTop + 'px';
 
-          updateDropLine(clientY);
+          updateDropIndicator(clientY);
         }
 
         function cleanupDrag(commit) {
@@ -7531,9 +7535,16 @@
             clearTimeout(pressTimer);
             pressTimer = null;
           }
+          if (el.favDropIndicator) {
+            el.favDropIndicator.classList.add('hidden');
+          }
           if (activeCard) {
-            if (isDragging && placeholder && placeholder.parentNode === el.favList) {
-              el.favList.insertBefore(activeCard, placeholder);
+            if (isDragging && commit) {
+              if (dropTargetCard && dropTargetCard.parentNode === el.favList) {
+                el.favList.insertBefore(activeCard, dropTargetCard);
+              } else {
+                el.favList.appendChild(activeCard);
+              }
             }
             activeCard.classList.remove('dragging');
             activeCard.style.position = '';
@@ -7546,8 +7557,7 @@
             activeCard.style.transition = '';
             activeCard = null;
           }
-          removeAllDropLines();
-          placeholder = null;
+          dropTargetCard = null;
           el.favList.classList.remove('reordering');
           if (isDragging && commit) {
             const orderedIds = Array.from(el.favList.querySelectorAll('.fav-item-card')).map((c) => c.dataset.favId);
