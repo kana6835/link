@@ -7482,6 +7482,11 @@
         }
       }
 
+      function setThemeColorMeta(color) {
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', color);
+      }
+
       function enterOledSaver() {
         if (!favIsPlaying || !el.favOledSaver) return;
         if (favOledAutoTimer) {
@@ -7490,6 +7495,17 @@
         }
         shiftOledContent();
         el.favOledSaver.classList.remove('hidden');
+        setThemeColorMeta('#000000');
+        try {
+          const docEl = document.documentElement;
+          if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+            if (docEl.requestFullscreen) {
+              docEl.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
+            } else if (docEl.webkitRequestFullscreen) {
+              docEl.webkitRequestFullscreen();
+            }
+          }
+        } catch (e) {}
       }
 
       function exitOledSaver() {
@@ -7500,6 +7516,14 @@
         if (el.favOledSaver) {
           el.favOledSaver.classList.add('hidden');
         }
+        setThemeColorMeta(state.darkMode ? '#0f172a' : '#4f46e5');
+        try {
+          if (document.fullscreenElement && document.exitFullscreen) {
+            document.exitFullscreen().catch(() => {});
+          } else if (document.webkitFullscreenElement && document.webkitExitFullscreen) {
+            document.webkitExitFullscreen();
+          }
+        } catch (e) {}
       }
 
       async function requestFavWakeLock() {
