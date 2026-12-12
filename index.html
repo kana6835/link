@@ -2616,6 +2616,82 @@
       flex: 1;
       min-height: 0;
     }
+    .fav-pack-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      flex-shrink: 0;
+      scrollbar-width: none;
+    }
+    .fav-pack-tabs::-webkit-scrollbar {
+      display: none;
+    }
+    .fav-pack-tab {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      color: #475569;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 0.15s;
+    }
+    .fav-pack-tab.active {
+      background: #4f46e5;
+      border-color: #4f46e5;
+      color: #ffffff;
+    }
+    .fav-chunk-bar {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      overflow-x: auto;
+      padding-top: 2px;
+      scrollbar-width: none;
+    }
+    .fav-chunk-bar::-webkit-scrollbar {
+      display: none;
+    }
+    .fav-chunk-chip {
+      padding: 4px 9px;
+      border-radius: 8px;
+      border: 1px solid #c7d2fe;
+      background: #ffffff;
+      color: #4338ca;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .fav-chunk-chip.active {
+      background: #4f46e5;
+      border-color: #4f46e5;
+      color: #ffffff;
+    }
+    body.dark-mode .fav-pack-tab {
+      background: #0f172a;
+      border-color: #334155;
+      color: #94a3b8;
+    }
+    body.dark-mode .fav-pack-tab.active {
+      background: #4f46e5;
+      border-color: #6366f1;
+      color: #ffffff;
+    }
+    body.dark-mode .fav-chunk-chip {
+      background: #0f172a;
+      border-color: #3730a3;
+      color: #a5b4fc;
+    }
+    body.dark-mode .fav-chunk-chip.active {
+      background: #4f46e5;
+      border-color: #6366f1;
+      color: #ffffff;
+    }
     .fav-controls-bar {
       display: flex;
       flex-direction: column;
@@ -3420,6 +3496,7 @@
         <button id="btn-close-favorites" type="button" class="modal-close" aria-label="닫기">✕</button>
       </div>
       <div class="fav-modal-body">
+        <div id="fav-pack-tabs" class="fav-pack-tabs" role="tablist" aria-label="재생 목록 선택"></div>
         <div class="fav-controls-bar">
           <div class="fav-controls-row">
             <div style="display:flex; align-items:center; gap:6px;">
@@ -3440,6 +3517,7 @@
             <span>번</span>
             <button id="btn-fav-range-all" type="button" class="fav-range-reset">전체</button>
           </div>
+          <div id="fav-chunk-bar" class="fav-chunk-bar hidden"></div>
           <div id="fav-play-status" class="fav-play-status">🎧 일 2회 → 한 1회 → 일 1회 · 꾹 눌러 순서 변경</div>
         </div>
         <div id="fav-list" class="fav-list"></div>
@@ -3673,6 +3751,8 @@
         favRangeEnd: document.getElementById('fav-range-end'),
         btnFavRangeAll: document.getElementById('btn-fav-range-all'),
         favPlayStatus: document.getElementById('fav-play-status'),
+        favPackTabs: document.getElementById('fav-pack-tabs'),
+        favChunkBar: document.getElementById('fav-chunk-bar'),
         favList: document.getElementById('fav-list'),
         favDropIndicator: document.getElementById('fav-drop-indicator'),
         btnFavOled: document.getElementById('btn-fav-oled'),
@@ -7462,6 +7542,24 @@
       pickNextQuestion();
       const FAV_STORAGE = 'kana_kanji_fav_sentences_v1';
       const FAV_LOOP_STORAGE = 'kana_kanji_fav_loop_v1';
+      const PLAYLIST_PACKS = [{"id": "yt_n5_500", "title": "N5 500단어", "icon": "📘", "chunkSize": 50, "items": [{"w": "会う", "yomi": "あう", "ko": "만나다"}, {"w": "青い", "yomi": "あおい", "ko": "파랗다, 푸르다"}, {"w": "赤い", "yomi": "あかい", "ko": "붉다, 빨갛다"}, {"w": "上がる", "yomi": "あがる", "ko": "오르다"}, {"w": "明るい", "yomi": "あかるい", "ko": "밝다, 환하다"}, {"w": "秋", "yomi": "あき", "ko": "가을"}, {"w": "開く", "yomi": "あく", "ko": "열리다"}, {"w": "開ける", "yomi": "あける", "ko": "열다"}, {"w": "上げる", "yomi": "あげる", "ko": "올리다"}, {"w": "朝", "yomi": "あさ", "ko": "아침"}, {"w": "明後日", "yomi": "あさって", "ko": "모레"}, {"w": "足", "yomi": "あし", "ko": "발, 걸음"}, {"w": "明日", "yomi": "あした", "ko": "내일"}, {"w": "あそこ", "yomi": "あそこ", "ko": "저기, 거기, 저쪽"}, {"w": "遊ぶ", "yomi": "あそぶ", "ko": "놀다"}, {"w": "頭", "yomi": "あたま", "ko": "머리, 머리카락"}, {"w": "新しい", "yomi": "あたらしい", "ko": "새롭다"}, {"w": "あちら", "yomi": "あちら", "ko": "저쪽, 저기, 저것"}, {"w": "暑い", "yomi": "あつい", "ko": "덥다"}, {"w": "後", "yomi": "あと", "ko": "뒤, 후"}, {"w": "あなた", "yomi": "あなた", "ko": "당신"}, {"w": "兄", "yomi": "あに", "ko": "형, 오빠"}, {"w": "姉", "yomi": "あね", "ko": "언니"}, {"w": "あの", "yomi": "あの", "ko": "저, 그"}, {"w": "アパート", "yomi": "アパート", "ko": "아파트"}, {"w": "浴びる", "yomi": "あびる", "ko": "뒤집어쓰다, 흠뻑 쓰다"}, {"w": "危ない", "yomi": "あぶない", "ko": "위험하다, 불안하다"}, {"w": "甘い", "yomi": "あまい", "ko": "달다"}, {"w": "あまり", "yomi": "あまり", "ko": "나머지, 너무"}, {"w": "雨", "yomi": "あめ", "ko": "비"}, {"w": "洗う", "yomi": "あらう", "ko": "씻다, 빨다"}, {"w": "ある", "yomi": "ある", "ko": "있다"}, {"w": "歩く", "yomi": "あるく", "ko": "걷다"}, {"w": "あんな", "yomi": "あんな", "ko": "저런"}, {"w": "いい", "yomi": "いい", "ko": "좋다, 쉽다"}, {"w": "いいえ", "yomi": "いいえ", "ko": "아니"}, {"w": "言う", "yomi": "いう", "ko": "말하다, ~라고 하다"}, {"w": "家", "yomi": "いえ", "ko": "집"}, {"w": "行く", "yomi": "いく", "ko": "가다"}, {"w": "いくつ", "yomi": "いくつ", "ko": "몇, 몇 개, 몇 살"}, {"w": "いくら", "yomi": "いくら", "ko": "얼마, 어느 정도"}, {"w": "池", "yomi": "いけ", "ko": "연못"}, {"w": "医者", "yomi": "いしゃ", "ko": "의사"}, {"w": "椅子", "yomi": "いす", "ko": "의자, 자리"}, {"w": "忙しい", "yomi": "いそがしい", "ko": "바쁘다"}, {"w": "痛い", "yomi": "いたい", "ko": "아프다"}, {"w": "一", "yomi": "いち", "ko": "1, 하나"}, {"w": "一時", "yomi": "いちじ", "ko": "일시, 한때"}, {"w": "一日", "yomi": "いちにち", "ko": "일일, 하루"}, {"w": "一番", "yomi": "いちばん", "ko": "한 번, 첫째, 가장"}, {"w": "いつ", "yomi": "いつ", "ko": "언제, 어느 때"}, {"w": "五日", "yomi": "いつか", "ko": "5일, 닷새"}, {"w": "五つ", "yomi": "いつつ", "ko": "다섯"}, {"w": "いつも", "yomi": "いつも", "ko": "언제나"}, {"w": "犬", "yomi": "いぬ", "ko": "개"}, {"w": "今", "yomi": "いま", "ko": "지금, 이제, 방금"}, {"w": "意味", "yomi": "いみ", "ko": "의미, 뜻"}, {"w": "妹", "yomi": "いもうと", "ko": "여동생, 처제"}, {"w": "嫌", "yomi": "いや", "ko": "싫음"}, {"w": "入口", "yomi": "いりぐち", "ko": "입구"}, {"w": "居る", "yomi": "いる", "ko": "있다"}, {"w": "要る", "yomi": "いる", "ko": "필요하다"}, {"w": "入れる", "yomi": "いれる", "ko": "넣다"}, {"w": "色", "yomi": "いろ", "ko": "색깔"}, {"w": "いろいろ", "yomi": "いろいろ", "ko": "여러 가지, 갖가지"}, {"w": "上", "yomi": "うえ", "ko": "위, 부분"}, {"w": "後ろ", "yomi": "うしろ", "ko": "뒤, 뒤쪽"}, {"w": "薄い", "yomi": "うすい", "ko": "얇다, 적다"}, {"w": "歌", "yomi": "うた", "ko": "노래"}, {"w": "歌う", "yomi": "うたう", "ko": "노래 부르다"}, {"w": "生まれる", "yomi": "うまれる", "ko": "태어나다"}, {"w": "海", "yomi": "うみ", "ko": "바다"}, {"w": "売る", "yomi": "うる", "ko": "팔다"}, {"w": "うるさい", "yomi": "うるさい", "ko": "시끄럽다"}, {"w": "上着", "yomi": "うわぎ", "ko": "겉옷"}, {"w": "絵", "yomi": "え", "ko": "그림"}, {"w": "映画", "yomi": "えいが", "ko": "영화"}, {"w": "英語", "yomi": "えいご", "ko": "영어"}, {"w": "駅", "yomi": "えき", "ko": "역, 정거장"}, {"w": "エレベーター", "yomi": "エレベーター", "ko": "엘리베이터"}, {"w": "円", "yomi": "えん", "ko": "엔, 둥근"}, {"w": "鉛筆", "yomi": "えんぴつ", "ko": "연필"}, {"w": "美味しい", "yomi": "おいしい", "ko": "맛있다"}, {"w": "多い", "yomi": "おおい", "ko": "많다"}, {"w": "大きい", "yomi": "おおきい", "ko": "크다"}, {"w": "大きな", "yomi": "おおきな", "ko": "큰"}, {"w": "大勢", "yomi": "おおぜい", "ko": "많은 사람"}, {"w": "お母さん", "yomi": "おかあさん", "ko": "어머니"}, {"w": "お金", "yomi": "おかね", "ko": "돈"}, {"w": "起きる", "yomi": "おきる", "ko": "일어나다"}, {"w": "置く", "yomi": "おく", "ko": "두다, 놓다"}, {"w": "奥さん", "yomi": "おくさん", "ko": "부인, 아주머니"}, {"w": "お爺さん", "yomi": "おじいさん", "ko": "할아버지, 영감님"}, {"w": "教える", "yomi": "おしえる", "ko": "가르치다"}, {"w": "伯父さん", "yomi": "おじさん", "ko": "아저씨"}, {"w": "押す", "yomi": "おす", "ko": "밀다, 누르다"}, {"w": "遅い", "yomi": "おそい", "ko": "늦다, 느리다"}, {"w": "お茶", "yomi": "おちゃ", "ko": "차"}, {"w": "お父さん", "yomi": "おとうさん", "ko": "아버지"}, {"w": "弟", "yomi": "おとうと", "ko": "남동생, 아우"}, {"w": "男", "yomi": "おとこ", "ko": "남자"}, {"w": "男の子", "yomi": "おとこのこ", "ko": "남자아이, 아들"}, {"w": "一昨日", "yomi": "おととい", "ko": "그저께"}, {"w": "一昨年", "yomi": "おととし", "ko": "재작년"}, {"w": "大人", "yomi": "おとな", "ko": "어른, 성인"}, {"w": "お腹", "yomi": "おなか", "ko": "배"}, {"w": "同じ", "yomi": "おなじ", "ko": "같음"}, {"w": "お兄さん", "yomi": "おにいさん", "ko": "형, 오빠"}, {"w": "お姉さん", "yomi": "おねえさん", "ko": "언니, 누나"}, {"w": "お祖母さん", "yomi": "おばあさん", "ko": "할머니"}, {"w": "伯母さん", "yomi": "おばさん", "ko": "아주머니"}, {"w": "覚える", "yomi": "おぼえる", "ko": "기억하다"}, {"w": "重い", "yomi": "おもい", "ko": "무겁다"}, {"w": "面白い", "yomi": "おもしろい", "ko": "재미있다"}, {"w": "泳ぐ", "yomi": "およぐ", "ko": "수영하다"}, {"w": "降りる", "yomi": "おりる", "ko": "내리다, 물러나다"}, {"w": "終わる", "yomi": "おわる", "ko": "끝나다, 마치다"}, {"w": "音楽", "yomi": "おんがく", "ko": "음악"}, {"w": "女", "yomi": "おんな", "ko": "여자, 여성"}, {"w": "女の子", "yomi": "おんなのこ", "ko": "여자아이"}, {"w": "会社", "yomi": "かいしゃ", "ko": "회사"}, {"w": "階段", "yomi": "かいだん", "ko": "계단"}, {"w": "買い物", "yomi": "かいもの", "ko": "쇼핑"}, {"w": "買う", "yomi": "かう", "ko": "사다, 구입하다"}, {"w": "返す", "yomi": "かえす", "ko": "돌리다, 돌려주다"}, {"w": "帰る", "yomi": "かえる", "ko": "돌아가다, 돌아오다"}, {"w": "顔", "yomi": "かお", "ko": "얼굴, 표정"}, {"w": "掛かる", "yomi": "かかる", "ko": "걸리다"}, {"w": "鍵", "yomi": "かぎ", "ko": "열쇠"}, {"w": "書く", "yomi": "かく", "ko": "쓰다"}, {"w": "学生", "yomi": "がくせい", "ko": "학생"}, {"w": "傘", "yomi": "かさ", "ko": "우산"}, {"w": "貸す", "yomi": "かす", "ko": "빌려주다"}, {"w": "風邪", "yomi": "かぜ", "ko": "감기"}, {"w": "風", "yomi": "かぜ", "ko": "바람"}, {"w": "家族", "yomi": "かぞく", "ko": "가족"}, {"w": "学校", "yomi": "がっこう", "ko": "학교"}, {"w": "カップ", "yomi": "カップ", "ko": "컵"}, {"w": "角", "yomi": "かど", "ko": "모난 귀퉁이"}, {"w": "鞄", "yomi": "かばん", "ko": "가방"}, {"w": "花瓶", "yomi": "かびん", "ko": "화병, 꽃병"}, {"w": "被る", "yomi": "かぶる", "ko": "쓰다, 뒤집어쓰다"}, {"w": "紙", "yomi": "かみ", "ko": "종이"}, {"w": "カメラ", "yomi": "カメラ", "ko": "카메라"}, {"w": "辛い", "yomi": "からい", "ko": "맵다, 괴롭다"}, {"w": "体", "yomi": "からだ", "ko": "몸, 신체"}, {"w": "借りる", "yomi": "かりる", "ko": "빌리다"}, {"w": "軽い", "yomi": "かるい", "ko": "가볍다"}, {"w": "カレンダー", "yomi": "カレンダー", "ko": "캘린더"}, {"w": "川", "yomi": "かわ", "ko": "강, 하천"}, {"w": "可愛い", "yomi": "かわいい", "ko": "귀엽다, 사랑스럽다"}, {"w": "漢字", "yomi": "かんじ", "ko": "한자"}, {"w": "木", "yomi": "き", "ko": "나무"}, {"w": "黄色い", "yomi": "きいろい", "ko": "노랗다"}, {"w": "消える", "yomi": "きえる", "ko": "꺼지다, 사라지다"}, {"w": "聞く", "yomi": "きく", "ko": "듣다"}, {"w": "北", "yomi": "きた", "ko": "북쪽, 북풍"}, {"w": "汚い", "yomi": "きたない", "ko": "더럽다"}, {"w": "切手", "yomi": "きって", "ko": "우표, 수표"}, {"w": "切符", "yomi": "きっぷ", "ko": "표, 티켓"}, {"w": "昨日", "yomi": "きのう", "ko": "어제"}, {"w": "九", "yomi": "きゅう", "ko": "9, 아홉"}, {"w": "牛肉", "yomi": "ぎゅうにく", "ko": "쇠고기"}, {"w": "牛乳", "yomi": "ぎゅうにゅう", "ko": "우유"}, {"w": "今日", "yomi": "きょう", "ko": "오늘, 금일"}, {"w": "教室", "yomi": "きょうしつ", "ko": "교실"}, {"w": "兄弟", "yomi": "きょうだい", "ko": "형제, 동기"}, {"w": "去年", "yomi": "きょねん", "ko": "지난해, 작년"}, {"w": "嫌い", "yomi": "きらい", "ko": "싫음"}, {"w": "綺麗", "yomi": "きれい", "ko": "예쁨, 깨끗함, 청결함"}, {"w": "銀行", "yomi": "ぎんこう", "ko": "은행"}, {"w": "薬", "yomi": "くすり", "ko": "약"}, {"w": "果物", "yomi": "くだもの", "ko": "과일"}, {"w": "口", "yomi": "くち", "ko": "입, 말"}, {"w": "靴", "yomi": "くつ", "ko": "신발, 구두"}, {"w": "靴下", "yomi": "くつした", "ko": "양말"}, {"w": "国", "yomi": "くに", "ko": "나라, 국가"}, {"w": "暗い", "yomi": "くらい", "ko": "어둡다"}, {"w": "くらい", "yomi": "くらい", "ko": "지위, 정도, ~만큼"}, {"w": "クラス", "yomi": "クラス", "ko": "학급, 등급, 계급"}, {"w": "グラス", "yomi": "グラス", "ko": "유리컵, 안경"}, {"w": "来る", "yomi": "くる", "ko": "오다"}, {"w": "車", "yomi": "くるま", "ko": "자동차"}, {"w": "黒い", "yomi": "くろい", "ko": "검다, 까맣다"}, {"w": "警官", "yomi": "けいかん", "ko": "경관, 경찰관"}, {"w": "今朝", "yomi": "けさ", "ko": "오늘 아침"}, {"w": "消す", "yomi": "けす", "ko": "끄다"}, {"w": "結婚", "yomi": "けっこん", "ko": "결혼"}, {"w": "元気", "yomi": "げんき", "ko": "원기, 기력"}, {"w": "五", "yomi": "ご", "ko": "5, 다섯"}, {"w": "公園", "yomi": "こうえん", "ko": "공원"}, {"w": "紅茶", "yomi": "こうちゃ", "ko": "홍차"}, {"w": "交番", "yomi": "こうばん", "ko": "파출소"}, {"w": "声", "yomi": "こえ", "ko": "소리"}, {"w": "コート", "yomi": "コート", "ko": "코트"}, {"w": "コーヒー", "yomi": "コーヒー", "ko": "커피"}, {"w": "ここ", "yomi": "ここ", "ko": "여기, 이제, 이때"}, {"w": "午後", "yomi": "ごご", "ko": "오후"}, {"w": "九日", "yomi": "ここのか", "ko": "9일"}, {"w": "午前", "yomi": "ごぜん", "ko": "오전"}, {"w": "答える", "yomi": "こたえる", "ko": "대답하다"}, {"w": "こちら", "yomi": "こちら", "ko": "이쪽, 여기, 이곳"}, {"w": "コップ", "yomi": "コップ", "ko": "컵"}, {"w": "今年", "yomi": "ことし", "ko": "올해, 금년"}, {"w": "子供", "yomi": "こども", "ko": "아이, 자식"}, {"w": "この", "yomi": "この", "ko": "이"}, {"w": "最近", "yomi": "さいきん", "ko": "최근에"}, {"w": "ご飯", "yomi": "ごはん", "ko": "밥"}, {"w": "コピー", "yomi": "コピー", "ko": "복사, 사본"}, {"w": "困る", "yomi": "こまる", "ko": "곤란하다"}, {"w": "これ", "yomi": "これ", "ko": "이것"}, {"w": "今月", "yomi": "こんげつ", "ko": "금월, 이달"}, {"w": "今週", "yomi": "こんしゅう", "ko": "금주, 이번 주"}, {"w": "こんな", "yomi": "こんな", "ko": "이러한, 이와 같은"}, {"w": "今晩", "yomi": "こんばん", "ko": "오늘 밤"}, {"w": "財布", "yomi": "さいふ", "ko": "지갑"}, {"w": "魚", "yomi": "さかな", "ko": "물고기, 생선"}, {"w": "先", "yomi": "さき", "ko": "앞, 선두, 전방"}, {"w": "咲く", "yomi": "さく", "ko": "피다"}, {"w": "作文", "yomi": "さくぶん", "ko": "작문"}, {"w": "雑誌", "yomi": "ざっし", "ko": "잡지"}, {"w": "寒い", "yomi": "さむい", "ko": "춥다, 차다"}, {"w": "さようなら", "yomi": "さようなら", "ko": "안녕히 가세요"}, {"w": "三", "yomi": "さん", "ko": "3, 셋, 세 번째"}, {"w": "散歩", "yomi": "さんぽ", "ko": "산보, 산책"}, {"w": "四", "yomi": "し", "ko": "4, 넷"}, {"w": "塩", "yomi": "しお", "ko": "소금"}, {"w": "時間", "yomi": "じかん", "ko": "시간, 때"}, {"w": "仕事", "yomi": "しごと", "ko": "일, 업무, 직업"}, {"w": "辞書", "yomi": "じしょ", "ko": "사전"}, {"w": "静か", "yomi": "しずか", "ko": "조용함"}, {"w": "下", "yomi": "した", "ko": "아래, 밑"}, {"w": "七", "yomi": "しち", "ko": "7, 일곱"}, {"w": "死ぬ", "yomi": "しぬ", "ko": "죽다"}, {"w": "閉まる", "yomi": "しまる", "ko": "닫히다"}, {"w": "閉める", "yomi": "しめる", "ko": "닫다"}, {"w": "締める", "yomi": "しめる", "ko": "죄다, 매다"}, {"w": "写真", "yomi": "しゃしん", "ko": "사진"}, {"w": "シャツ", "yomi": "シャツ", "ko": "셔츠"}, {"w": "シャワー", "yomi": "シャワー", "ko": "샤워"}, {"w": "十", "yomi": "じゅう", "ko": "10, 열"}, {"w": "宿題", "yomi": "しゅくだい", "ko": "숙제"}, {"w": "上手", "yomi": "じょうず", "ko": "잘함, 능숙함"}, {"w": "丈夫", "yomi": "じょうぶ", "ko": "건강함, 견고함"}, {"w": "食堂", "yomi": "しょくどう", "ko": "식당"}, {"w": "白い", "yomi": "しろい", "ko": "희다"}, {"w": "新聞", "yomi": "しんぶん", "ko": "신문"}, {"w": "吸う", "yomi": "すう", "ko": "들이마시다"}, {"w": "スカート", "yomi": "スカート", "ko": "스커트, 치마"}, {"w": "好き", "yomi": "すき", "ko": "좋아함"}, {"w": "少ない", "yomi": "すくない", "ko": "적다, 어리다"}, {"w": "少し", "yomi": "すこし", "ko": "조금, 약간, 좀"}, {"w": "ストーブ", "yomi": "ストーブ", "ko": "스토브, 난로"}, {"w": "スプーン", "yomi": "スプーン", "ko": "스푼, 숟가락"}, {"w": "スポーツ", "yomi": "スポーツ", "ko": "스포츠"}, {"w": "ズボン", "yomi": "ズボン", "ko": "바지"}, {"w": "すみません", "yomi": "すみません", "ko": "죄송합니다"}, {"w": "住む", "yomi": "すむ", "ko": "살다"}, {"w": "する", "yomi": "する", "ko": "하다"}, {"w": "座る", "yomi": "すわる", "ko": "앉다"}, {"w": "背", "yomi": "せ", "ko": "등, 뒤, 키"}, {"w": "生徒", "yomi": "せいと", "ko": "학생"}, {"w": "セーター", "yomi": "セーター", "ko": "스웨터"}, {"w": "石鹸", "yomi": "せっけん", "ko": "비누"}, {"w": "節約", "yomi": "せつやく", "ko": "절약, 검약"}, {"w": "狭い", "yomi": "せまい", "ko": "좁다"}, {"w": "ゼロ", "yomi": "ゼロ", "ko": "제로, 0"}, {"w": "千", "yomi": "せん", "ko": "천"}, {"w": "先月", "yomi": "せんげつ", "ko": "전월, 지난달"}, {"w": "先週", "yomi": "せんしゅう", "ko": "전주, 지난주"}, {"w": "先生", "yomi": "せんせい", "ko": "선생, 스승"}, {"w": "そこ", "yomi": "そこ", "ko": "거기, 그곳"}, {"w": "そちら", "yomi": "そちら", "ko": "그쪽, 그곳, 거기"}, {"w": "外", "yomi": "そと", "ko": "밖, 바깥, 겉"}, {"w": "その", "yomi": "その", "ko": "그"}, {"w": "蕎麦", "yomi": "そば", "ko": "메밀국수"}, {"w": "空", "yomi": "そら", "ko": "하늘"}, {"w": "それ", "yomi": "それ", "ko": "그것, 그때"}, {"w": "そんな", "yomi": "そんな", "ko": "그러한, 그런"}, {"w": "大学", "yomi": "だいがく", "ko": "대학"}, {"w": "大丈夫", "yomi": "だいじょうぶ", "ko": "괜찮음"}, {"w": "大好き", "yomi": "だいすき", "ko": "매우 좋아함"}, {"w": "台所", "yomi": "だいどころ", "ko": "부엌, 살림"}, {"w": "大変", "yomi": "たいへん", "ko": "몹시, 매우, 대단히"}, {"w": "高い", "yomi": "たかい", "ko": "높다, 비싸다"}, {"w": "沢山", "yomi": "たくさん", "ko": "많음, 충분함"}, {"w": "タクシー", "yomi": "タクシー", "ko": "택시"}, {"w": "だけ", "yomi": "だけ", "ko": "~만, ~만큼"}, {"w": "出す", "yomi": "だす", "ko": "내다, 보내다"}, {"w": "立つ", "yomi": "たつ", "ko": "서다, 일어나다"}, {"w": "建物", "yomi": "たてもの", "ko": "건물, 건축물"}, {"w": "楽しい", "yomi": "たのしい", "ko": "즐겁다"}, {"w": "食べ物", "yomi": "たべもの", "ko": "음식물, 먹을 것"}, {"w": "食べる", "yomi": "たべる", "ko": "먹다"}, {"w": "卵", "yomi": "たまご", "ko": "알, 달걀"}, {"w": "誰", "yomi": "だれ", "ko": "누구"}, {"w": "だんだん", "yomi": "だんだん", "ko": "차차, 점점"}, {"w": "小さい", "yomi": "ちいさい", "ko": "작다"}, {"w": "小さな", "yomi": "ちいさな", "ko": "작은"}, {"w": "近い", "yomi": "ちかい", "ko": "가깝다"}, {"w": "近く", "yomi": "ちかく", "ko": "가까운 곳, 근처"}, {"w": "父", "yomi": "ちち", "ko": "아버지"}, {"w": "ちょっと", "yomi": "ちょっと", "ko": "조금, 좀"}, {"w": "一日", "yomi": "ついたち", "ko": "초하루"}, {"w": "使う", "yomi": "つかう", "ko": "쓰다, 사용하다, 소비하다"}, {"w": "次", "yomi": "つぎ", "ko": "다음"}, {"w": "着く", "yomi": "つく", "ko": "도착하다"}, {"w": "机", "yomi": "つくえ", "ko": "책상"}, {"w": "作る", "yomi": "つくる", "ko": "만들다, 제작하다"}, {"w": "強い", "yomi": "つよい", "ko": "강하다, 세다"}, {"w": "手", "yomi": "て", "ko": "손"}, {"w": "テープ", "yomi": "テープ", "ko": "테이프"}, {"w": "テーブル", "yomi": "テーブル", "ko": "테이블, 탁자, 표"}, {"w": "手紙", "yomi": "てがみ", "ko": "편지"}, {"w": "出口", "yomi": "でぐち", "ko": "출구"}, {"w": "テスト", "yomi": "テスト", "ko": "테스트, 검사, 시험"}, {"w": "デパート", "yomi": "デパート", "ko": "백화점"}, {"w": "でも", "yomi": "でも", "ko": "그러나, ~라도"}, {"w": "出る", "yomi": "でる", "ko": "나가다, 나오다"}, {"w": "テレビ", "yomi": "テレビ", "ko": "텔레비전"}, {"w": "天気", "yomi": "てんき", "ko": "날씨"}, {"w": "電気", "yomi": "でんき", "ko": "전기, 전등"}, {"w": "電車", "yomi": "でんしゃ", "ko": "전차"}, {"w": "電話", "yomi": "でんわ", "ko": "전화"}, {"w": "ドア", "yomi": "ドア", "ko": "문"}, {"w": "トイレ", "yomi": "トイレ", "ko": "화장실"}, {"w": "どういたしまして", "yomi": "どういたしまして", "ko": "천만의 말씀, 별말씀을요"}, {"w": "どうして", "yomi": "どうして", "ko": "어떻게, 어째서, 왜"}, {"w": "どうぞ", "yomi": "どうぞ", "ko": "아무쪼록, 부디"}, {"w": "動物", "yomi": "どうぶつ", "ko": "동물"}, {"w": "遠い", "yomi": "とおい", "ko": "멀다"}, {"w": "十日", "yomi": "とおか", "ko": "10일"}, {"w": "時々", "yomi": "ときどき", "ko": "가끔, 때때로"}, {"w": "時計", "yomi": "とけい", "ko": "시계"}, {"w": "どこ", "yomi": "どこ", "ko": "어디, 어느 곳"}, {"w": "所", "yomi": "ところ", "ko": "곳, 장소"}, {"w": "年", "yomi": "とし", "ko": "해, 나이"}, {"w": "どちら", "yomi": "どちら", "ko": "어느 쪽, 어느 방향, 어느 것"}, {"w": "とても", "yomi": "とても", "ko": "대단히, 매우, 도저히"}, {"w": "どなた", "yomi": "どなた", "ko": "어느 분, 누구"}, {"w": "隣", "yomi": "となり", "ko": "이웃, 옆"}, {"w": "どの", "yomi": "どの", "ko": "어느, 어떤"}, {"w": "飛ぶ", "yomi": "とぶ", "ko": "날다, 날아가다"}, {"w": "友達", "yomi": "ともだち", "ko": "친구"}, {"w": "鳥", "yomi": "とり", "ko": "새, 조류"}, {"w": "鶏肉", "yomi": "とりにく", "ko": "새고기, 닭고기"}, {"w": "撮る", "yomi": "とる", "ko": "찍다"}, {"w": "どれ", "yomi": "どれ", "ko": "어느 것, 어떤 것"}, {"w": "どんな", "yomi": "どんな", "ko": "어떠한, 어떤"}, {"w": "ない", "yomi": "ない", "ko": "없다"}, {"w": "ナイフ", "yomi": "ナイフ", "ko": "나이프, 칼"}, {"w": "中", "yomi": "なか", "ko": "가운데, 중, 안"}, {"w": "長い", "yomi": "ながい", "ko": "길다, 오래다"}, {"w": "なぜ", "yomi": "なぜ", "ko": "왜, 어째서"}, {"w": "夏", "yomi": "なつ", "ko": "여름"}, {"w": "夏休み", "yomi": "なつやすみ", "ko": "여름 방학, 여름 휴가"}, {"w": "七つ", "yomi": "ななつ", "ko": "일곱"}, {"w": "何", "yomi": "なに", "ko": "무엇, 전혀, 뭐"}, {"w": "七日", "yomi": "なのか", "ko": "7일, 이레"}, {"w": "名前", "yomi": "なまえ", "ko": "이름"}, {"w": "習う", "yomi": "ならう", "ko": "연습하다, 배우다"}, {"w": "二", "yomi": "に", "ko": "2, 둘, 두 번째"}, {"w": "賑やか", "yomi": "にぎやか", "ko": "활기참, 번화함"}, {"w": "肉", "yomi": "にく", "ko": "고기"}, {"w": "西", "yomi": "にし", "ko": "서쪽"}, {"w": "庭", "yomi": "にわ", "ko": "정원"}, {"w": "ネクタイ", "yomi": "ネクタイ", "ko": "넥타이"}, {"w": "猫", "yomi": "ねこ", "ko": "고양이"}, {"w": "寝る", "yomi": "ねる", "ko": "자다"}, {"w": "ノート", "yomi": "ノート", "ko": "노트, 필기"}, {"w": "登る", "yomi": "のぼる", "ko": "올라가다"}, {"w": "飲み物", "yomi": "のみもの", "ko": "마실 것, 음료"}, {"w": "飲む", "yomi": "のむ", "ko": "마시다, 먹다"}, {"w": "乗る", "yomi": "のる", "ko": "타다, 실리다"}, {"w": "灰皿", "yomi": "はいざら", "ko": "재떨이"}, {"w": "入る", "yomi": "はいる", "ko": "들어오다, 들어가다"}, {"w": "葉書", "yomi": "はがき", "ko": "엽서"}, {"w": "始まる", "yomi": "はじまる", "ko": "시작되다"}, {"w": "初めまして", "yomi": "はじめまして", "ko": "처음 뵙겠습니다"}, {"w": "二十歳", "yomi": "はたち", "ko": "20세, 스물"}, {"w": "八", "yomi": "はち", "ko": "8, 여덟, 팔"}, {"w": "二十日", "yomi": "はつか", "ko": "20일, 스무날"}, {"w": "花", "yomi": "はな", "ko": "꽃"}, {"w": "鼻", "yomi": "はな", "ko": "코"}, {"w": "話", "yomi": "はなし", "ko": "이야기"}, {"w": "話す", "yomi": "はなす", "ko": "이야기하다, 말하다"}, {"w": "母", "yomi": "はは", "ko": "어머니"}, {"w": "早い", "yomi": "はやい", "ko": "이르다"}, {"w": "速い", "yomi": "はやい", "ko": "빠르다"}, {"w": "春", "yomi": "はる", "ko": "봄"}, {"w": "パン", "yomi": "パン", "ko": "빵"}, {"w": "ハンカチ", "yomi": "ハンカチ", "ko": "손수건"}, {"w": "番号", "yomi": "ばんごう", "ko": "번호"}, {"w": "東", "yomi": "ひがし", "ko": "동쪽"}, {"w": "低い", "yomi": "ひくい", "ko": "낮다, 작다, 짧다"}, {"w": "人", "yomi": "ひと", "ko": "사람"}, {"w": "一つ", "yomi": "ひとつ", "ko": "하나"}, {"w": "一人", "yomi": "ひとり", "ko": "한 사람"}, {"w": "暇", "yomi": "ひま", "ko": "한가함, 여유"}, {"w": "百", "yomi": "ひゃく", "ko": "100, 백"}, {"w": "病院", "yomi": "びょういん", "ko": "병원"}, {"w": "病気", "yomi": "びょうき", "ko": "병"}, {"w": "昼", "yomi": "ひる", "ko": "낮"}, {"w": "昼ご飯", "yomi": "ひるごはん", "ko": "점심"}, {"w": "広い", "yomi": "ひろい", "ko": "넓다, 크다"}, {"w": "服", "yomi": "ふく", "ko": "옷"}, {"w": "二つ", "yomi": "ふたつ", "ko": "둘, 두 살, 둘째"}, {"w": "二人", "yomi": "ふたり", "ko": "두 사람"}, {"w": "二日", "yomi": "ふつか", "ko": "이틀, 2일"}, {"w": "冬", "yomi": "ふゆ", "ko": "겨울"}, {"w": "降る", "yomi": "ふる", "ko": "내리다"}, {"w": "古い", "yomi": "ふるい", "ko": "오래되다, 낡다"}, {"w": "部屋", "yomi": "へや", "ko": "방"}, {"w": "ペン", "yomi": "ペン", "ko": "펜"}, {"w": "勉強", "yomi": "べんきょう", "ko": "공부"}, {"w": "便利", "yomi": "べんり", "ko": "편리"}, {"w": "方", "yomi": "ほう", "ko": "방면, 방향, 쪽"}, {"w": "他", "yomi": "ほか", "ko": "다른 것, 밖"}, {"w": "ポケット", "yomi": "ポケット", "ko": "포켓, 호주머니"}, {"w": "ボタン", "yomi": "ボタン", "ko": "단추, 버튼"}, {"w": "ホテル", "yomi": "ホテル", "ko": "호텔"}, {"w": "本", "yomi": "ほん", "ko": "책, 자료"}, {"w": "毎朝", "yomi": "まいあさ", "ko": "매일 아침, 아침마다"}, {"w": "毎月", "yomi": "まいつき", "ko": "매월, 달마다"}, {"w": "毎週", "yomi": "まいしゅう", "ko": "매주, 일주일마다"}, {"w": "毎日", "yomi": "まいにち", "ko": "매일, 날마다"}, {"w": "毎年", "yomi": "まいとし", "ko": "매년, 해마다"}, {"w": "毎晩", "yomi": "まいばん", "ko": "매일 밤, 밤마다"}, {"w": "前", "yomi": "まえ", "ko": "앞, 전, 먼저"}, {"w": "曲がる", "yomi": "まがる", "ko": "구부러지다, 돌다, 휘다"}, {"w": "不味い", "yomi": "まずい", "ko": "맛이 없다, 서투르다"}, {"w": "また", "yomi": "また", "ko": "다음, 또, 다시"}, {"w": "まだ", "yomi": "まだ", "ko": "아직, 계속"}, {"w": "町", "yomi": "まち", "ko": "마을"}, {"w": "待つ", "yomi": "まつ", "ko": "기다리다"}, {"w": "真っ直ぐ", "yomi": "まっすぐ", "ko": "똑바로, 솔직함"}, {"w": "窓", "yomi": "まど", "ko": "창, 창문"}, {"w": "丸い", "yomi": "まるい", "ko": "둥글다"}, {"w": "磨く", "yomi": "みがく", "ko": "닦다, 윤을 내다"}, {"w": "右", "yomi": "みぎ", "ko": "오른쪽, 우측"}, {"w": "短い", "yomi": "みじかい", "ko": "짧다"}, {"w": "水", "yomi": "みず", "ko": "물"}, {"w": "店", "yomi": "みせ", "ko": "가게, 점포"}, {"w": "見せる", "yomi": "みせる", "ko": "보이다"}, {"w": "道", "yomi": "みち", "ko": "길, 도로, 도중"}, {"w": "三日", "yomi": "みっか", "ko": "3일, 초사흘"}, {"w": "緑", "yomi": "みどり", "ko": "녹색, 초록"}, {"w": "皆さん", "yomi": "みなさん", "ko": "여러분"}, {"w": "南", "yomi": "みなみ", "ko": "남, 남쪽"}, {"w": "耳", "yomi": "みみ", "ko": "귀"}, {"w": "見る", "yomi": "みる", "ko": "보다"}, {"w": "六日", "yomi": "むいか", "ko": "6일, 엿새"}, {"w": "難しい", "yomi": "むずかしい", "ko": "어렵다, 곤란하다"}, {"w": "目", "yomi": "め", "ko": "눈"}, {"w": "眼鏡", "yomi": "めがね", "ko": "안경"}, {"w": "もしもし", "yomi": "もしもし", "ko": "여보세요"}, {"w": "持つ", "yomi": "もつ", "ko": "쥐다, 들다, 가지다"}, {"w": "もっと", "yomi": "もっと", "ko": "더, 더욱, 좀 더"}, {"w": "物", "yomi": "もの", "ko": "것, 물건"}, {"w": "門", "yomi": "もん", "ko": "문, 대문"}, {"w": "問題", "yomi": "もんだい", "ko": "문제"}, {"w": "野菜", "yomi": "やさい", "ko": "야채, 채소"}, {"w": "安い", "yomi": "やすい", "ko": "싸다, 편하다"}, {"w": "休み", "yomi": "やすみ", "ko": "휴식, 휴일, 휴가"}, {"w": "休む", "yomi": "やすむ", "ko": "쉬다"}, {"w": "山", "yomi": "やま", "ko": "산"}, {"w": "夕方", "yomi": "ゆうがた", "ko": "저녁때, 해질녘"}, {"w": "夕飯", "yomi": "ゆうはん", "ko": "저녁밥"}, {"w": "雪", "yomi": "ゆき", "ko": "눈"}, {"w": "ゆっくり", "yomi": "ゆっくり", "ko": "천천히, 넉넉히"}, {"w": "良い", "yomi": "よい", "ko": "좋다, 뛰어나다"}, {"w": "八日", "yomi": "ようか", "ko": "8일"}, {"w": "洋服", "yomi": "ようふく", "ko": "양복"}, {"w": "横", "yomi": "よこ", "ko": "옆, 가로, 측면"}, {"w": "四日", "yomi": "よっか", "ko": "4일, 나흘"}, {"w": "呼ぶ", "yomi": "よぶ", "ko": "부르다"}, {"w": "読む", "yomi": "よむ", "ko": "읽다"}, {"w": "夜", "yomi": "よる", "ko": "밤"}, {"w": "弱い", "yomi": "よわい", "ko": "약하다"}, {"w": "来月", "yomi": "らいげつ", "ko": "다음 달"}, {"w": "来週", "yomi": "らいしゅう", "ko": "내주, 다음 주"}, {"w": "来年", "yomi": "らいねん", "ko": "내년"}, {"w": "料理", "yomi": "りょうり", "ko": "요리"}, {"w": "レストラン", "yomi": "レストラン", "ko": "레스토랑, 식당"}, {"w": "六", "yomi": "ろく", "ko": "6, 여섯"}, {"w": "分かる", "yomi": "わかる", "ko": "알다, 판명되다"}, {"w": "私", "yomi": "わたし", "ko": "나, 저"}, {"w": "悪い", "yomi": "わるい", "ko": "나쁘다, 못되다"}, {"w": "外国人", "yomi": "がいこくじん", "ko": "외국인"}, {"w": "火曜日", "yomi": "かようび", "ko": "화요일"}, {"w": "喫茶店", "yomi": "きっさてん", "ko": "다방, 찻집"}, {"w": "こんにちは", "yomi": "こんにちは", "ko": "안녕하세요"}, {"w": "こんばんは", "yomi": "こんばんは", "ko": "안녕하세요(저녁)"}, {"w": "誕生日", "yomi": "たんじょうび", "ko": "생일"}, {"w": "地下鉄", "yomi": "ちかてつ", "ko": "지하철"}, {"w": "図書館", "yomi": "としょかん", "ko": "도서관"}, {"w": "土曜日", "yomi": "どようび", "ko": "토요일"}, {"w": "日曜日", "yomi": "にちようび", "ko": "일요일"}, {"w": "飛行機", "yomi": "ひこうき", "ko": "비행기"}, {"w": "ボールペン", "yomi": "ボールペン", "ko": "볼펜"}, {"w": "八百屋", "yomi": "やおや", "ko": "야채가게"}, {"w": "留学生", "yomi": "りゅうがくせい", "ko": "유학생"}]}];
+      let activePlaylistId = 'favorites';
+
+      function getActivePack() {
+        return activePlaylistId === 'favorites' ? null : (PLAYLIST_PACKS.find((p) => p.id === activePlaylistId) || null);
+      }
+
+      function getActivePlaylistItems() {
+        const pack = getActivePack();
+        if (!pack) return loadFavSentences();
+        return (pack.items || []).map((it, idx) => ({
+          id: pack.id + ':' + idx,
+          ja: it.w,
+          yomi: it.yomi || it.w,
+          ko: it.ko || '',
+          isPackItem: true
+        }));
+      }
       let favPlaySessionId = 0;
       let favIsPlaying = false;
       let favWakeLock = null;
@@ -7477,7 +7575,7 @@
       function updateOledContent(stepText, item) {
         if (el.favOledStep && stepText) el.favOledStep.textContent = stepText;
         if (item) {
-          if (el.favOledJa) el.favOledJa.textContent = item.ja || '';
+          if (el.favOledJa) el.favOledJa.textContent = (item.yomi && item.yomi !== item.ja) ? `${item.ja} (${item.yomi})` : (item.ja || '');
           if (el.favOledKo) el.favOledKo.textContent = item.ko || '';
         }
         if (el.favOledSaver && !el.favOledSaver.classList.contains('hidden')) {
@@ -7612,7 +7710,7 @@
       }
 
       function updateFavButtonsUI() {
-        const list = loadFavSentences();
+        const list = getActivePlaylistItems();
         if (el.btnFavorites) {
           el.btnFavorites.classList.toggle('has-favs', list.length > 0);
           el.btnFavorites.firstChild.textContent = list.length > 0 ? '★ ' : '☆ ';
@@ -7700,7 +7798,7 @@
         }
 
         function startPress(card, clientX, clientY) {
-          if (favIsPlaying || isDragging) return;
+          if (favIsPlaying || isDragging || activePlaylistId !== 'favorites') return;
           if (!card || el.favList.querySelectorAll('.fav-item-card').length < 2) return;
           cleanupDrag(false);
           activeCard = card;
@@ -7948,7 +8046,7 @@
         }
 
         do {
-          const currentList = loadFavSentences();
+          const currentList = getActivePlaylistItems();
           if (!currentList.length || sessionId !== favPlaySessionId) break;
           const { startIdx, endIdx, startNum, endNum } = getFavPlayRange(currentList.length);
           const rangeLabel = (startNum === 1 && endNum === currentList.length) ? '' : `[#${startNum}~#${endNum}] `;
@@ -7965,13 +8063,13 @@
             const st1 = `${rangeLabel}#${i + 1}/${currentList.length} 재생 중 · 일본어 (1/2)`;
             if (el.favPlayStatus) el.favPlayStatus.textContent = st1;
             updateOledContent(st1, item);
-            if (!(await speakUtteranceAsync(item.ja, 'ja-JP', jaRate, sessionId))) break;
+            if (!(await speakUtteranceAsync(item.yomi || item.ja, 'ja-JP', jaRate, sessionId))) break;
             if (!(await sleepFav(550, sessionId))) break;
 
             const st2 = `${rangeLabel}#${i + 1}/${currentList.length} 재생 중 · 일본어 (2/2)`;
             if (el.favPlayStatus) el.favPlayStatus.textContent = st2;
             updateOledContent(st2, item);
-            if (!(await speakUtteranceAsync(item.ja, 'ja-JP', jaRate, sessionId))) break;
+            if (!(await speakUtteranceAsync(item.yomi || item.ja, 'ja-JP', jaRate, sessionId))) break;
 
             if (item.ko) {
               if (!(await sleepFav(650, sessionId))) break;
@@ -7985,7 +8083,7 @@
             const st4 = `${rangeLabel}#${i + 1}/${currentList.length} 재생 중 · 일본어 마무리`;
             if (el.favPlayStatus) el.favPlayStatus.textContent = st4;
             updateOledContent(st4, item);
-            if (!(await speakUtteranceAsync(item.ja, 'ja-JP', jaRate, sessionId))) break;
+            if (!(await speakUtteranceAsync(item.yomi || item.ja, 'ja-JP', jaRate, sessionId))) break;
 
             if (i < endIdx) {
               if (!(await sleepFav(1050, sessionId))) break;
@@ -7995,19 +8093,75 @@
           if (el.favLoopToggle && el.favLoopToggle.checked) {
             if (!(await sleepFav(1200, sessionId))) break;
           }
-        } while (sessionId === favPlaySessionId && el.favLoopToggle && el.favLoopToggle.checked && loadFavSentences().length > 0);
+        } while (sessionId === favPlaySessionId && el.favLoopToggle && el.favLoopToggle.checked && getActivePlaylistItems().length > 0);
 
         if (sessionId === favPlaySessionId) {
           stopFavPlayback();
         }
       }
 
+      function renderFavPackTabs() {
+        if (!el.favPackTabs) return;
+        const favCount = loadFavSentences().length;
+        const tabs = [
+          { id: 'favorites', label: `⭐ 내 즐겨찾기 (${favCount})` },
+          ...PLAYLIST_PACKS.map((p) => ({ id: p.id, label: `${p.icon || '📘'} ${p.title} (${(p.items || []).length})` }))
+        ];
+        el.favPackTabs.innerHTML = '';
+        tabs.forEach((t) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'fav-pack-tab' + (activePlaylistId === t.id ? ' active' : '');
+          btn.dataset.packId = t.id;
+          btn.textContent = t.label;
+          el.favPackTabs.appendChild(btn);
+        });
+      }
+
+      function renderFavChunkBar(total) {
+        if (!el.favChunkBar) return;
+        const pack = getActivePack();
+        const chunkSize = pack && pack.chunkSize ? pack.chunkSize : 0;
+        if (!chunkSize || total <= chunkSize) {
+          el.favChunkBar.classList.add('hidden');
+          el.favChunkBar.innerHTML = '';
+          return;
+        }
+        el.favChunkBar.classList.remove('hidden');
+        el.favChunkBar.innerHTML = '';
+        const curS = el.favRangeStart ? el.favRangeStart.value : '';
+        const curE = el.favRangeEnd ? el.favRangeEnd.value : '';
+        const allBtn = document.createElement('button');
+        allBtn.type = 'button';
+        allBtn.className = 'fav-chunk-chip' + (!curS && !curE ? ' active' : '');
+        allBtn.dataset.chunkStart = '';
+        allBtn.dataset.chunkEnd = '';
+        allBtn.textContent = '전체';
+        el.favChunkBar.appendChild(allBtn);
+
+        for (let s = 1; s <= total; s += chunkSize) {
+          const e = Math.min(total, s + chunkSize - 1);
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'fav-chunk-chip' + (String(curS) === String(s) && String(curE) === String(e) ? ' active' : '');
+          chip.dataset.chunkStart = String(s);
+          chip.dataset.chunkEnd = String(e);
+          chip.textContent = `${s}~${e}`;
+          el.favChunkBar.appendChild(chip);
+        }
+      }
+
       function renderFavoritesList() {
         if (!el.favList) return;
-        const list = loadFavSentences();
+        renderFavPackTabs();
+        const pack = getActivePack();
+        const list = getActivePlaylistItems();
         if (el.favModalTitle) {
-          el.favModalTitle.textContent = `⭐ 즐겨찾기 예문 (${list.length})`;
+          el.favModalTitle.textContent = pack
+            ? `${pack.icon || '📘'} ${pack.title} (${list.length})`
+            : `⭐ 즐겨찾기 예문 (${list.length})`;
         }
+        renderFavChunkBar(list.length);
         if (el.btnFavPlayAll) {
           el.btnFavPlayAll.disabled = list.length === 0;
         }
@@ -8047,22 +8201,43 @@
           spkBtn.title = '일본어 듣기';
           spkBtn.textContent = '🔊';
 
-          const delBtn = document.createElement('button');
-          delBtn.type = 'button';
-          delBtn.className = 'tr-hist-btn fav active';
-          delBtn.dataset.favRemove = item.id;
-          delBtn.title = '즐겨찾기 해제';
-          delBtn.textContent = '★';
+          const favBtn = document.createElement('button');
+          favBtn.type = 'button';
+          if (item.isPackItem) {
+            const isSaved = isFavSentence(item.ja, item.ko);
+            favBtn.className = 'tr-hist-btn fav' + (isSaved ? ' active' : '');
+            favBtn.dataset.packFavIdx = String(idx);
+            favBtn.title = '내 즐겨찾기에 추가/해제';
+            favBtn.textContent = isSaved ? '★' : '☆';
+          } else {
+            favBtn.className = 'tr-hist-btn fav active';
+            favBtn.dataset.favRemove = item.id;
+            favBtn.title = '즐겨찾기 해제';
+            favBtn.textContent = '★';
+          }
 
           actions.appendChild(spkBtn);
-          actions.appendChild(delBtn);
+          actions.appendChild(favBtn);
           top.appendChild(num);
           top.appendChild(actions);
 
           const jaEl = document.createElement('div');
           jaEl.className = 'fav-item-ja kana-font';
-          const rubyHtml = typeof addFuriganaToSentence === 'function' ? addFuriganaToSentence(item.ja) : item.ja;
-          jaEl.appendChild(sanitizeRubyHtml(rubyHtml));
+          if (item.isPackItem) {
+            if (item.yomi && item.yomi !== item.ja) {
+              const ruby = document.createElement('ruby');
+              ruby.textContent = item.ja;
+              const rt = document.createElement('rt');
+              rt.textContent = item.yomi;
+              ruby.appendChild(rt);
+              jaEl.appendChild(ruby);
+            } else {
+              jaEl.textContent = item.ja;
+            }
+          } else {
+            const rubyHtml = typeof addFuriganaToSentence === 'function' ? addFuriganaToSentence(item.ja) : item.ja;
+            jaEl.appendChild(sanitizeRubyHtml(rubyHtml));
+          }
 
           card.appendChild(top);
           card.appendChild(jaEl);
@@ -8142,15 +8317,57 @@
           }
         });
       }
+      if (el.favPackTabs) {
+        el.favPackTabs.addEventListener('click', (e) => {
+          const tab = e.target.closest('[data-pack-id]');
+          if (!tab) return;
+          const nextId = tab.dataset.packId;
+          if (nextId === activePlaylistId) return;
+          stopFavPlayback();
+          activePlaylistId = nextId;
+          if (el.favRangeStart) el.favRangeStart.value = '';
+          if (el.favRangeEnd) el.favRangeEnd.value = '';
+          renderFavoritesList();
+          if (el.favList) el.favList.scrollTop = 0;
+        });
+      }
+      if (el.favChunkBar) {
+        el.favChunkBar.addEventListener('click', (e) => {
+          if (favIsPlaying) return;
+          const chip = e.target.closest('[data-chunk-start]');
+          if (!chip) return;
+          const s = chip.dataset.chunkStart || '';
+          const en = chip.dataset.chunkEnd || '';
+          if (el.favRangeStart) el.favRangeStart.value = s;
+          if (el.favRangeEnd) el.favRangeEnd.value = en;
+          renderFavChunkBar(getActivePlaylistItems().length);
+          if (s && el.favList) {
+            const targetCard = el.favList.querySelectorAll('.fav-item-card')[Number(s) - 1];
+            if (targetCard) targetCard.scrollIntoView({ block: 'start', behavior: 'smooth' });
+          }
+        });
+      }
       if (el.favList) {
         el.favList.addEventListener('click', (e) => {
           const spk = e.target.closest('[data-fav-speak]');
           if (spk) {
-            const list = loadFavSentences();
+            const list = getActivePlaylistItems();
             const item = list[Number(spk.dataset.favSpeak)];
             if (item) {
               stopFavPlayback();
-              speakJapanese(item.ja, getSpeechRate('sentence'));
+              speakJapanese(item.yomi || item.ja, getSpeechRate('sentence'));
+            }
+            return;
+          }
+          const packFav = e.target.closest('[data-pack-fav-idx]');
+          if (packFav) {
+            const list = getActivePlaylistItems();
+            const item = list[Number(packFav.dataset.packFavIdx)];
+            if (item) {
+              const added = toggleFavSentence(item.ja, item.ko);
+              packFav.classList.toggle('active', added);
+              packFav.textContent = added ? '★' : '☆';
+              renderFavPackTabs();
             }
             return;
           }
