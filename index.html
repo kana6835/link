@@ -2678,7 +2678,27 @@
       display: flex;
       flex-direction: column;
       gap: 7px;
-      transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+      transition: border-color 0.15s, background 0.15s, box-shadow 0.15s, transform 0.12s;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+    .fav-item-card.dragging {
+      border-color: #4f46e5;
+      background: #eef2ff;
+      box-shadow: 0 10px 24px rgba(79, 70, 229, 0.22);
+      transform: scale(1.02);
+      opacity: 0.95;
+      z-index: 5;
+    }
+    body.dark-mode .fav-item-card.dragging {
+      background: #312e81;
+      border-color: #818cf8;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+    }
+    .fav-list.reordering {
+      touch-action: none;
+      overflow-y: hidden;
     }
     .fav-item-card.playing {
       border-color: #4f46e5;
@@ -3248,7 +3268,7 @@
               <span class="tr-switch"></span>
             </label>
           </div>
-          <div id="fav-play-status" class="fav-play-status">🎧 일본어 2회 → 한국어 1회 → 일본어 1회</div>
+          <div id="fav-play-status" class="fav-play-status">🎧 일 2회 → 한 1회 → 일 1회 · 꾹 눌러 순서 변경</div>
         </div>
         <div id="fav-list" class="fav-list"></div>
       </div>
@@ -7318,7 +7338,93 @@
           el.favHdrCount.textContent = String(list.length);
           el.favHdrCount.classList.toggle('hidden', list.length === 0);
         }
-        if (el.btnFavEx) {
+        (function setupFavReorder() {
+        if (!el.favList) return;
+        let pressTimer = null;
+        let activeCard = null;
+        let startX = 0;
+        let startY = 0;
+        let isDragging = false;
+
+        function cleanupDrag(commit) {
+          if (pressTimer) {
+            clearTimeout(pressTimer);
+            pressTimer = null;
+          }
+          if (activeCard) {
+            activeCard.classList.remove('dragging');
+            activeCard = null;
+          }
+          el.favList.classList.remove('reordering');
+          if (isDragging && commit) {
+            const orderedIds = Array.from(el.favList.querySelectorAll('.fav-item-card')).map((c) => c.dataset.favId);
+            const current = loadFavSentences();
+            const map = new Map(current.map((x) => [x.id, x]));
+            const next = orderedIds.map((id) => map.get(id)).filter(Boolean);
+            if (next.length === current.length) {
+              saveFavSentences(next);
+            }
+            renderFavoritesList();
+          }
+          isDragging = false;
+        }
+
+        el.favList.addEventListener('pointerdown', (e) => {
+          if (favIsPlaying) return;
+          if (e.button !== undefined && e.button !== 0) return;
+          if (e.target.closest('button, a, input, label')) return;
+          const card = e.target.closest('.fav-item-card');
+          if (!card || el.favList.querySelectorAll('.fav-item-card').length < 2) return;
+
+          cleanupDrag(false);
+          activeCard = card;
+          startX = e.clientX;
+          startY = e.clientY;
+
+          pressTimer = setTimeout(() => {
+            if (!activeCard || favIsPlaying) return;
+            isDragging = true;
+            activeCard.classList.add('dragging');
+            el.favList.classList.add('reordering');
+            try { activeCard.setPointerCapture(e.pointerId); } catch (err) {}
+            if (navigator.vibrate) {
+              try { navigator.vibrate(25); } catch (err) {}
+            }
+          }, 300);
+        });
+
+        el.favList.addEventListener('pointermove', (e) => {
+          if (!activeCard) return;
+          if (!isDragging) {
+            if (Math.abs(e.clientX - startX) > 10 || Math.abs(e.clientY - startY) > 10) {
+              cleanupDrag(false);
+            }
+            return;
+          }
+          e.preventDefault();
+          const cards = Array.from(el.favList.querySelectorAll('.fav-item-card'));
+          for (const other of cards) {
+            if (other === activeCard) continue;
+            const rect = other.getBoundingClientRect();
+            const midY = rect.top + rect.height / 2;
+            const activeIdx = cards.indexOf(activeCard);
+            const otherIdx = cards.indexOf(other);
+            if (otherIdx < activeIdx && e.clientY < midY) {
+              el.favList.insertBefore(activeCard, other);
+              break;
+            }
+            if (otherIdx > activeIdx && e.clientY > midY) {
+              el.favList.insertBefore(activeCard, other.nextSibling);
+              break;
+            }
+          }
+        });
+
+        el.favList.addEventListener('pointerup', () => cleanupDrag(true));
+        el.favList.addEventListener('pointercancel', () => cleanupDrag(false));
+      })();
+
+      if (el.btnFavEx) {
           const exs = typeof getCurrentExamples === 'function' ? getCurrentExamples() : [];
           const pair = exs.length ? exs[state.currentExIndex % exs.length] : null;
           const active = pair && pair[0] ? isFavSentence(pair[0], pair[1] || '') : false;
@@ -7344,7 +7450,7 @@
           el.btnFavPlayAll.textContent = '▶ 전체듣기';
         }
         if (el.favPlayStatus) {
-          el.favPlayStatus.textContent = '🎧 일본어 2회 → 한국어 1회 → 일본어 1회';
+          el.favPlayStatus.textContent = '🎧 일 2회 → 한 1회 → 일 1회 · 꾹 눌러 순서 변경';
         }
         if (el.favList) {
           el.favList.querySelectorAll('.fav-item-card.playing').forEach((c) => c.classList.remove('playing'));
@@ -7470,6 +7576,7 @@
         list.forEach((item, idx) => {
           const card = document.createElement('div');
           card.className = 'fav-item-card';
+          card.dataset.favId = item.id;
 
           const top = document.createElement('div');
           top.className = 'fav-item-top';
