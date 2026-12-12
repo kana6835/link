@@ -2717,32 +2717,15 @@
       color: #e2e8f0;
     }
     .fav-drop-line {
-      height: 3px;
-      background: #4f46e5;
-      border-radius: 999px;
+      height: 0;
+      border-top: 2px dashed #4f46e5;
       position: relative;
-      margin: 0 4px;
+      margin: 2px 6px;
       flex-shrink: 0;
       pointer-events: none;
-      box-shadow: 0 0 8px rgba(79, 70, 229, 0.45);
     }
-    .fav-drop-line::before,
-    .fav-drop-line::after {
-      content: '';
-      position: absolute;
-      top: 50%;
-      width: 8px;
-      height: 8px;
-      border-radius: 999px;
-      background: #4f46e5;
-      transform: translateY(-50%);
-    }
-    .fav-drop-line::before { left: -2px; }
-    .fav-drop-line::after { right: -2px; }
-    body.dark-mode .fav-drop-line,
-    body.dark-mode .fav-drop-line::before,
-    body.dark-mode .fav-drop-line::after {
-      background: #818cf8;
+    body.dark-mode .fav-drop-line {
+      border-top-color: #818cf8;
     }
     .fav-list.reordering .fav-item-card {
       flex-direction: row;
@@ -2770,7 +2753,6 @@
     }
     .fav-list.reordering {
       touch-action: none;
-      overflow-y: hidden;
     }
     .fav-item-card.playing {
       border-color: #4f46e5;
@@ -7420,9 +7402,69 @@
         let lastClientY = 0;
         let floatStartTop = 0;
         let isDragging = false;
+        let autoScrollRaf = null;
+        let usingTouch = false;
+
+        function removeAllDropLines() {
+          el.favList.querySelectorAll('.fav-drop-line').forEach((n) => n.remove());
+        }
+
+        function updateDropLine(clientY) {
+          if (!placeholder || !isDragging) return;
+          const cards = Array.from(el.favList.querySelectorAll('.fav-item-card:not(.dragging)'));
+          let inserted = false;
+          for (const other of cards) {
+            const rect = other.getBoundingClientRect();
+            const midY = rect.top + rect.height / 2;
+            if (clientY < midY) {
+              if (placeholder.nextElementSibling !== other) {
+                el.favList.insertBefore(placeholder, other);
+              }
+              inserted = true;
+              break;
+            }
+          }
+          if (!inserted && el.favList.lastElementChild !== placeholder) {
+            el.favList.appendChild(placeholder);
+          }
+        }
+
+        function startAutoScroll() {
+          if (autoScrollRaf) return;
+          const step = () => {
+            if (!isDragging) {
+              autoScrollRaf = null;
+              return;
+            }
+            const listRect = el.favList.getBoundingClientRect();
+            const edge = 48;
+            let delta = 0;
+            if (lastClientY < listRect.top + edge) {
+              delta = -Math.max(3, Math.round(((listRect.top + edge) - lastClientY) * 0.25));
+            } else if (lastClientY > listRect.bottom - edge) {
+              delta = Math.max(3, Math.round((lastClientY - (listRect.bottom - edge)) * 0.25));
+            }
+            if (delta !== 0) {
+              const prev = el.favList.scrollTop;
+              el.favList.scrollTop += delta;
+              if (el.favList.scrollTop !== prev) {
+                updateDropLine(lastClientY);
+              }
+            }
+            autoScrollRaf = requestAnimationFrame(step);
+          };
+          autoScrollRaf = requestAnimationFrame(step);
+        }
+
+        function stopAutoScroll() {
+          if (autoScrollRaf) {
+            cancelAnimationFrame(autoScrollRaf);
+            autoScrollRaf = null;
+          }
+        }
 
         function startPress(card, clientX, clientY) {
-          if (favIsPlaying) return;
+          if (favIsPlaying || isDragging) return;
           if (!card || el.favList.querySelectorAll('.fav-item-card').length < 2) return;
           cleanupDrag(false);
           activeCard = card;
@@ -7430,10 +7472,12 @@
           startY = clientY;
           lastClientY = clientY;
 
-
           pressTimer = setTimeout(() => {
-            if (!activeCard || favIsPlaying) return;
+            pressTimer = null;
+            if (!activeCard || favIsPlaying || isDragging) return;
             isDragging = true;
+            removeAllDropLines();
+
             el.favList.classList.add('reordering');
             const rect = activeCard.getBoundingClientRect();
             const listRect = el.favList.getBoundingClientRect();
@@ -7453,9 +7497,11 @@
             activeCard.style.zIndex = '9999';
             activeCard.style.pointerEvents = 'none';
             activeCard.style.transition = 'none';
+
             if (navigator.vibrate) {
               try { navigator.vibrate(25); } catch (err) {}
             }
+            startAutoScroll();
           }, 280);
         }
 
@@ -7471,30 +7517,16 @@
           if (preventFn) preventFn();
 
           const listRect = el.favList.getBoundingClientRect();
-          const minTop = listRect.top - 12;
-          const maxTop = listRect.bottom - activeCard.offsetHeight + 12;
+          const minTop = listRect.top - 8;
+          const maxTop = listRect.bottom - activeCard.offsetHeight + 8;
           const nextTop = Math.max(minTop, Math.min(maxTop, floatStartTop + (clientY - startY)));
           activeCard.style.top = nextTop + 'px';
 
-          const cards = Array.from(el.favList.querySelectorAll('.fav-item-card:not(.dragging)'));
-          let inserted = false;
-          for (const other of cards) {
-            const rect = other.getBoundingClientRect();
-            const midY = rect.top + rect.height / 2;
-            if (clientY < midY) {
-              if (placeholder.nextElementSibling !== other) {
-                el.favList.insertBefore(placeholder, other);
-              }
-              inserted = true;
-              break;
-            }
-          }
-          if (!inserted) {
-            el.favList.appendChild(placeholder);
-          }
+          updateDropLine(clientY);
         }
 
         function cleanupDrag(commit) {
+          stopAutoScroll();
           if (pressTimer) {
             clearTimeout(pressTimer);
             pressTimer = null;
@@ -7514,9 +7546,7 @@
             activeCard.style.transition = '';
             activeCard = null;
           }
-          if (placeholder && placeholder.parentNode) {
-            placeholder.parentNode.removeChild(placeholder);
-          }
+          removeAllDropLines();
           placeholder = null;
           el.favList.classList.remove('reordering');
           if (isDragging && commit) {
@@ -7533,6 +7563,7 @@
         }
 
         el.favList.addEventListener('touchstart', (e) => {
+          usingTouch = true;
           if (e.touches.length !== 1) return;
           if (e.target.closest('button, a, input, label')) return;
           const card = e.target.closest('.fav-item-card');
@@ -7550,16 +7581,17 @@
         el.favList.addEventListener('touchcancel', () => cleanupDrag(false));
 
         el.favList.addEventListener('mousedown', (e) => {
-          if (e.button !== 0) return;
+          if (usingTouch || e.button !== 0) return;
           if (e.target.closest('button, a, input, label')) return;
           const card = e.target.closest('.fav-item-card');
           startPress(card, e.clientX, e.clientY);
         });
         window.addEventListener('mousemove', (e) => {
-          if (!activeCard) return;
+          if (usingTouch || !activeCard) return;
           movePress(e.clientX, e.clientY, () => e.preventDefault());
         });
         window.addEventListener('mouseup', () => {
+          if (usingTouch) return;
           if (activeCard) cleanupDrag(true);
         });
       })();
