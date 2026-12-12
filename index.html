@@ -6025,9 +6025,14 @@
       }
 
       function closeKanjiDetail() {
+        const shouldResume = favPausedByDetail && favIsPlaying && favIsPaused;
+        favPausedByDetail = false;
         el.kanjiDetailModal.classList.add('hidden');
         syncModalScrollLock();
         currentDetailWord = null;
+        if (shouldResume) {
+          resumeFavPlayback();
+        }
       }
 
       function renderChart() {
@@ -6640,7 +6645,10 @@
         if (e.target === el.kanjiDetailModal) closeKanjiDetail();
       });
       el.btnKdetailSpeak.addEventListener('click', () => {
-        if (currentDetailWord) speakJapanese(currentDetailWord.yomi || currentDetailWord.w, getSpeechRate('word'));
+        if (currentDetailWord) {
+          pauseForDetailSpeak();
+          speakJapanese(currentDetailWord.yomi || currentDetailWord.w, getSpeechRate('word'));
+        }
       });
       el.kdetailBody.addEventListener('click', (e) => {
         const exFavEl = e.target.closest('[data-fav-ja]');
@@ -6655,6 +6663,7 @@
         }
         const exSpkEl = e.target.closest('[data-srch-speak]');
         if (exSpkEl) {
+          pauseForDetailSpeak();
           speakJapanese(exSpkEl.dataset.srchSpeak, getSpeechRate('sentence'));
           return;
         }
@@ -6665,6 +6674,7 @@
         }
         const speakEl = e.target.closest('[data-speak]');
         if (speakEl) {
+          pauseForDetailSpeak();
           speakJapanese(speakEl.dataset.speak, getSpeechRate('word'));
           return;
         }
@@ -8210,6 +8220,13 @@
       }
 
       let favIsPaused = false;
+      let favPausedByDetail = false;
+      function pauseForDetailSpeak() {
+        if (favIsPlaying && !favIsPaused) {
+          favPausedByDetail = true;
+          pauseFavPlayback();
+        }
+      }
       let favStepCancel = null;
       let favPauseResolver = null;
       let favJumpPos = null;
@@ -8261,6 +8278,7 @@
 
       function resumeFavPlayback() {
         if (!favIsPlaying || !favIsPaused) return;
+        favPausedByDetail = false;
         favIsPaused = false;
         setFavPlayBtnMode('playing');
         if (favPauseResolver) favPauseResolver();
@@ -8270,6 +8288,7 @@
         favPlaySessionId++;
         favIsPlaying = false;
         favIsPaused = false;
+        favPausedByDetail = false;
         favJumpPos = null;
         favActivePlayIndices = [];
         if (favStepCancel) favStepCancel();
