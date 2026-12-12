@@ -2709,36 +2709,61 @@
       gap: 10px;
     }
     .fav-play-all-btn {
-      padding: 9px 16px;
-      border-radius: 12px;
+      width: 44px;
+      height: 38px;
+      padding: 0;
+      border-radius: 11px;
       background: #4f46e5;
       color: #ffffff;
-      font-size: 13px;
-      font-weight: 700;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.25);
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.24);
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .fav-play-all-btn:active, .fav-stop-btn:active, .fav-oled-btn:active {
+      transform: scale(0.95);
     }
     .fav-play-all-btn.playing {
-      background: #d97706;
-      box-shadow: 0 2px 6px rgba(217, 119, 6, 0.25);
+      background: #f59e0b;
+      box-shadow: 0 2px 6px rgba(245, 158, 11, 0.28);
     }
     .fav-play-all-btn.paused {
-      background: #16a34a;
-      box-shadow: 0 2px 6px rgba(22, 163, 74, 0.25);
+      background: #10b981;
+      box-shadow: 0 2px 6px rgba(16, 185, 129, 0.28);
     }
     .fav-stop-btn {
-      padding: 9px 12px;
-      border-radius: 12px;
-      background: #dc2626;
-      color: #ffffff;
-      font-size: 13px;
-      font-weight: 700;
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      border-radius: 11px;
+      background: #fee2e2;
+      color: #dc2626;
+      border: 1px solid #fecaca;
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      box-shadow: 0 2px 6px rgba(220, 38, 38, 0.25);
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    body.dark-mode .fav-stop-btn {
+      background: rgba(220, 38, 38, 0.2);
+      color: #fca5a5;
+      border-color: rgba(248, 113, 113, 0.35);
+    }
+    .fav-loop-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: #475569;
+      cursor: pointer;
+      user-select: none;
+    }
+    body.dark-mode .fav-loop-wrap {
+      color: #cbd5e1;
+    }
+    body.dark-mode .fav-range-row {
+      color: #cbd5e1;
     }
     .fav-play-all-btn:disabled {
       opacity: 0.45;
@@ -2891,15 +2916,16 @@
       display: none;
     }
     .fav-oled-btn {
-      padding: 8px 11px;
-      border-radius: 12px;
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      border-radius: 11px;
       background: #0f172a;
-      color: #f8fafc;
-      font-size: 12px;
-      font-weight: 700;
+      color: #e2e8f0;
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      justify-content: center;
+      flex-shrink: 0;
       border: 1px solid #334155;
     }
     .fav-oled-saver {
@@ -3515,13 +3541,19 @@
         <div id="fav-pack-tabs" class="fav-pack-tabs" role="tablist" aria-label="재생 목록 선택"></div>
         <div class="fav-controls-bar">
           <div class="fav-controls-row">
-            <div style="display:flex; align-items:center; gap:6px;">
-              <button id="btn-fav-play-all" type="button" class="fav-play-all-btn">▶ 재생</button>
-              <button id="btn-fav-stop" type="button" class="fav-stop-btn hidden" title="정지하고 처음으로">⏹ 정지</button>
-              <button id="btn-fav-oled" type="button" class="fav-oled-btn hidden" title="OLED 번인 방지 절전 화면">🖤 절전</button>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <button id="btn-fav-play-all" type="button" class="fav-play-all-btn" title="재생" aria-label="재생">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v14l11-7-11-7z"/></svg>
+              </button>
+              <button id="btn-fav-stop" type="button" class="fav-stop-btn hidden" title="정지" aria-label="정지">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg>
+              </button>
+              <button id="btn-fav-oled" type="button" class="fav-oled-btn hidden" title="절전 화면" aria-label="절전 화면">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+              </button>
             </div>
-            <label class="tr-polite-wrap" style="font-size:13px; font-weight:700;">
-              <span>🔁 무한루프</span>
+            <label class="fav-loop-wrap" title="무한 반복" aria-label="무한 반복">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
               <input id="fav-loop-toggle" type="checkbox" class="tr-polite-input hidden" />
               <span class="tr-switch"></span>
             </label>
@@ -8021,14 +8053,33 @@
         });
       }
 
+      const FAV_ICON_PLAY = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v14l11-7-11-7z"/></svg>';
+      const FAV_ICON_PAUSE = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1.4"/><rect x="13.5" y="5" width="4" height="14" rx="1.4"/></svg>';
+
+      function setFavPlayBtnMode(mode) {
+        if (!el.btnFavPlayAll) return;
+        el.btnFavPlayAll.classList.remove('playing', 'paused');
+        if (mode === 'playing') {
+          el.btnFavPlayAll.classList.add('playing');
+          el.btnFavPlayAll.innerHTML = FAV_ICON_PAUSE;
+          el.btnFavPlayAll.title = '일시정지';
+          el.btnFavPlayAll.setAttribute('aria-label', '일시정지');
+        } else if (mode === 'paused') {
+          el.btnFavPlayAll.classList.add('paused');
+          el.btnFavPlayAll.innerHTML = FAV_ICON_PLAY;
+          el.btnFavPlayAll.title = '이어듣기';
+          el.btnFavPlayAll.setAttribute('aria-label', '이어듣기');
+        } else {
+          el.btnFavPlayAll.innerHTML = FAV_ICON_PLAY;
+          el.btnFavPlayAll.title = '재생';
+          el.btnFavPlayAll.setAttribute('aria-label', '재생');
+        }
+      }
+
       function pauseFavPlayback() {
         if (!favIsPlaying || favIsPaused) return;
         favIsPaused = true;
-        if (el.btnFavPlayAll) {
-          el.btnFavPlayAll.classList.remove('playing');
-          el.btnFavPlayAll.classList.add('paused');
-          el.btnFavPlayAll.textContent = '▶ 이어듣기';
-        }
+        setFavPlayBtnMode('paused');
         if (el.favPlayStatus) {
           el.favPlayStatus.textContent = `⏸ 일시정지 (#${favCurrentItemIndex + 1} · 다시 누르면 이어듣기)`;
         }
@@ -8038,11 +8089,7 @@
       function resumeFavPlayback() {
         if (!favIsPlaying || !favIsPaused) return;
         favIsPaused = false;
-        if (el.btnFavPlayAll) {
-          el.btnFavPlayAll.classList.remove('paused');
-          el.btnFavPlayAll.classList.add('playing');
-          el.btnFavPlayAll.textContent = '⏸ 일시정지';
-        }
+        setFavPlayBtnMode('playing');
         if (favPauseResolver) favPauseResolver();
       }
 
@@ -8065,10 +8112,7 @@
         if ('speechSynthesis' in window) {
           try { window.speechSynthesis.cancel(); } catch (e) {}
         }
-        if (el.btnFavPlayAll) {
-          el.btnFavPlayAll.classList.remove('playing', 'paused');
-          el.btnFavPlayAll.textContent = '▶ 재생';
-        }
+        setFavPlayBtnMode('idle');
         if (el.favPlayStatus) {
           el.favPlayStatus.textContent = getIdleFavStatusText();
         }
@@ -8190,11 +8234,7 @@
         if (el.btnFavStop) el.btnFavStop.classList.remove('hidden');
         if (el.btnFavOled) el.btnFavOled.classList.remove('hidden');
         exitOledSaver();
-        if (el.btnFavPlayAll) {
-          el.btnFavPlayAll.classList.remove('paused');
-          el.btnFavPlayAll.classList.add('playing');
-          el.btnFavPlayAll.textContent = '⏸ 일시정지';
-        }
+        setFavPlayBtnMode('playing');
         const jaRate = typeof getSpeechRate === 'function' ? getSpeechRate('sentence') : 0.95;
 
         if (el.favRangeStart) el.favRangeStart.disabled = true;
